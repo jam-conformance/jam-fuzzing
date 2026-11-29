@@ -5,7 +5,7 @@
   },
   "fastroll": {
     "image": "ghcr.io/fastroll-jam/fastroll:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.8.0"
   },
   "gossamer": {
     "image": "ghcr.io/chainsafe/go-jam:latest",
