@@ -33,7 +33,7 @@
   },
   "jamforge": {
     "image": "ghcr.io/philoniare/jam-forge:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.1"
   },
   "jamixir": {
     "image": "ghcr.io/jamixir/jamixir:0.7.2",
