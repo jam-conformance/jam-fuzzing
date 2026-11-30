@@ -63,7 +63,8 @@ AncestryItem ::= SEQUENCE {
 }
 
 -- Empty when `feature-ancestry` is not supported by both parties
-Ancestry ::= SEQUENCE (SIZE(0..24)) OF AncestryItem
+-- At most L items: 24 (tiny), 600 (fuzz), 14400 (full)
+Ancestry ::= SEQUENCE (SIZE(0..14400)) OF AncestryItem
 
 Initialize ::= SEQUENCE {
     -- "genesis-like" header whose hash can be used to reference `state` in the chain
