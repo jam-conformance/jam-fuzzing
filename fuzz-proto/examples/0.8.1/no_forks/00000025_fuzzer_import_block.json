@@ -1,0 +1,56 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0x9c56e3a80770770b0079cc456c260154f4abcb69424db3edc0e11fb64ba6f7a2",
+            "parent_state_root": "0x711b32bacf62e564edd0bca4f7f7347d5b678b296769edff3a10a5db72f7f3cc",
+            "extrinsic_hash": "0x189d15af832dfe4f67744008b62c334b569fcbb4c261e0f065655697306ca252",
+            "slot": 24,
+            "epoch_mark": {
+                "entropy": "0xd120128561822ef9990e762ec05170c080832796fbee7e61587a3e46845b6011",
+                "tickets_entropy": "0x4e4f47f0c77520d889d6ae889e9afa4fc11b019f97e392114dfd195c1cf667a3",
+                "validators": [
+                    {
+                        "bandersnatch": "0xb9b83ef77c1fda8f4b2909e531e6842bf26d4e6f69ed1405fc8d12d1350e6265",
+                        "ed25519": "0x8b8c5d436f92ecf605421e873a99ec528761eb52a88a2f9a057b3b3003e6f32a"
+                    },
+                    {
+                        "bandersnatch": "0x7ef0acbb01d1ad5da7a1b576aef6ea9a91b979612ff339970c69fe0004d68e05",
+                        "ed25519": "0xab0084d01534b31c1dd87c81645fd762482a90027754041ca1b56133d0466c06"
+                    },
+                    {
+                        "bandersnatch": "0x60a294af38653b7f0073767a0b9d10d8bf0efa6804782a9ecd17a9f5fd323b5b",
+                        "ed25519": "0xcab2b9ff25c2410fbe9b8a717abb298c716a03983c98ceb4def2087500b8e341"
+                    },
+                    {
+                        "bandersnatch": "0x4d5c855aebc996a88e818acd27d995f8e04c5dc49652c349f3f3204b39f1984a",
+                        "ed25519": "0xad93247bd01307550ec7acd757ce6fb805fcf73db364063265b30a949e90d933"
+                    },
+                    {
+                        "bandersnatch": "0x1e50be41fa601015847ae50ef0946ba5217027653d0ffd7a879c45ca21bab357",
+                        "ed25519": "0xf30aa5444688b3cab47697b37d5cac5707bb3289e986b19b17db437206931a8d"
+                    },
+                    {
+                        "bandersnatch": "0x4fc1cc2146c5463a023a66d1fc72829025ef654f1e1dd5c917c40346c2b3aa06",
+                        "ed25519": "0x4418fb8c85bb3985394a8c2756d3643457ce614546202a2f50b093d762499ace"
+                    }
+                ]
+            },
+            "tickets_mark": null,
+            "author_index": 4,
+            "entropy_source": "0xbfd2e0bbf1d878f50916604e22ec62fec44f962b65020f7e8890c7d56f8ebf22e6f7723c199a903c837b22e0666c9ef45bea06771e9d3a4d311df9a438554908d08eee9888abcda6be98960fb27e133ab4adfe910b0dcdddbdb9d0de6418151c",
+            "offenders_mark": [],
+            "seal": "0xc4f129007c37a77ced612e1755d0c0842f9e12fbb4a35e2603d812cdc46e1b9449250636ec163e1c7c8e699bad36623394b46fed3587fb507fc85e1a2474de6a1d7e79833552ffcb4737dc4fca64bd858da19919297d698da6ce445097b67e09"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

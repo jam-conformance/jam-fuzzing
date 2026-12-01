@@ -1,0 +1,77 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0x4eeec22bb61f38032ee3b13794980f78ce6e0b81260af5fe8b756acdbc80b1e5",
+            "parent_state_root": "0x311df88a5079f64af414056f105dcff134b951e03653eb4b668b5570f84bcd18",
+            "extrinsic_hash": "0x4db1ec687de12a03d360ba3bb2eb8acf020170bf229bf43304c55377fffa870a",
+            "slot": 48,
+            "epoch_mark": {
+                "entropy": "0x669c4a46e9c3871fb480df4b0236309c63593cb3a0a708d8d2070d374c71e51c",
+                "tickets_entropy": "0xe020b319852a4b987d115ca0436808ac58ca2327eb8cdf0ad397bd4d6e1af850",
+                "validators": [
+                    {
+                        "bandersnatch": "0xb9b83ef77c1fda8f4b2909e531e6842bf26d4e6f69ed1405fc8d12d1350e6265",
+                        "ed25519": "0x8b8c5d436f92ecf605421e873a99ec528761eb52a88a2f9a057b3b3003e6f32a"
+                    },
+                    {
+                        "bandersnatch": "0x7ef0acbb01d1ad5da7a1b576aef6ea9a91b979612ff339970c69fe0004d68e05",
+                        "ed25519": "0xab0084d01534b31c1dd87c81645fd762482a90027754041ca1b56133d0466c06"
+                    },
+                    {
+                        "bandersnatch": "0x60a294af38653b7f0073767a0b9d10d8bf0efa6804782a9ecd17a9f5fd323b5b",
+                        "ed25519": "0xcab2b9ff25c2410fbe9b8a717abb298c716a03983c98ceb4def2087500b8e341"
+                    },
+                    {
+                        "bandersnatch": "0x4d5c855aebc996a88e818acd27d995f8e04c5dc49652c349f3f3204b39f1984a",
+                        "ed25519": "0xad93247bd01307550ec7acd757ce6fb805fcf73db364063265b30a949e90d933"
+                    },
+                    {
+                        "bandersnatch": "0x1e50be41fa601015847ae50ef0946ba5217027653d0ffd7a879c45ca21bab357",
+                        "ed25519": "0xf30aa5444688b3cab47697b37d5cac5707bb3289e986b19b17db437206931a8d"
+                    },
+                    {
+                        "bandersnatch": "0x4fc1cc2146c5463a023a66d1fc72829025ef654f1e1dd5c917c40346c2b3aa06",
+                        "ed25519": "0x4418fb8c85bb3985394a8c2756d3643457ce614546202a2f50b093d762499ace"
+                    }
+                ]
+            },
+            "tickets_mark": null,
+            "author_index": 3,
+            "entropy_source": "0x02d09c642b14f1725a03e7316b07fb765dcbcaea96c24c61549998583bed9d051113fe3be027534db09582bfaa5171a975411fda5a9d1c12fb82653d345a3db055e68ec07bda0a405ac3a91bb9b3b313453c95447303cad4c3544403e6387c12",
+            "offenders_mark": [],
+            "seal": "0x3d77ce2064f03319a92ac08cf45cebb0147121028d7cdb94ad02487b4e48ec61610280b5c08c7bd9098fa7d1ad34c03efddc2c476a31f9232839a8e32ac77080cf4bb91b5a9c0d529c04ff799df4173f21918f4eaa2a3846b2ea4436ab1c3c18"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 0,
+                    "signature": "0xbea604afb0a36605a2a9974fa69272fb97ae158af556e2bdfc3096c2898e7cebe1db74b36cd4852cd8e940332b36016581bfafe8f643309afce1a8eecf48b40e"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 1,
+                    "signature": "0x2404f4cc0aedc3075479bdc6f1cc642368d0a46ad058b9eadc7088c4fed4639f2a586adda3402acf6589a7eb7ffd1a3ae33b72d96e40d08571778e7abdcecb08"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 2,
+                    "signature": "0x3cd96ee390ea51076f2c13a5f1559d58e0b165d5b920b5c2436cdb412e54cd0554f541a7d776959f21d0d7a3d420458ab6bb8336956179d81e320da638f7620c"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 3,
+                    "signature": "0x43b4efbb0e70491cc4ea1e17a0228fe002d9f7459795027c0482060780e694e2d85fe288d1b516a0876f1b9a7001a563f2980ecff032e2d4c61080acd6b13d0c"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

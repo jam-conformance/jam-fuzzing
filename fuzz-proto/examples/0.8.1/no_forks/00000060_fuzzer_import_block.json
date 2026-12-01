@@ -1,0 +1,53 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0xd19ceb41d3fd49d482464870287d117885e05fc24559c5b56c416bd20e52cdcc",
+            "parent_state_root": "0x89dab5a64be30f147049ad2f32490f765f76635c301b8a847ce52ba058e0a77d",
+            "extrinsic_hash": "0xddf5f2faae16656d87abaaa4a7f0d90dabcefe47eef641ee4253c018c854674d",
+            "slot": 59,
+            "epoch_mark": null,
+            "tickets_mark": null,
+            "author_index": 1,
+            "entropy_source": "0x9d4de695e0f4256413ceb8320e38863929b5171c533d6541d71208e0e44d84893e825de40f2f825150b446748b7b362030425ada5142569b00b9d7d5f07303e6c9b6862398dabfd49e9cd6f709583c3b0e4fadaa9842c30f8e11bf9a66ff950b",
+            "offenders_mark": [],
+            "seal": "0xd696997aea72373e0d3a3a8765aa2dd1efcb3729c23fb678cbe9902e5137c8a73b41639ff587784998329759ef812f7059671ec245ba56f3b42bc79b0b5c862dc3c8c8d21720209b74146eb7a1afc7a99cd29e802b248d0553c491414cc9561c"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 0,
+                    "signature": "0xdc386281d7bc3a5401f34df8d9f60cb6ffce6e7445543b690795ead0d89905fcf84eb1995488ca41dc308ac8c786b0b508d22b436a829eddc8ef7cde6faeac07"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 2,
+                    "signature": "0x427c593b59be22b1fec5edb8d414a0e97f77a0f91e96f1f744e9f5452a1e82bdd1815e6fb4e13f7f8bc9400fe6f323b8d2b99e892be9da4c70f9be60bede480e"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 3,
+                    "signature": "0x6bbfbd22f3232af8037505dcd58db9b2d600012d1f7d4e5f6b50ceb04a2f83acd7dc696d2f02392dc11a1e2f3fae984a9fd303d229b11ff6ae456f87bc8fa400"
+                },
+                {
+                    "bitfield": "0x03",
+                    "validator_index": 4,
+                    "signature": "0xf0b67c5a67b2821b5510535d3549be4f04b8871d9205f820311b94791f41f008e3997ee32dc20353aa1a76a3d10e06d08e62a8c7b88042cf493ccccf90c68b0b"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 5,
+                    "signature": "0x5f1bf8a4fbea8658363f078f9f410ec085d57ee67522e0b337a517eb9ea2891a9c7fedae052193e77549ca6a7ab116d577ccd4a759397a0f638930c2da307800"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

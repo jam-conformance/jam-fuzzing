@@ -1,0 +1,43 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0x45122c34c0c0dd92a351aa8d9d55ab7deacb2c102bc9aaf961ecd60944e2d3e3",
+            "parent_state_root": "0x6b200b79db8edf64b72634a367a067993724b7db0f06ec3b722777d0e25fee43",
+            "extrinsic_hash": "0x525ead42667ce34e4a1a216572ce87f92ed4c394f897ce054d46b552b25d8868",
+            "slot": 98,
+            "epoch_mark": null,
+            "tickets_mark": null,
+            "author_index": 3,
+            "entropy_source": "0x3101793b99bc22bd9bd6f5617f30d132e8b979a2e16b4825c87f02a07d84d003c9ba5a504ef4049a5adad1ace41f35a87fc7a3e38fc3f3e4e9e5a37cd1c3e1416085a1967f86f90f7760e1800b44a1fb14a3cb4b65a88207842a86c9c85c180a",
+            "offenders_mark": [],
+            "seal": "0xcf3127b5b00bdcb82b29c10d642c662da13efe5134d40185e226fb75a3a5d3f0137a7ecee18c182013faa335bdfa8850af2911f0365951189697ff49726649e60b6ea4a1b5980989e128e018b1d132be067f0bed0d809320bdcbf4a427cf6206"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 0,
+                    "signature": "0xa73c86b06f2161bc08987035aab11fbd809c67d07d30f6fcf50d64545017031b3a9548e30bf36c908fd1550952c31e764a57f40c07f58cf9e08b16e2d51bd90e"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 2,
+                    "signature": "0xdf1c346ed45210d54af88109b8faabe86ee0caf71656fa634a8e8ecf5befd99264b72727a12e33b98843927537f9f8fb33c767f9d990a830c2e65e490c17b404"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 4,
+                    "signature": "0x1a05b022e5254600e8398e0165c01a7301843962ea1aa467b8fcf182fd63bd4fd88450c7fd3be76d5f97b3ff9f985d6c3b9e628563baacf93812dc40984ae200"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

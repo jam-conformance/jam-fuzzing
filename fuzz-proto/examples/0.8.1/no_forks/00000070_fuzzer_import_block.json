@@ -1,0 +1,197 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0x7d968a00c5c5bd53694693f367a91fe2e689d35508f2cb922de5639c0ca2132b",
+            "parent_state_root": "0x96a1e68ce311b8c4d07365d9c088d7b79f7f84fcbdd33e8444e88bab90140e3c",
+            "extrinsic_hash": "0x54ca3c002e23a1ccd48302f7c43dfdc0c7749f4af6070a43c3c95cab3922a47c",
+            "slot": 69,
+            "epoch_mark": null,
+            "tickets_mark": null,
+            "author_index": 3,
+            "entropy_source": "0xae7a44a22c7aca5916e491f0b42ddca48529d41ab48ea92ab9499eb82014fe513a0bdf87713249f7cc0e224263efbb2e769917f619fb7da7d9c45cca297d29ad2c8d2b9c7496ae955e75d293c35ce49e2e821c7e1d7c076090685b1d4eb5b91b",
+            "offenders_mark": [],
+            "seal": "0x00edf8caff4377e0411913cc027c95e08809b53ac42932d375f6cfb239f006c70f7bda2cd90814f3fe1ebef01c907d39113976cd71e7392cbf4d325c1fab40edc04f873d0629bd1200aecf283d50f77dc93a393d5b965764a49c42ed5cf0ca06"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [
+                {
+                    "report": {
+                        "package_spec": {
+                            "hash": "0xd1284a5fdc8ba3c37751eca4ac8008ad0565aee602bda508bae0a47eae8fd79a",
+                            "length": 728,
+                            "erasure_root": "0xdf76787b27226cc53a565f5d76c69bdd51ae44ded4a2af7f1957fb1746cd5f2b",
+                            "erasure_shards": 6,
+                            "exports_root": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                            "exports_count": 0
+                        },
+                        "context": {
+                            "anchor": "0x80c8ec39b41bbb660a16c69b26514946461e25e422c41d73ee1e5a724315b1dc",
+                            "anchor_slot": 65,
+                            "state_root": "0xc1bd4d66879958f64f094605d0f3fdcc9abb9133d65a0cb1c90349035b8a39ce",
+                            "beefy_root": "0x97867381509a44be5f2701ca717702661d52950cc0ea2578f1986982c7969db2",
+                            "lookup_anchor": "0x80c8ec39b41bbb660a16c69b26514946461e25e422c41d73ee1e5a724315b1dc",
+                            "lookup_anchor_slot": 65,
+                            "lookup_anchor_state_root": "0xc1bd4d66879958f64f094605d0f3fdcc9abb9133d65a0cb1c90349035b8a39ce",
+                            "prerequisites": []
+                        },
+                        "core_index": 0,
+                        "authorizer_hash": "0x2357426f2313559a271d6782dc00197b379f79cbe3c6a1e72f61f7b592c509f8",
+                        "auth_gas_used": 22,
+                        "auth_output": "0x",
+                        "segment_root_lookup": [],
+                        "results": [
+                            {
+                                "service_id": 598438907,
+                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
+                                "payload_hash": "0x7fbf27e4154deae52c2b5e71d88257c1fdf1f7901f3bb65bd3295c97fa9bb526",
+                                "accumulate_gas": 10000000,
+                                "result": {
+                                    "ok": "0x1e1f564a01010700000000fb73ab23532d4941c825d78664b32999816c06e2568568ec00"
+                                },
+                                "refine_load": {
+                                    "gas_used": 23867,
+                                    "imports": 0,
+                                    "extrinsic_count": 5,
+                                    "extrinsic_size": 247,
+                                    "exports": 0
+                                }
+                            }
+                        ]
+                    },
+                    "slot": 68,
+                    "signatures": [
+                        {
+                            "validator_index": 1,
+                            "signature": "0x3ed7934127b412da978caed248ceb89be17134d2713f8f123b2be2965959342e4373b91672a1517acace648379a97fef3eea842b19a5769b15d2d58c07213607"
+                        },
+                        {
+                            "validator_index": 4,
+                            "signature": "0x0ef014f87d14b439140767ae20808571d4bad417835ae1d0493c092d3d98a2d138381e9dfa74668f302c3e926c993255ec4b24fe47c6f27841a62c4511cb960c"
+                        },
+                        {
+                            "validator_index": 5,
+                            "signature": "0x8227e7be881439dd2864102a2ed389ef491e0c554ff51df529ef49e3f0c2a2b4dbcb7c421bbb362479e3fc6090ec79af3c5fb5e4ae42e766aedbb0f647ce2b0f"
+                        }
+                    ]
+                },
+                {
+                    "report": {
+                        "package_spec": {
+                            "hash": "0x329fb91c779881b7b4ef2cf5ea61c191138d79e067e7d691be7da3416f4c9a6f",
+                            "length": 1688,
+                            "erasure_root": "0x33452eff3352dcadbc295bbc0cd88c9e5567d9e9f9138bddbca08c2e79e82863",
+                            "erasure_shards": 6,
+                            "exports_root": "0x96483311a52a3b1126bcb26388f0350b80c54034a274cb2179df12b2dbb6e3a7",
+                            "exports_count": 7
+                        },
+                        "context": {
+                            "anchor": "0x12c180d90af9fad01777c17ffb7f080ebfe8f92ec3e42259e2b324cf8459b42d",
+                            "anchor_slot": 66,
+                            "state_root": "0xe9dc9709f2e68007189eea3889f94df5a10ff078f1a5a0d00830dc404360b148",
+                            "beefy_root": "0x780d48f7ce3268ccfc3cf6b0d866752a4e81787cd01f88af15ee7388957eccdd",
+                            "lookup_anchor": "0x12c180d90af9fad01777c17ffb7f080ebfe8f92ec3e42259e2b324cf8459b42d",
+                            "lookup_anchor_slot": 66,
+                            "lookup_anchor_state_root": "0xe9dc9709f2e68007189eea3889f94df5a10ff078f1a5a0d00830dc404360b148",
+                            "prerequisites": [
+                                "0xd1284a5fdc8ba3c37751eca4ac8008ad0565aee602bda508bae0a47eae8fd79a"
+                            ]
+                        },
+                        "core_index": 1,
+                        "authorizer_hash": "0x2357426f2313559a271d6782dc00197b379f79cbe3c6a1e72f61f7b592c509f8",
+                        "auth_gas_used": 22,
+                        "auth_output": "0x",
+                        "segment_root_lookup": [],
+                        "results": [
+                            {
+                                "service_id": 598438907,
+                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
+                                "payload_hash": "0xb61cf8e8172432c427bcbb893891200397d4caef9d31bd6e662e39a672f72b94",
+                                "accumulate_gas": 5000000,
+                                "result": {
+                                    "ok": "0xdfa636f201010700000000fb73ab23532d4941c825d78664b32999816c06e2568568ec00"
+                                },
+                                "refine_load": {
+                                    "gas_used": 43121,
+                                    "imports": 0,
+                                    "extrinsic_count": 2,
+                                    "extrinsic_size": 170,
+                                    "exports": 4
+                                }
+                            },
+                            {
+                                "service_id": 3966272854,
+                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
+                                "payload_hash": "0xb1d28590a587077372928d719ca19f73e19b0116b136429a9f268740ce611bea",
+                                "accumulate_gas": 5000000,
+                                "result": {
+                                    "ok": "0xebbc166901010700000000fb73ab23532d4941c825d78664b32999816c06e2568568ec00"
+                                },
+                                "refine_load": {
+                                    "gas_used": 38336,
+                                    "imports": 0,
+                                    "extrinsic_count": 9,
+                                    "extrinsic_size": 696,
+                                    "exports": 3
+                                }
+                            }
+                        ]
+                    },
+                    "slot": 67,
+                    "signatures": [
+                        {
+                            "validator_index": 1,
+                            "signature": "0xb1382c03eb9f8aaffb324569020c9a374037e507c4a7bc7de96a53b2517c66b8fd4161ae4dc8e16e6f4980730b2c452c35d681d4737295985108afda6037da09"
+                        },
+                        {
+                            "validator_index": 4,
+                            "signature": "0x958e835ad76b14ea9128c78502561481de8da373d5ee6d508fa2445760f05b676deb33ce21fc2d54685df8aed0e8f12764d12f9498092445f75619dc9be10b0f"
+                        },
+                        {
+                            "validator_index": 5,
+                            "signature": "0x7d975c96c86436932d047c4c0df0e44d8cc983aa4c584400e4cd8046310afe4e08694e46bd7c066653f876d4bf5cea75ea016f1ef6c8b658c6a4763ef1a40d03"
+                        }
+                    ]
+                }
+            ],
+            "assurances": [
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 0,
+                    "signature": "0xfb4b2b7e41e73e330015f55f6dac0c2290566fb13e48473860f98c537f90945893eee8cb59ad9937dbf6c79318746a2a116d8881a94fa899d6766408c4e54509"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 1,
+                    "signature": "0xa922e83438653aec9b5e2f343c63e2a2471c155dfdb17ef4515ed1dcf76bbb19cccd6c1aa73fd92ed675908f85844809cb99e7d52e6916e421b91bb3f2d6980f"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 2,
+                    "signature": "0xf0b1785c069d41a112b23a5c2597093d7824fd410de7738555e4c293b00eed82368d9c203328a46cf0952a2955b042bfb882e07b2961acb7aba0071306d2620d"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 3,
+                    "signature": "0x555fe21e85d37768f5d6f0c8d779440ac082cfcbd22815c936b0ba14f8abe8b1eab342f60f0a876c5f6650ce56446f78360705a5c13689759512a48515f7250e"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 4,
+                    "signature": "0x5ecf0eab0b176ac7c7eebf5f1bfd650df1a92bf7df58dcea33ec894104c1ded37208f9fb20e5711c16c63413532c46b362104b8e226141a72598cdd270847305"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 5,
+                    "signature": "0x0c399aad745e8d5b36ac1fcd667e419b04bb372135d99995cb898ff96f636e61b765eed642536cb5e92eaadfb622a748cb61c40053306e11e79f236ba320780f"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

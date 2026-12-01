@@ -1,0 +1,109 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0x7b117aa7a77758239fd0c658a34bcbf2b1f9c3729dabe3f37f26d36368ba2a08",
+            "parent_state_root": "0x102b07f8aa3c310bec48d5e5da468388b7b43a84fad2787690023a9948b3bcbf",
+            "extrinsic_hash": "0x40b8a46acca9360ba7d9a1493d7782bf975e9e08bda7926c3b72647c8df101e0",
+            "slot": 18,
+            "epoch_mark": null,
+            "tickets_mark": null,
+            "author_index": 3,
+            "entropy_source": "0xd7dbd4b07f12252cf7a13698de36cce2f524b678821e648b642bf85c4a3edb65284cea46b53be22c9255f21cce7b6c5ad00e826722fe4cb4aae7a363b88c80897eb64c2b25789b222a2c69bc7a743ab55bd8d34457885fa66107c0882fcd720c",
+            "offenders_mark": [],
+            "seal": "0x7e8e83f4f423776b89370dc627295c83bcab34ae29f7d85890e08278b6ac31021e6319fe6f1569962f0027a2b20c80f7cc64a86a00c5ff20deaebd1ac4522b207fd875926af9e6fcd49c022256ee92fbf2920a7c57bfd9c3a632b6510b3cbb1b"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [
+                {
+                    "report": {
+                        "package_spec": {
+                            "hash": "0x1f59fe71f1b7533164189bb113506f37990a907d4cb3136af7f993174cfb6b9f",
+                            "length": 13151,
+                            "erasure_root": "0x114f9c7d9689b2264a57ddf5d9f2cb754a716e50d25b0d837b8e8cc6b2891c83",
+                            "erasure_shards": 6,
+                            "exports_root": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                            "exports_count": 0
+                        },
+                        "context": {
+                            "anchor": "0x7b117aa7a77758239fd0c658a34bcbf2b1f9c3729dabe3f37f26d36368ba2a08",
+                            "anchor_slot": 17,
+                            "state_root": "0x102b07f8aa3c310bec48d5e5da468388b7b43a84fad2787690023a9948b3bcbf",
+                            "beefy_root": "0xa0b9bd800224bf6f4259c3e0feed575fad20268ad3b2098ef45c8b88a9dc8c9c",
+                            "lookup_anchor": "0x7b117aa7a77758239fd0c658a34bcbf2b1f9c3729dabe3f37f26d36368ba2a08",
+                            "lookup_anchor_slot": 17,
+                            "lookup_anchor_state_root": "0x102b07f8aa3c310bec48d5e5da468388b7b43a84fad2787690023a9948b3bcbf",
+                            "prerequisites": []
+                        },
+                        "core_index": 0,
+                        "authorizer_hash": "0x2357426f2313559a271d6782dc00197b379f79cbe3c6a1e72f61f7b592c509f8",
+                        "auth_gas_used": 22,
+                        "auth_output": "0x",
+                        "segment_root_lookup": [
+                            {
+                                "work_package_hash": "0x9cd1faf36c47cd2f7fc56caef29610578584d1ff3675dd2d57da32d951137b3e",
+                                "segment_tree_root": "0x9d3512990cbb9ed6c28ffc1c457db02bec8bfec9ae28daf9046560f77350f346"
+                            }
+                        ],
+                        "results": [
+                            {
+                                "service_id": 1095314771,
+                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
+                                "payload_hash": "0x0a21b21b1702e6fe50d493f0ef68bcc784db8e227dd1e2585dbebe22fb67638e",
+                                "accumulate_gas": 10000000,
+                                "result": {
+                                    "ok": "0x4da15c6701010300000000532d4941568568ec00"
+                                },
+                                "refine_load": {
+                                    "gas_used": 23157,
+                                    "imports": 3,
+                                    "extrinsic_count": 1,
+                                    "extrinsic_size": 125,
+                                    "exports": 0
+                                }
+                            }
+                        ]
+                    },
+                    "slot": 18,
+                    "signatures": [
+                        {
+                            "validator_index": 0,
+                            "signature": "0xb3bb01ac001c1391077df96386f7e472eb1fd4dbf9adf37d23ebb077875db58987c1d6057d918ddd6c8cf0e56b495b8baa63d0220acf66eeb85def6b55c4d606"
+                        },
+                        {
+                            "validator_index": 1,
+                            "signature": "0x9db81acc97c3b5fe5a2d8819156580c951155d3689e3c033627bb65afc4c418380e041eae9aa86ccf25968e4f136b855c7c107cbadf70bd47153e988d642eb09"
+                        },
+                        {
+                            "validator_index": 3,
+                            "signature": "0x4680f34b015a3cdc69288943ffc3588c21ba264b4ff0c7f8ff9235bdde6831896035e2afdec6ef49f2f7284eb06a96b73d514def1543243dcd76cb34379af809"
+                        }
+                    ]
+                }
+            ],
+            "assurances": [
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 0,
+                    "signature": "0x67cef2eedea029d76a805bbbafe751c25ff9d5cbfa78d523824aa7357e52857fca842ad5c1ff125ea0d38ffdff01c26430076da21b7fdf7bd306344d808ab905"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 3,
+                    "signature": "0xed3724a95fa85e3bf85c5eb1a7c10b046b8fc9f4763088a659511790d3d48bff02cde285431adf63f1c54578f8335b7fe3eba0da8634407b28bcf855fba8fd06"
+                },
+                {
+                    "bitfield": "0x02",
+                    "validator_index": 5,
+                    "signature": "0x67a21d29ae0f7d9bf143903b22c3f7766201355221e8d07a113f5cc2d79ae3f1ca470bcba26a2a078dd2f774c914e1e37219a06aaff1795240e65bc27192860b"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

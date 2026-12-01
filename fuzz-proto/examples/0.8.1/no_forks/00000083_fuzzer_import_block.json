@@ -1,0 +1,27 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0xa7b34b8aca988c36bb5f3c14a2beaa617a25aedd8f6fe8bc10242c52aa50f55e",
+            "parent_state_root": "0x3f920f16235dd388d6d1ae1d43ccccd0be95f89a7c9156c1b36ea330bde97385",
+            "extrinsic_hash": "0x189d15af832dfe4f67744008b62c334b569fcbb4c261e0f065655697306ca252",
+            "slot": 82,
+            "epoch_mark": null,
+            "tickets_mark": null,
+            "author_index": 1,
+            "entropy_source": "0x31e8f7ddcd1ee53c30ec7371db49b8b4559cc7b4039e9c600a4003acc1b39b352f9dc2551d629714f4fbb2560471c6cac2d394337a32da9fd5bbb3e6d2ce72e6c4b1c83801a3f86c20d6e50b6c8fc65e0ea23453e191b151e250dcf674e82b09",
+            "offenders_mark": [],
+            "seal": "0x1bca5faa76bbce4a78d7771f94549aaab27e751b8259d9fc09e48fd09a39009b6b1a2d23350f71f71656a67c5dad61617a9083fca1e31c1489c951bc99040ceda077da14eda913aa430a6525f56a684efa0d1ba594e97a0b0594608271c3e710"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}

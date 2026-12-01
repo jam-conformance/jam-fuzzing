@@ -1,0 +1,77 @@
+{
+    "import_block": {
+        "header": {
+            "parent": "0xb7a1faeaf120756f30fa21c2454861cb48295c094a47b0faa9a588ad0f30b5a8",
+            "parent_state_root": "0x59ab66e0b91308f69202fa4382fdaa6b1dce64330b6762db0dc567db93e9620d",
+            "extrinsic_hash": "0xf0034851c2a138c8f131003e10bd28c4bc076be81127432ae26690400138789f",
+            "slot": 4294967295,
+            "epoch_mark": {
+                "entropy": "0x6d874af0669359c1df5cad7f7dcf4cf5c483f89ae3716a77422cf3b36ec3d051",
+                "tickets_entropy": "0xd120128561822ef9990e762ec05170c080832796fbee7e61587a3e46845b6011",
+                "validators": [
+                    {
+                        "bandersnatch": "0x4d5c855aebc996a88e818acd27d995f8e04c5dc49652c349f3f3204b39f1984a",
+                        "ed25519": "0xad93247bd01307550ec7acd757ce6fb805fcf73db364063265b30a949e90d933"
+                    },
+                    {
+                        "bandersnatch": "0x60a294af38653b7f0073767a0b9d10d8bf0efa6804782a9ecd17a9f5fd323b5b",
+                        "ed25519": "0xcab2b9ff25c2410fbe9b8a717abb298c716a03983c98ceb4def2087500b8e341"
+                    },
+                    {
+                        "bandersnatch": "0x7ef0acbb01d1ad5da7a1b576aef6ea9a91b979612ff339970c69fe0004d68e05",
+                        "ed25519": "0xab0084d01534b31c1dd87c81645fd762482a90027754041ca1b56133d0466c06"
+                    },
+                    {
+                        "bandersnatch": "0x1e50be41fa601015847ae50ef0946ba5217027653d0ffd7a879c45ca21bab357",
+                        "ed25519": "0xf30aa5444688b3cab47697b37d5cac5707bb3289e986b19b17db437206931a8d"
+                    },
+                    {
+                        "bandersnatch": "0x4fc1cc2146c5463a023a66d1fc72829025ef654f1e1dd5c917c40346c2b3aa06",
+                        "ed25519": "0x4418fb8c85bb3985394a8c2756d3643457ce614546202a2f50b093d762499ace"
+                    },
+                    {
+                        "bandersnatch": "0xb9b83ef77c1fda8f4b2909e531e6842bf26d4e6f69ed1405fc8d12d1350e6265",
+                        "ed25519": "0x8b8c5d436f92ecf605421e873a99ec528761eb52a88a2f9a057b3b3003e6f32a"
+                    }
+                ]
+            },
+            "tickets_mark": null,
+            "author_index": 5,
+            "entropy_source": "0x4c833a1fc042824bb34c01def5e89c20991ed3d4477acca77ac7c29633de906b3d96a018da7a091a82877fa9a96ae33248a36449132876c6afe083f1590d4ba6a807fc8728214336ef8cf15d85b57af8648fe02fa3bf8a1dc43c0e9e28d9be05",
+            "offenders_mark": [],
+            "seal": "0xdf9c44bd54fb472079dd97e23eea9fa225495dba7c55c6bb930adbdf3126803861c76029dc0938f10f12d80df0a9ef610fe2034852b7558974a98ddde1950501f8f0df9e37a0ebb0b703cdbcbd40295a8dccfe050c3ed845b6d085a316015907"
+        },
+        "extrinsic": {
+            "tickets": [],
+            "preimages": [],
+            "guarantees": [],
+            "assurances": [
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 0,
+                    "signature": "0xa5f0e70fb051fbb68f701b8b9cee81879f3fc4a85ca6170e10a5816db264f82d0442a277febaaa8caa38ad3f244615108740799afab1d202e2003cadf48ba109"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 1,
+                    "signature": "0x269d94c06a8d0d586f25179336a58e4fbbb652a95bbd19dc12d3af2795983de0e4691eac891e9d060a8ccf7aa8b56145cc6954c0eddbe09cbb6c674ec5f79c0b"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 2,
+                    "signature": "0x9f7a3a31ac6a5496e2c3d725b7b81d63109eed55b6dca6a468cc1d597431092fe3d270d576e38360fc0f02f5e0f685a209ddd01db85bc8c1f86023b7fb580207"
+                },
+                {
+                    "bitfield": "0x01",
+                    "validator_index": 4,
+                    "signature": "0x7b2ab2b4feb02ef13f76ebe32266f50e701808b06615a87c104cb130743de0e1bcd18e4eeef777c538684ae456a8b22f3f14335067785619d0382ff4f70e6204"
+                }
+            ],
+            "disputes": {
+                "verdicts": [],
+                "culprits": [],
+                "faults": []
+            }
+        }
+    }
+}
