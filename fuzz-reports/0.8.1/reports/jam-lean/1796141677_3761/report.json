@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "9c9c59d014a82b4c",
+        "jam_spec": "tiny",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "memcheck",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-7c071045f0b2-dirty"
+    },
+    "stats": {
+        "steps": 4,
+        "imported": 4,
+        "import_max_step": 4,
+        "import_min": 1.473249,
+        "import_max": 11.950053,
+        "import_mean": 4.4034205,
+        "import_p50": 2.105,
+        "import_p75": 2.105,
+        "import_p90": 11.95,
+        "import_p99": 11.95,
+        "import_std_dev": 5.039630839045357
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 2,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 1,
+                "patch": 0
+            },
+            "app_name": "jam-lean"
+        },
+        "stats": {
+            "steps": 4,
+            "imported": 4,
+            "import_max_step": 4,
+            "import_min": 45.103785,
+            "import_max": 313.810816,
+            "import_mean": 126.134897,
+            "import_p50": 81.189,
+            "import_p75": 81.189,
+            "import_p90": 313.81,
+            "import_p99": 313.81,
+            "import_std_dev": 125.98306676257404
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0x255625e1c0bf891e6bb8e4969da1fe4959e4c2b11043a0dad7a1fe6c39fb19a6",
+                "got": "0x66e2d086b2116da744076fbc1abd4182dc1242bc772980018880f1245d83c45c"
+            },
+            "keyvals": [
+                {
+                    "key": "0x0d000000000000000000000000000000000000000000000000000000000000",
+                    "diff": {
+                        "exp": "0x060100000001020000000001020000000003020200000003020000000003020100000001020600000000000000000000000000000000000000000000000000000000000000000000000082f106000b8369008870c3e279868105000c826e00892bc5850b0200000000000007c86785001785d7000902d5c9fd90a16bce0000000000000000000100",
+                        "got": "0x060100000001020000000001020000000003020200000003020000000003020100000001020600000000000000000000000000000000000000000000000000000000000000000000000082f106000b8369008870c3e279868105000c826e00892bc5850b0200000000000007c86785001785d7000902d5207d90a16bce0000000000000000000100"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}

@@ -1,0 +1,70 @@
+{
+    "config": {
+        "seed": "980380794d9a7b66",
+        "jam_spec": "tiny",
+        "max_steps": 120,
+        "safrole": true,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-7c071045f0b2-dirty"
+    },
+    "stats": {
+        "steps": 2,
+        "imported": 0,
+        "import_max_step": 0,
+        "import_min": 0.0,
+        "import_max": 0.0,
+        "import_mean": 0.0,
+        "import_p50": 0.0,
+        "import_p75": 0.0,
+        "import_p90": 0.0,
+        "import_p99": 0.0,
+        "import_std_dev": 0.0
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 2,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 1,
+                "patch": 0
+            },
+            "app_name": "jam-lean"
+        },
+        "stats": {
+            "steps": 2,
+            "imported": 1,
+            "import_max_step": 2,
+            "import_min": 206.825349,
+            "import_max": 206.825349,
+            "import_mean": 206.825349,
+            "import_p50": 206.825349,
+            "import_p75": 206.825349,
+            "import_p90": 206.825349,
+            "import_p99": 206.825349,
+            "import_std_dev": 0.0
+        }
+    },
+    "error": {
+        "import_result_diff": {
+            "exp": "Local chain error: block execution failure: reports error: work report gas too high",
+            "got": "ok"
+        }
+    },
+    "mutant_of": "0x1912d8cbd5c0fd4e733e6665f311fa4acde0a5ee6ca225be58875f1a43dc3c13",
+    "mutations": [
+        "WorkReport#12"
+    ]
+}

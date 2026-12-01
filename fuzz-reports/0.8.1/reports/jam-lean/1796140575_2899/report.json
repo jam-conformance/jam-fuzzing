@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "e4e1ca5f4fb70bc8",
+        "jam_spec": "tiny",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "misc",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-7c071045f0b2-dirty"
+    },
+    "stats": {
+        "steps": 24,
+        "imported": 24,
+        "import_max_step": 2,
+        "import_min": 1.613055,
+        "import_max": 9.20509,
+        "import_mean": 4.572979750000001,
+        "import_p50": 4.988,
+        "import_p75": 5.813,
+        "import_p90": 7.126,
+        "import_p99": 9.205,
+        "import_std_dev": 2.328817415464249
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 2,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 1,
+                "patch": 0
+            },
+            "app_name": "jam-lean"
+        },
+        "stats": {
+            "steps": 24,
+            "imported": 24,
+            "import_max_step": 23,
+            "import_min": 52.644821,
+            "import_max": 928.443792,
+            "import_mean": 284.6804362083333,
+            "import_p50": 234.557,
+            "import_p75": 425.182,
+            "import_p90": 597.998,
+            "import_p99": 928.443,
+            "import_std_dev": 241.0969473174014
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0x76ba94518b580e267c561a59ecc6c1b6293a18d224f4c21c0a24bc1e7cd11d83",
+                "got": "0xf75dd6857665f4a882be87427c7237021ceb29c973d74c928663dc3f958e83bf"
+            },
+            "keyvals": [
+                {
+                    "key": "0x2ad78c45d4b778fec13e507a95e86ec03add50794acc76edd9370aca5ecbf2",
+                    "diff": {
+                        "exp": "0xa6b471b16e87c2a1",
+                        "got": "0x907b76d2bdb8a33b"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}
