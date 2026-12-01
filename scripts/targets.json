@@ -16,7 +16,7 @@
     "gp_version": "0.7.2"
   },
   "jam-lean": {
-    "image": "ghcr.io/ascrivener/jam-lean-target:latest",
+    "image": "ghcr.io/ascrivener/jam-lean:latest",
     "gp_version": "0.8.1"
   },
   "jam4s": {
