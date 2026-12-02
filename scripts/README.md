@@ -69,6 +69,24 @@ In practice, `fuzz-workflow.py`:
 4. Collects and processes the results into session directories
 5. Optionally publishes reports to the `fuzz-reports` directory
 
+### archive.sh
+
+`archive.sh compress <folder> [part-size]` compresses a folder into the parts
+`<folder>.tar.zst/000`, `001`, ... and deletes the folder. Each part is at most `part-size`
+(default `10M`), below the GitHub file size limit. `archive.sh decompress <folder>` restores the
+folder and deletes `<folder>.tar.zst`. `compress` requires GNU tar and zstd.
+
+```
+./archive.sh compress ../fuzz-reports/0.7.2/traces
+./archive.sh compress ../fuzz-reports/0.7.2/traces 20M
+./archive.sh decompress ../fuzz-reports/0.7.2/traces
+```
+
+The archive is deterministic. A decompress and a compress with no change give the same parts
+(with the same zstd version), so git shows no change. New traces go to the end of the archive,
+because their names are timestamps. They change only the last part, so git stores at most one
+part again. Decompress a traces folder before you replay it in trace mode.
+
 ## Fuzzing and Conformance Tests
 
 Conformance requires that the target implementation (i.e. the implementation being tested) pass a
