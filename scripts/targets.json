@@ -29,7 +29,7 @@
   },
   "jamduna": {
     "image": "ghcr.io/jam-duna/duna-target:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.1"
   },
   "jamforge": {
     "image": "ghcr.io/philoniare/jam-forge:latest",
