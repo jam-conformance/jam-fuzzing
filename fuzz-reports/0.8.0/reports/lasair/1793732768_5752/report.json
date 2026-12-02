@@ -1,6 +1,6 @@
 {
     "config": {
-        "seed": "5a537faeb12bead",
+        "seed": "8993064e55a3c216",
         "jam_spec": "tiny",
         "max_steps": 4294967295,
         "safrole": false,
@@ -12,19 +12,19 @@
         "max_mutations": 0,
         "source": "trace",
         "skip_slots": false,
-        "version": "0.1.29-92a7a16ee576-dirty"
+        "version": "0.1.29-92a7a16ee576"
     },
     "stats": {
         "steps": 1,
         "imported": 1,
         "import_max_step": 1,
-        "import_min": 14.043137000000002,
-        "import_max": 14.043137000000002,
-        "import_mean": 14.043137000000002,
-        "import_p50": 14.043137000000002,
-        "import_p75": 14.043137000000002,
-        "import_p90": 14.043137000000002,
-        "import_p99": 14.043137000000002,
+        "import_min": 11.907680000000001,
+        "import_max": 11.907680000000001,
+        "import_mean": 11.907680000000001,
+        "import_p50": 11.907680000000001,
+        "import_p75": 11.907680000000001,
+        "import_p90": 11.907680000000001,
+        "import_p99": 11.907680000000001,
         "import_std_dev": 0.0
     },
     "target": {
@@ -47,13 +47,13 @@
             "steps": 1,
             "imported": 1,
             "import_max_step": 1,
-            "import_min": 541.3186089999999,
-            "import_max": 541.3186089999999,
-            "import_mean": 541.3186089999999,
-            "import_p50": 541.3186089999999,
-            "import_p75": 541.3186089999999,
-            "import_p90": 541.3186089999999,
-            "import_p99": 541.3186089999999,
+            "import_min": 541.642109,
+            "import_max": 541.642109,
+            "import_mean": 541.642109,
+            "import_p50": 541.642109,
+            "import_p75": 541.642109,
+            "import_p90": 541.642109,
+            "import_p99": 541.642109,
             "import_std_dev": 0.0
         }
     },
