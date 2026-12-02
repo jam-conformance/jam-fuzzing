@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "ab73fd9177b0457",
+        "jam_spec": "tiny",
+        "max_steps": 4294967295,
+        "safrole": false,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "trace",
+        "skip_slots": false,
+        "version": "0.1.29-92a7a16ee576"
+    },
+    "stats": {
+        "steps": 1,
+        "imported": 1,
+        "import_max_step": 1,
+        "import_min": 9.801390999999999,
+        "import_max": 9.801390999999999,
+        "import_mean": 9.801390999999999,
+        "import_p50": 9.801390999999999,
+        "import_p75": 9.801390999999999,
+        "import_p90": 9.801390999999999,
+        "import_p99": 9.801390999999999,
+        "import_std_dev": 0.0
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 0
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 2,
+                "patch": 0
+            },
+            "app_name": "FastRoll"
+        },
+        "stats": {
+            "steps": 1,
+            "imported": 1,
+            "import_max_step": 1,
+            "import_min": 42.392368,
+            "import_max": 42.392368,
+            "import_mean": 42.392368,
+            "import_p50": 42.392368,
+            "import_p75": 42.392368,
+            "import_p90": 42.392368,
+            "import_p99": 42.392368,
+            "import_std_dev": 0.0
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0x4ff99d365cbb9962d2f4b1c0287177c074c66124fea43bf600b0ec727c3905e6",
+                "got": "0x5f1c0124656c676a35e2de7f7603ae8b25c3424841da7c86f242cc6213a347e2"
+            },
+            "keyvals": [
+                {
+                    "key": "0x4cd76a4554b754fec13e507a95e86ec03add50794acc76edd9370aca5ecbf2",
+                    "diff": {
+                        "exp": "0x70edfca84d91f2db",
+                        "got": "0xf05a9f014c089b03"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}
