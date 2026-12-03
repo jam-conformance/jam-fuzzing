@@ -57,7 +57,7 @@
   },
   "javajam": {
     "image": "ghcr.io/methodfive/javajam:latest-amd64",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.1"
   },
   "lasair": {
     "image": "ghcr.io/abutlabs/lasair-fuzz-target:latest",
