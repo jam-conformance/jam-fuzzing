@@ -81,7 +81,7 @@
   },
   "pyjamaz": {
     "image": "docker.io/jamdottech/pyjamaz:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.1"
   },
   "spacejam": {
     "image": "ghcr.io/spacejamapp/spacejam:latest",
