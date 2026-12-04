@@ -40,8 +40,8 @@
     "gp_version": "0.7.2"
   },
   "jampy": {
-    "image": "ghcr.io/dakk/jampy-target:0.8.0",
-    "gp_version": "0.8.0"
+    "image": "ghcr.io/dakk/jampy-target:0.8.1",
+    "gp_version": "0.8.1"
   },
   "jamzig": {
     "image": "docker.io/jamzig/jam-conformance-target:latest",
