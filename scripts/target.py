@@ -124,7 +124,7 @@ Environment variables (all overridable via CLI flags listed above):
   JAM_FUZZ_TARGETS_DIR     Where downloaded targets are stored (default: ./targets)
   JAM_FUZZ_DATA_PATH       Host data directory (default: /tmp/jam_fuzz)
   JAM_FUZZ_DOCKER_CPU_SET  CPU set for Docker containers (default: all cores)
-  JAM_FUZZ_SPEC            Specification: tiny or full (default: tiny)
+  JAM_FUZZ_SPEC            Specification: tiny, fuzz or full (default: tiny)
   JAM_FUZZ_LOG_LEVEL       Log level forwarded to the target (default: info)
   GITHUB_TOKEN             Optional bearer token for GitHub release lookups
         """,
@@ -132,9 +132,9 @@ Environment variables (all overridable via CLI flags listed above):
 
     parser.add_argument(
         "--spec",
-        choices=["tiny", "full"],
+        choices=["tiny", "fuzz", "full"],
         default=None,
-        help="Specification to use (tiny or full, overrides JAM_FUZZ_SPEC env var)"
+        help="Specification to use (tiny, fuzz or full, overrides JAM_FUZZ_SPEC env var)"
     )
 
     parser.add_argument(

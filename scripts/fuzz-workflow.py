@@ -133,9 +133,9 @@ def config_jam_spec(config_path):
     value = cfg.get("jam_spec")
     if value is None:
         return None
-    if value not in ("tiny", "full"):
+    if value not in ("tiny", "fuzz", "full"):
         print(
-            f"Error: Invalid jam_spec={value!r} in {config_path} (must be 'tiny' or 'full')"
+            f"Error: Invalid jam_spec={value!r} in {config_path} (must be 'tiny', 'fuzz' or 'full')"
         )
         exit(1)
     return value
@@ -226,12 +226,12 @@ def parse_command_line_args():
         help="Delete traces with fewer than two steps",
     )
 
-    # Specification to use: tiny (default) or full
+    # Specification to use: tiny (default), fuzz or full
     # Note: at present, 'full' may lead to errors in decoding .bin files to .json.
     parser.add_argument(
         "--spec",
         default=None,
-        choices=["tiny", "full"],
+        choices=["tiny", "fuzz", "full"],
         help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to tiny.",
     )
 

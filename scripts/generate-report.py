@@ -6,7 +6,7 @@ without rerunning the fuzzer. This is the report-generation logic from
 fuzz-workflow.py extracted to operate on existing trace data.
 
 Usage:
-    scripts/generate-report.py <traces-dir> --spec <tiny/full>
+    scripts/generate-report.py <traces-dir> --spec <tiny/fuzz/full>
 
 The traces directory must contain the binary step files written by
 the fuzzer (genesis.bin and NNNNNNNN.bin, plus optionally report.bin).
@@ -73,7 +73,7 @@ def parse_command_line_args():
         "-s",
         "--spec",
         default="tiny",
-        choices=["tiny", "full"],
+        choices=["tiny", "fuzz", "full"],
         help="Specification to use (default=tiny)",
     )
     parser.add_argument(
