@@ -266,29 +266,29 @@ The `tiny` and `full` specs do not suit a fuzz session well:
   preimage stays for 19,200 slots. Each step is also several times slower.
 
 The `fuzz` spec keeps a validator set that can change size and makes the
-periods short. In 3000 slots a run crosses 50 epoch changes, resizes the
+periods short. In 3000 slots a run crosses 100 epoch changes, resizes the
 validator set many times and ejects services.
 
 `tiny` and `fuzz` are `full` with these changes:
 
 | Parameter                            |        `tiny` |        `fuzz` |         `full` |
 |--------------------------------------|--------------:|--------------:|---------------:|
-| Cores (C)                            |             2 |            85 |            341 |
-| Epoch length in slots (E)            |            12 |            60 |            600 |
-| Ticket contest length in slots (Y)   |            10 |            50 |            500 |
+| Cores (C)                            |             2 |            17 |            341 |
+| Epoch length in slots (E)            |            12 |            30 |            600 |
+| Ticket contest length in slots (Y)   |            10 |            25 |            500 |
 | Core rotation period in slots (R)    |             4 |             5 |             10 |
 | Tickets per block (K)                |             3 |             4 |             16 |
-| Preimage expunge period in slots (D) |            32 |           900 |         19,200 |
-| Lookup anchor age in slots (L)       |            24 |           600 |         14,400 |
-| Block gas limit (G_T)                |    20,000,000 | 4,112,500,000 | 16,450,000,000 |
+| Preimage expunge period in slots (D) |            32 |            32 |         19,200 |
+| Lookup anchor age in slots (L)       |            24 |            24 |         14,400 |
+| Block gas limit (G_T)                |    20,000,000 |   799,000,000 | 16,450,000,000 |
 | Refine gas limit (G_R)               | 1,000,000,000 | 5,875,000,000 | 23,500,000,000 |
 | Accumulate gas limit (G_A)           |    10,000,000 |    47,000,000 |     47,000,000 |
 | Is-Authorized gas limit (G_I)        |    50,000,000 |   235,000,000 |    235,000,000 |
 
 All the other parameters keep their `full` values.
 
-The `fuzz` genesis set has 255 validators (3C). Designates can resize it to any
-size in {6, 9, ..., 255}, as the GP `eq:valcount` allows.
+The `fuzz` genesis set has 51 validators (3C). Designates can resize it to any
+size in {6, 9, ..., 51}, as the GP `eq:valcount` allows.
 
 ## Features
 
@@ -320,7 +320,7 @@ Using the same full/tiny ratio as the one used for preimage expunge period
 ($19,200 / 32 = 600$), we scale $L$ accordingly: $L = 14,400 / 600 = 24$.
 
 In short, the maximum ancestry length **A** is the $L$ of the session spec:
-**24** for `tiny`, **600** for `fuzz` and **14,400** for `full`
+**24** for `tiny` and `fuzz`, and **14,400** for `full`
 (see [Protocol Parameters](#protocol-parameters)).
 
 **When this feature is disabled, the check described in the GP reference should

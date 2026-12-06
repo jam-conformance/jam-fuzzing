@@ -88,7 +88,7 @@ def main():
     parser = argparse.ArgumentParser(description='Minifuzz - Send fuzzer messages to target socket')
     parser.add_argument('-d', '--trace-dir', required=True, 
                        help='Directory containing pre-constructed message files')
-    parser.add_argument('-s', '--spec', type=str, default='tiny', choices=['tiny', 'full'],
+    parser.add_argument('-s', '--spec', type=str, default='tiny', choices=['tiny', 'fuzz', 'full'],
                        help='Specification to use (default: tiny)')
     parser.add_argument('-v', '--verbose', action='store_true',
                        help='Verbose output (default: false)')
