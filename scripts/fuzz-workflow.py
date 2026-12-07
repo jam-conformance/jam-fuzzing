@@ -47,7 +47,7 @@ from jam_types import ScaleBytes
 from jam_types import spec
 from jam_types.fuzzer import Genesis, TraceStep, FuzzerReport
 
-DEFAULT_GP_VERSION = "0.7.2"
+DEFAULT_GP_VERSION = "0.8.1"
 # GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
 GP_VERSION = DEFAULT_GP_VERSION
 
@@ -226,13 +226,13 @@ def parse_command_line_args():
         help="Delete traces with fewer than two steps",
     )
 
-    # Specification to use: tiny (default), fuzz or full
+    # Specification to use: tiny, fuzz (default) or full
     # Note: at present, 'full' may lead to errors in decoding .bin files to .json.
     parser.add_argument(
         "--spec",
         default=None,
         choices=["tiny", "fuzz", "full"],
-        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to tiny.",
+        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to fuzz.",
     )
 
     parser.add_argument(
@@ -381,7 +381,7 @@ def parse_command_line_args():
             )
             exit(1)
     elif args.spec is None:
-        args.spec = "tiny"
+        args.spec = "fuzz"
     return args
 
 

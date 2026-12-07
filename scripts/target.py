@@ -51,7 +51,7 @@ class Config:
     def from_args(cls, args) -> "Config":
         cpu_default = f"0-{os.cpu_count() - 1}"
 
-        spec = os.environ.get("JAM_FUZZ_SPEC", "tiny")
+        spec = os.environ.get("JAM_FUZZ_SPEC", "fuzz")
         if args.action == "run" and args.spec:
             spec = args.spec
 
@@ -124,7 +124,7 @@ Environment variables (all overridable via CLI flags listed above):
   JAM_FUZZ_TARGETS_DIR     Where downloaded targets are stored (default: ./targets)
   JAM_FUZZ_DATA_PATH       Host data directory (default: /tmp/jam_fuzz)
   JAM_FUZZ_DOCKER_CPU_SET  CPU set for Docker containers (default: all cores)
-  JAM_FUZZ_SPEC            Specification: tiny, fuzz or full (default: tiny)
+  JAM_FUZZ_SPEC            Specification: tiny, fuzz or full (default: fuzz)
   JAM_FUZZ_LOG_LEVEL       Log level forwarded to the target (default: info)
   GITHUB_TOKEN             Optional bearer token for GitHub release lookups
         """,

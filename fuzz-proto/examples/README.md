@@ -9,6 +9,10 @@ We provide the following predefined session message sets:
 These session messages can be used with the `minifuzz` application to exercise your target
 before submission. **WARNING:** pay special attention when using the `faulty` session.
 
+From GP 0.8.1 the fuzzer uses the `fuzz` spec by default, so the `0.8.1` sets use the `fuzz`
+spec. The sets of earlier versions use the `tiny` spec. Run the target and `minifuzz` with the
+spec of the set (see [Protocol Parameters](../README.md#protocol-parameters)).
+
 ## WARNING: Faulty Session
 
 The `faulty` session set intentionally simulates a buggy target by ending with

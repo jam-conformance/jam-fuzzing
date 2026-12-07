@@ -1,3 +1,3 @@
 {
-    "error": "Local chain error: invalid parent state root (expected: 0xad2016d09609477e..., actual: 0xad2016d09609c77e...)"
+    "error": "Local chain error: block execution failure: assurances error: not sorted or unique assurers"
 }

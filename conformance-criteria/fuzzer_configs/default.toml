@@ -25,9 +25,10 @@ source = "local"
 # JAM protocol specification variant
 # Options:
 #   - tiny: Smaller parameters for faster testing
+#   - fuzz: Few cores and short periods; resizes the validator set quickly
 #   - full: Full production parameters
-# [default: tiny]
-jam_spec = "tiny"
+# [default: fuzz]
+jam_spec = "fuzz"
 
 # Directory for execution traces
 # Usage depends on source:

@@ -63,7 +63,7 @@ AncestryItem ::= SEQUENCE {
 }
 
 -- Empty when `feature-ancestry` is not supported by both parties
--- At most L items: 24 (tiny), 600 (fuzz), 14400 (full)
+-- At most L items: 24 (tiny and fuzz), 14400 (full)
 Ancestry ::= SEQUENCE (SIZE(0..14400)) OF AncestryItem
 
 Initialize ::= SEQUENCE {

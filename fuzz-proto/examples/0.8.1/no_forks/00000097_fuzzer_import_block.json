@@ -1,168 +1,298 @@
 {
     "import_block": {
         "header": {
-            "parent": "0x687df139a2e9def7e5a5fdaf5374fe1cb902a70d8759aaf110a4a1e137fe37c2",
-            "parent_state_root": "0x366619f8029ad2cb6082ecc7ecd1d1c78f07583252c28b80ae25e3097ecf32a5",
-            "extrinsic_hash": "0x3eb89615836cd987579475da1fd53d2b48b30f67f82d4d28a4eabfa35ad65ca4",
+            "parent": "0x14a972a11df965db4ddf94ca9286a21b9530032369f5b159d730dd7968b7f897",
+            "parent_state_root": "0xfc42a0a6347bcbd873501e0bd998099db16e904790d5ec077a9f0e3f56ab48c5",
+            "extrinsic_hash": "0xb5cf1e91a7af2e4ac262d89faa1074afce715494149eeec23b5222199540d1a4",
             "slot": 96,
-            "epoch_mark": {
-                "entropy": "0xfa3c760aa70b401472df408b3998aadf694679aee58fcfba8309d4941ab8a70e",
-                "tickets_entropy": "0xf35d6581242956141d1bc9b123a0d417abc4a2cc9fc879842aca864e326ff385",
-                "validators": [
-                    {
-                        "bandersnatch": "0xb9b83ef77c1fda8f4b2909e531e6842bf26d4e6f69ed1405fc8d12d1350e6265",
-                        "ed25519": "0x8b8c5d436f92ecf605421e873a99ec528761eb52a88a2f9a057b3b3003e6f32a"
-                    },
-                    {
-                        "bandersnatch": "0x7ef0acbb01d1ad5da7a1b576aef6ea9a91b979612ff339970c69fe0004d68e05",
-                        "ed25519": "0xab0084d01534b31c1dd87c81645fd762482a90027754041ca1b56133d0466c06"
-                    },
-                    {
-                        "bandersnatch": "0x60a294af38653b7f0073767a0b9d10d8bf0efa6804782a9ecd17a9f5fd323b5b",
-                        "ed25519": "0xcab2b9ff25c2410fbe9b8a717abb298c716a03983c98ceb4def2087500b8e341"
-                    },
-                    {
-                        "bandersnatch": "0x4d5c855aebc996a88e818acd27d995f8e04c5dc49652c349f3f3204b39f1984a",
-                        "ed25519": "0xad93247bd01307550ec7acd757ce6fb805fcf73db364063265b30a949e90d933"
-                    },
-                    {
-                        "bandersnatch": "0x1e50be41fa601015847ae50ef0946ba5217027653d0ffd7a879c45ca21bab357",
-                        "ed25519": "0xf30aa5444688b3cab47697b37d5cac5707bb3289e986b19b17db437206931a8d"
-                    },
-                    {
-                        "bandersnatch": "0x4fc1cc2146c5463a023a66d1fc72829025ef654f1e1dd5c917c40346c2b3aa06",
-                        "ed25519": "0x4418fb8c85bb3985394a8c2756d3643457ce614546202a2f50b093d762499ace"
-                    }
-                ]
-            },
+            "epoch_mark": null,
             "tickets_mark": null,
-            "author_index": 4,
-            "entropy_source": "0xaae513514035381e4d968ebfe92bd25038aeae14fcd042d5f31e3cc59f53f292c589feb229b9cdebcf6bb75f27de94abce4592b4e282f84741c20a5e843e4872197083a2354ee3183c0cefa83c888b429b12a18d4842f64a0d5cb421156fa30a",
+            "author_index": 5,
+            "entropy_source": "0x173a2e7430b2a2626fb19256b31701c81b7cf742a234ad42c81a4eff1bb9260f78013f212e65008fd8fd0ec17c95e8d96c6cccaa05a44a7dbce5377eabb9e4da8706d8c54e6b8b3a83e876635bd572e900bdb05e489ad7d65eb3193307dd5508",
             "offenders_mark": [],
-            "seal": "0x67055ea26726cfc51764d36e899a54764d319273d91fec8615fd9a40e76ab960321d65e95be7ce8c48969d7d1eeb46f6ea88bfe0971415a776e55678bc7244698dbdefd7c3b09dae93a7e2e61441677172c217381151e6a95325601f0525fa09"
+            "seal": "0x1a5f3d2b95af49c0c3a5e79c3656db7becb824ef38ce56eed9ddd6a6e5e8e75d5f20d91274f36536eb55a4569b3fa1e21ee330c0a345b566937d2f18a56e9b1ea7db2edf477751232c6ee1410e7158cd97d15cd18437ac39e1593bbc31a2a205"
         },
         "extrinsic": {
             "tickets": [],
-            "preimages": [],
+            "preimages": [
+                {
+                    "requester": 1109180224,
+                    "blob": "0x943df2a7aafb16ffbff0f6773a82bb31c0174b9c306f50cf8de476b1b9d731c7835e8d038835e4ae007c1e65e677ded0f6f363cc3dc2a33f4889"
+                }
+            ],
             "guarantees": [
                 {
                     "report": {
                         "package_spec": {
-                            "hash": "0x47a8c4484277396c16f51cc27f814e92b045a5310adb6bba00eb3f036803d204",
-                            "length": 2421,
-                            "erasure_root": "0x4a2787b18585279d20463844299f1593bfdb4e31ee5950bf6493313bba71cf83",
-                            "erasure_shards": 6,
-                            "exports_root": "0x0000000000000000000000000000000000000000000000000000000000000000",
-                            "exports_count": 0
+                            "hash": "0x1509dfde530b255138c3fcf1997e0bbc78a3ed143e51a7512fb3b2264f7026c6",
+                            "length": 1385,
+                            "erasure_root": "0x70a0d8c4f889cc787e0f09111018533b49a0f1982c11ec295413bf810686797d",
+                            "erasure_shards": 39,
+                            "exports_root": "0xe1656e78d4872c68ab42313c3c405b5fed015536e3c8df2e5b19509e5415075b",
+                            "exports_count": 4
                         },
                         "context": {
-                            "anchor": "0x687df139a2e9def7e5a5fdaf5374fe1cb902a70d8759aaf110a4a1e137fe37c2",
-                            "anchor_slot": 95,
-                            "state_root": "0x366619f8029ad2cb6082ecc7ecd1d1c78f07583252c28b80ae25e3097ecf32a5",
-                            "beefy_root": "0x2908c70f052fc2d226412c2d2a58f7c80d0c87d689c3333778270aedab3c025b",
-                            "lookup_anchor": "0x687df139a2e9def7e5a5fdaf5374fe1cb902a70d8759aaf110a4a1e137fe37c2",
-                            "lookup_anchor_slot": 95,
-                            "lookup_anchor_state_root": "0x366619f8029ad2cb6082ecc7ecd1d1c78f07583252c28b80ae25e3097ecf32a5",
+                            "anchor": "0x591de202f23fb3a6409bd34b83da4836149881a33fae31e860d02dd98383cb8e",
+                            "anchor_slot": 94,
+                            "state_root": "0xc31449f7b224879744e443c6e1e4371c064e5f069edd8c8d2b4a1eeda47d3316",
+                            "beefy_root": "0x159f732598938c92ebe61da4459ca2ac121ab80705931b89b73c8ecc2196d21f",
+                            "lookup_anchor": "0x591de202f23fb3a6409bd34b83da4836149881a33fae31e860d02dd98383cb8e",
+                            "lookup_anchor_slot": 94,
+                            "lookup_anchor_state_root": "0xc31449f7b224879744e443c6e1e4371c064e5f069edd8c8d2b4a1eeda47d3316",
                             "prerequisites": []
                         },
-                        "core_index": 0,
+                        "core_index": 4,
                         "authorizer_hash": "0x2357426f2313559a271d6782dc00197b379f79cbe3c6a1e72f61f7b592c509f8",
                         "auth_gas_used": 22,
                         "auth_output": "0x",
                         "segment_root_lookup": [],
                         "results": [
                             {
-                                "service_id": 2569646948,
-                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
-                                "payload_hash": "0xccb7be1ec787e7f25f1847d5aca8efaddef091aecd1d50c80baf3b0fa0e62f8e",
-                                "accumulate_gas": 3333333,
+                                "service_id": 2569589252,
+                                "code_hash": "0xd09456df48c7f2823312f5a788e28f05bd19948877c686553027a1c1950c9c38",
+                                "payload_hash": "0x5c284f0a25e65c93c3f81321748fb2baa0ce5a2427651da79c0896be3e33a631",
+                                "accumulate_gas": 23500000,
                                 "result": {
-                                    "ok": "0xae7416df01010800000000fb73ab23532d49412dcd9c4bc825d78664b32999816c06e2568568ec00"
+                                    "ok": "0xc197398001011200000000b74000008e3724302f40a43140bf1c426a6def44d4a2334ba85c4173bfe6cd848d38aa95dad1289904d228992ed228994d8645c6cf4e79e1a3ab33f4cdab33f4f8bf35f700"
                                 },
                                 "refine_load": {
-                                    "gas_used": 23569,
+                                    "gas_used": 48939,
                                     "imports": 0,
-                                    "extrinsic_count": 8,
-                                    "extrinsic_size": 464,
-                                    "exports": 0
+                                    "extrinsic_count": 9,
+                                    "extrinsic_size": 518,
+                                    "exports": 4
                                 }
                             },
                             {
-                                "service_id": 598438907,
-                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
-                                "payload_hash": "0x3cb9acd9046ea98eaf3f830509a8aab8b23084537d3d05ccd4d967598086fc61",
-                                "accumulate_gas": 3333333,
+                                "service_id": 4097026979,
+                                "code_hash": "0xd09456df48c7f2823312f5a788e28f05bd19948877c686553027a1c1950c9c38",
+                                "payload_hash": "0x737cfd0338cee89d160e9bea87db3eab067c00433002d50b42a70cf126efbd3f",
+                                "accumulate_gas": 23500000,
                                 "result": {
-                                    "ok": "0x4e419f2501010800000000fb73ab23532d49412dcd9c4bc825d78664b32999816c06e2568568ec00"
+                                    "ok": "0xcf6f19bc01011200000000b74000008e3724302f40a43140bf1c426a6def44d4a2334ba85c4173bfe6cd848d38aa95dad1289904d228992ed228994d8645c6cf4e79e1a3ab33f4cdab33f4f8bf35f700"
                                 },
                                 "refine_load": {
-                                    "gas_used": 23569,
+                                    "gas_used": 24581,
                                     "imports": 0,
-                                    "extrinsic_count": 4,
-                                    "extrinsic_size": 313,
-                                    "exports": 0
-                                }
-                            },
-                            {
-                                "service_id": 1268567341,
-                                "code_hash": "0x87507c903891f3b698208d595afb904ede9be1b18ca3ad481d17217a74b9ed2f",
-                                "payload_hash": "0xe5db129e4668110a96d723ee5d13e199d8309f1605a6ac03dc878abea360c2a2",
-                                "accumulate_gas": 3333333,
-                                "result": {
-                                    "ok": "0xc0ee921801010800000000fb73ab23532d49412dcd9c4bc825d78664b32999816c06e2568568ec00"
-                                },
-                                "refine_load": {
-                                    "gas_used": 23569,
-                                    "imports": 0,
-                                    "extrinsic_count": 7,
-                                    "extrinsic_size": 461,
+                                    "extrinsic_count": 1,
+                                    "extrinsic_size": 25,
                                     "exports": 0
                                 }
                             }
                         ]
                     },
-                    "slot": 96,
+                    "slot": 95,
                     "signatures": [
                         {
-                            "validator_index": 1,
-                            "signature": "0x47148806260ad76711c4634443d0b00ecf254530f65a1620d8b0a94bc922593adb716f438de662f459a79d6d9fba92095f552ece2c9d6b56b909c95fc357850e"
+                            "validator_index": 0,
+                            "signature": "0xfcfbf2db1efdeeec65ef516595335cd595ce61f21d90c1fcbdc02a1a260d0cb222d466f40a74d797388030de2935f8007278cb86ac3a507a7b56a762ced9db02"
                         },
                         {
-                            "validator_index": 4,
-                            "signature": "0x31e8d0f8d50feb1aa52dc03a8b83e7da3f25102bb21487595d7b66520746fee3b7f8b7867dfc04aa9e365af3680a76e4a07261f12e396fad8594262329d87408"
+                            "validator_index": 14,
+                            "signature": "0x0b086382425c10f471a64b0f08197c6df6f1a329f8c5a4fd1aeec064627fab8397d81c5e0778ceda077c0054136586a22cc4e7d7bbe58080ac4395aeb2052d09"
                         },
                         {
-                            "validator_index": 5,
-                            "signature": "0xfcac3215a5c1b1ac386b344171aba2786b3b65045457ffad1923ad474e8852405ce1decd89c21e8ae6a5f22e77d1ab011e05b39ea7ea9fae0c457fc41ffcba04"
+                            "validator_index": 23,
+                            "signature": "0xc297d53d32312b5b58f906c6251ff918aa782a0e36a5983ae894034cffe6a01e0f11bf19a57d0f7d002b70b1f29c89ac980a4b6319376ce59a9f42cf7c33800e"
                         }
                     ]
                 }
             ],
             "assurances": [
                 {
-                    "bitfield": "0x01",
+                    "bitfield": "0xc00900",
                     "validator_index": 0,
-                    "signature": "0x3b7a29acdb88828f2fe60a5bef3ac6b9a1a8833cade1db9df213d9ce1b258c3c313113733a2f9f7850e0fb83344b605ce467bed3a4764803baf301a6ea6f0005"
+                    "signature": "0x4fac0c3851e0f42f068122543dee568b3d5c14367f62c995c5d321719f8b6a1958edc3bea86628363bf21394ed31c0ce446716f9ad49a0b4d32b8ee06cf7c407"
                 },
                 {
-                    "bitfield": "0x01",
+                    "bitfield": "0x400800",
                     "validator_index": 1,
-                    "signature": "0xa547f95308eaed37dbaf8a8cc308d4b988e1ec4b62eb1ba2f9ccfe626e7b808f6167595e9d18cc55345ba5cf6ea2902cdd545cf1952bfaf091d90c812a421c00"
+                    "signature": "0xde5f5e9236559ef6d037c28743da2d4b208e5b704416952d327e8e6afcbad912a398cb4fa72c77f6250bd17c75505dca96329dbf8870c4c516ef9f94a35ed608"
                 },
                 {
-                    "bitfield": "0x01",
+                    "bitfield": "0x000800",
+                    "validator_index": 2,
+                    "signature": "0xd916c7e01bb4a2dab73efbf9ce309f6caf70ba7b30b790908132cf68b7ad36f9c9eb9777c638011cbe83b721fe268fad5322573db612399d5100b744c455c605"
+                },
+                {
+                    "bitfield": "0x400100",
                     "validator_index": 3,
-                    "signature": "0x743c8f5abb695ec8707b3b3f445630b49cdb26eb84f7c48b04b13517b6bfb662d564778e68a4de27fddf4ab140cf29f7310a707728b8cdb394d87948bf56f500"
+                    "signature": "0xcb2d5e259e29b7e5b7e2790729b1ed216216992486463487e72cea9e043c8399db0046628b2ea4f5e38c1e37eca91b7e82b4af29f61a26a0f727a0df5624d004"
                 },
                 {
-                    "bitfield": "0x01",
+                    "bitfield": "0x400900",
                     "validator_index": 4,
-                    "signature": "0x651f0b49f2b9c8854ad6958125977fb81aaa40c5dd6b0273860ca3c4cd054a40fc7c136371b8d5a9497f1de4c84fb9abcfe8dee9a5b60375225ed062f76d1806"
+                    "signature": "0x4e40338ea35ecbae5cd0b1926c96e1ff9ff564acf72d728e6111990528c914aaed4a6d5e08e5eeee86ab4ff564551e67f517a33b2049007aa97acfa580cc0d0b"
                 },
                 {
-                    "bitfield": "0x01",
+                    "bitfield": "0xc00800",
                     "validator_index": 5,
-                    "signature": "0x6f5593909ec49292d408f200c66a436aabd8ae9722509c5b401e8537c871dbc304537c958b29f73de7a26f6d6c9e54a144d7d3e193088cdd418ddcec19acf504"
+                    "signature": "0xa9c937324a0e65dd7e7a62a01ee6e762f5ea799430b9d7e5e953aa5e3f0d4d50f47f49597e65a43212f2af66be6d8b4c2fcde910006bdb675b4d585f7000630e"
+                },
+                {
+                    "bitfield": "0xc00900",
+                    "validator_index": 6,
+                    "signature": "0x00e05c54aa8e1c6a0c787f33a3e2f29dd201abcbb616c3aa062d1d14a4de481cb1f71632203c29e60d57695d36add191a577b7c140e6af2f21341dd0f50b6d0c"
+                },
+                {
+                    "bitfield": "0xc00100",
+                    "validator_index": 7,
+                    "signature": "0xccf42bcbb013a4dc39edc7aaa7c1c5b204f17d3234cdbbf09c41289835632dfd35b6cac10e69699e17589e0749a1af74ecf2c2ccc780b11eb474a1cd2d17b505"
+                },
+                {
+                    "bitfield": "0xc00900",
+                    "validator_index": 8,
+                    "signature": "0xc78ab1a599bc3c29cecc4dbd7176c54fbea5dd724314ffbd3cbfef5ed728086eaa961c35bde70bb6b79357ddbcca79a4a058056341ffc36b2d5005d5487f0a09"
+                },
+                {
+                    "bitfield": "0xc00800",
+                    "validator_index": 9,
+                    "signature": "0xde60cf92c3dc9cf22e9bb010c006ef9400f267579c164558fc4b29ca506ef4d40976574ca9a95a0fb862060cac490f8fde801e96799923e1d824b9dae24ff106"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 10,
+                    "signature": "0x137b5f16012f512772b5cb6ea9846ab6211c9c3817d984084df6d03f98c4603ab8b59a64097761e26162f843f846f7c9d827e0c6fbca006d77697530493e270e"
+                },
+                {
+                    "bitfield": "0x400100",
+                    "validator_index": 11,
+                    "signature": "0x10065bcd343a0dd9a2ff1f7f03938ed7e588d74d21ba1d460bb71da705cc90d6414dc090ea3d7ecb597722eaa81009cfb2006a2ec1b8787ab4e297f8c0c35504"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 12,
+                    "signature": "0x09d14171eee55ff6309d2c4aebddd8aee6083fee7e8f0894ef7862369679a7d58cf6451afa740417e9eab25ce69728eab21b9cd30efd3678628f481f513e7e02"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 13,
+                    "signature": "0xe5c0d6ebce3de1346ec22bf2bc5d29553eb02f56e6c425af1f918dc16fbbae2e0d722c0b4305cde8da1740fbac5a39240fc3d7dfcf671de6e6266d923a46eb04"
+                },
+                {
+                    "bitfield": "0x000900",
+                    "validator_index": 14,
+                    "signature": "0x1b8a25cd369b23eaaaed1f08bf4b429d024ccc79798172c24fd3390b729bb6785a6f2b47ecb385a3914717f65d293666f5336e16481727048f6f80631a2b3209"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 15,
+                    "signature": "0xe7d735724a0b83ea595bd03f7b5594a069c87cb4a40426731a6b9c7b10f11408b1730aa8dca93433db9bc6bc5936a2c777906d2eca3e51a711afaed69e1b2d0c"
+                },
+                {
+                    "bitfield": "0x800800",
+                    "validator_index": 16,
+                    "signature": "0x02390e31e833d78ec93ac49121d0c82f9ab8a9fdd8265f463e4e16af84ee033f6cc6bd6bdfef11d0a804bef51bfb1f373a18e7f241793d3889a0c90bbdc40609"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 17,
+                    "signature": "0x12f2ef960ef8778742d3271ee5ce318cc17296778ea78418da1c3df2134dbfc7a359172196d35542c355edafd8961cc28d973309c4de6d490a6465e3280b4c0c"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 18,
+                    "signature": "0xb1bad44238b313f7de9cd3a336a1325b858b6f70ad495d9b51cfaa62bd2c61a7b671e7c026e7e274988d113fdba67935a77f6c6738753c2bac3fb89fd3edc800"
+                },
+                {
+                    "bitfield": "0x400000",
+                    "validator_index": 19,
+                    "signature": "0x08193dd4646cc285e537d43a6412e41c0403a90e7769ee344741e0d415356b3fce277a6f68d6e2457e99cf214d2cb3f0323ffac53060801bfde93a375f4c2304"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 20,
+                    "signature": "0x0d1dd66dd396832d4a48d11a5764a434b5ce811c88e07c677c4402c2fcbc254b8a5e053536b33d0153a851201332ed228700ac78a39accc2ce2c1e402374090f"
+                },
+                {
+                    "bitfield": "0xc00900",
+                    "validator_index": 21,
+                    "signature": "0x27c3518e7ae1c197cc744886fbe248c0be1cb3d49ab35695559d165a645500aaecb1a825d79583f3aa3c521ebefa806110fa3db3f85f22c846cf7a644184c300"
+                },
+                {
+                    "bitfield": "0xc00100",
+                    "validator_index": 22,
+                    "signature": "0x91954f80ba06420dd528655a381043fcfef4b39b08f4a7b03a6436a2acccc279025a9e5f7cd162358bf16fd9ac51f4989c5341f5d3b751cb67aadc4422d24b02"
+                },
+                {
+                    "bitfield": "0xc00100",
+                    "validator_index": 23,
+                    "signature": "0x4e8cd9f31aa00d2803bab2162619639c7e146a18e693e5c6ca53cc4c374ffe46b85e099cf0afedefb57ef29b907c624029d8cb79f7bdd1b1d9d20df9daa3a907"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 24,
+                    "signature": "0xf6ec853238cc1e7344673e644d98eaa7a28a0fd68afd9b07c8f3ae98117d05946c1bde4e5f64704f0e211ffc2b3e5dbfc568ae2eb2cb7e6ecbfc0cb21020b70b"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 25,
+                    "signature": "0x3a0aee9fc0ef66db143cdab653deb769c0942d4aa41c719a215b8bce93ade069715f5cb0f6a1f227360b028ff71321523bd12ac9a87d34e20964b113ec0ab409"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 26,
+                    "signature": "0x9915ef3dd4548fbfc4045e31562011d794424ad9aa69c2f2f075e22952ebbdc5b6b384fbde74390e2430cb3cdc1b618dc2584acb52022d6241f2104aa2d70a06"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 27,
+                    "signature": "0xc1cb058b8596672bd8f1b38998bf0789bcb6b888f5c766732627093d2d84ae40090885ee25bb3a755f0965dc6ad15fce64e8ed38a54666f4914437fd7a5d3b01"
+                },
+                {
+                    "bitfield": "0x400100",
+                    "validator_index": 28,
+                    "signature": "0x2c9f3abd346f1f51ae8c698b7de6cf6491cd4d8f4466eeb0607504c85013f8e59144704f79bbc39b1b6f53f172717447344f453f166afd9a36993372a3ee430f"
+                },
+                {
+                    "bitfield": "0xc00900",
+                    "validator_index": 29,
+                    "signature": "0x99868198c7b4dd9a9ae5d58ffd34a1030a9925648e3e8cf2324079b92408c2007765bec04fb5d52417e073128a0f1141906ee1f1b3706d8c046bc1e0908f4404"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 30,
+                    "signature": "0x5dfd6970bbfc115414bd80ffa42d1e771e77aebc8f6e29afb989ac105db16fe84ceb9bb065767705ca73c1b827d16d0f0e168a654e68aad8b30a790f9d5e620d"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 31,
+                    "signature": "0xa2bd488d2bbc70ee56dc5b64531042466d16fec3be704998b73aab3f81f2330943e1f052bb3e51259cfc9a1b6bbb9bd10425339f02c7d8e4f7d0dfee815d3d0b"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 32,
+                    "signature": "0xa268e53782937765ef0271dbcda46467baded243f1902711a5cf0ad55c85c2a207511cc2e356b0a782294b135033bbf86ecc57452a260b63ef92d43503bd4c0c"
+                },
+                {
+                    "bitfield": "0x400000",
+                    "validator_index": 33,
+                    "signature": "0x87911ed3adab8b191673b911b3f126098fd69641ae571799e1747b03bf5c0eb654edef1d4c37592fc63fadd8d0419c7221feaa6123ab41617e160780e8edcd03"
+                },
+                {
+                    "bitfield": "0xc00900",
+                    "validator_index": 34,
+                    "signature": "0x0834dd71ed7273189f54ade2c2894ff3966d72a025a6df755bb3dd0d4b99e0b4ce0d1011ad887455809b87622955b0d40ff12566959cfa9298ec475cb102ce09"
+                },
+                {
+                    "bitfield": "0x800900",
+                    "validator_index": 35,
+                    "signature": "0xe3d46ac9544e9e6608ee921126179d1a17ac33ca61f66494cfaec1e39769f6c4c63db63796a9c5bccd7d1ebae943056c40638b588dcfc3be800e8eed3830be0d"
+                },
+                {
+                    "bitfield": "0x400800",
+                    "validator_index": 36,
+                    "signature": "0xb985b5b3f14ec2df64fbb32f0909d69e65efbaa69ad009f2ddea89cc84f1584f663efa5cad6ae1d657786313f3e51edfd7bc185ec2c52285b933dc26d1401503"
+                },
+                {
+                    "bitfield": "0x800900",
+                    "validator_index": 37,
+                    "signature": "0x9f3636dc18374117ac339b1893fb5a0408b91e1a22e95fc4bda742947654ba0fa618914f5b32601da926e3ed9fb13c47336a60d6b8136a098e7c8f878721dc08"
+                },
+                {
+                    "bitfield": "0x400900",
+                    "validator_index": 38,
+                    "signature": "0x2ee51703f2c8f40c1a14b7119c3fddf444010508ba37d56d78aa686234283e24e09752d9ddea7d883753ccfaf85dea60aa1a47a7d17990500cb85bc222cae90c"
                 }
             ],
             "disputes": {
