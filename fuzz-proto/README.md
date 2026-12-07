@@ -423,7 +423,7 @@ to be overridden.
 ```bash
 # Running in fuzz mode
 docker run -e JAM_FUZZ=1 \
-           -e JAM_FUZZ_SPEC=tiny \
+           -e JAM_FUZZ_SPEC=fuzz \
            -e JAM_FUZZ_DATA_PATH=/tmp/jam/data/ \
            -e JAM_FUZZ_SOCK_PATH=/tmp/jam/fuzz.sock \
            -e JAM_FUZZ_LOG_LEVEL=info \
