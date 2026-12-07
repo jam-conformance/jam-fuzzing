@@ -1,1 +1,1 @@
-ÿZLocal chain error: block execution failure: reports error: not sorted or unique guarantees
+ÿmLocal chain error: invalid parent state root (expected: 0x1ed1671281fbf077..., actual: 0x1ed32512c1fbf027...)

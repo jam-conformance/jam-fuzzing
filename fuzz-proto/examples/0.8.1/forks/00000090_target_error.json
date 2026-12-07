@@ -1,3 +1,3 @@
 {
-    "error": "Local chain error: block execution failure: reports error: bad anchor slot"
+    "error": "Local chain error: invalid parent state root (expected: 0xcdb35edf24186a02..., actual: 0x8db35edf24186a02...)"
 }

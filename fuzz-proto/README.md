@@ -370,14 +370,20 @@ minifuzz decodes the traces with [jam-types-py](https://github.com/davxy/jam-typ
 The installed jam-types-py release must match the Gray Paper version of the traces
 (e.g. `v0.8.1` for `examples/0.8.1`).
 
+From GP 0.8.1 the fuzzer uses the `fuzz` spec by default, so the traces in
+`examples/0.8.1` use the `fuzz` spec (see [Protocol Parameters](#protocol-parameters)).
+The traces of earlier versions use the `tiny` spec. Start your target with the
+protocol parameters of the traces. minifuzz uses `fuzz` by default; give
+`--spec tiny` to replay the traces of an earlier version.
+
 Use the minifuzz tool to validate your implementation against the precomputed traces:
 
 ```bash
 # For targets supporting forks
-python minifuzz/minifuzz.py -d examples/0.8.1/forks --target-sock /tmp/jam_target.sock
+python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/forks --target-sock /tmp/jam_target.sock
 
 # For targets not supporting forks  
-python minifuzz/minifuzz.py -d examples/0.8.1/no_forks --target-sock /tmp/jam_target.sock
+python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/no_forks --target-sock /tmp/jam_target.sock
 ```
 
 ---
