@@ -72,9 +72,9 @@ def parse_command_line_args():
     parser.add_argument(
         "-s",
         "--spec",
-        default="tiny",
+        default="fuzz",
         choices=["tiny", "fuzz", "full"],
-        help="Specification to use (default=tiny)",
+        help="Specification to use (default=fuzz)",
     )
     parser.add_argument(
         "-o",

@@ -214,6 +214,14 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
 6. Add the team list for the version to `fuzz-reports/README.md`, the tooling row to
    `conformance-criteria/conformance-matrix.md`, and an entry to `NEWS.md`.
 
+## Spec
+
+`fuzz-workflow.py` and `generate-report.py` use the `fuzz` spec by default (see
+[Protocol Parameters](../fuzz-proto/README.md#protocol-parameters)). With `--config`, the spec
+comes from the config file. A trace folder does not record its spec, but its report does:
+`jam_spec` in `reports/<target>/<trace>/report.json`. Replay or decode a `tiny` trace with
+`--spec tiny`. All traces published before the current `fuzz` spec are `tiny` traces.
+
 ## Fuzzer Config Files
 
 The `--config <file>` flag passes a polkajam-fuzz TOML config file to the fuzzer. The configs
