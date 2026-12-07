@@ -8,7 +8,7 @@ import struct
 import sys
 import json
 from pathlib import Path
-from jam_types.fuzzer import FuzzerMessage, FEATURES_MASK, FEATURE_ANCESTRY, FEATURE_FORKS
+from jam_types.fuzzer import FuzzerMessage
 from jam_types import ScaleBytes, spec
 
 
@@ -17,7 +17,7 @@ def raw_to_json(data):
     decoded = FuzzerMessage(data=scale_bytes).decode()
     return decoded
 
-def response_check(response, precomputed) -> bool:
+def response_check(response, precomputed, request) -> bool:
     expected_kind = next(iter(precomputed.keys()), None)
     message_kind = next(iter(response.keys()), None)
 
@@ -33,13 +33,11 @@ def response_check(response, precomputed) -> bool:
         target_peer_info = response["peer_info"]
         precomputed_peer_info = precomputed.get("peer_info", {})
 
-        # Check features
+        # A target may announce more features, but it must support all the fuzzer features
         features_got = target_peer_info.get("fuzz_features")
-        if features_got & ~FEATURES_MASK != 0:
-            print(f"Unexpected Fuzzer features enabled: 0x{features_got:08x}")
-            print("Valid features:")
-            print(f"- Ancestry: 0x{FEATURE_ANCESTRY:08x}")
-            print(f"- Forks: 0x{FEATURE_FORKS:08x}")
+        features_missing = request["peer_info"]["fuzz_features"] & ~features_got
+        if features_missing != 0:
+            print(f"Target does not support the fuzzer features: 0x{features_missing:08x}")
             return False
             
         
@@ -207,7 +205,7 @@ def main():
                 print(f"Error reading precomputed target file '{target_file}': {e}")
                 break
 
-            if not response_check(response_msg, precomputed_response_msg):
+            if not response_check(response_msg, precomputed_response_msg, request_msg):
                 break               
     
     finally:
