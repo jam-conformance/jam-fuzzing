@@ -280,7 +280,7 @@ validator set many times and ejects services.
 | Tickets per block (K)                |             3 |             4 |             16 |
 | Preimage expunge period in slots (D) |            32 |            32 |         19,200 |
 | Lookup anchor age in slots (L)       |            24 |            24 |         14,400 |
-| Block gas limit (G_T)                |    20,000,000 |   799,000,000 | 16,450,000,000 |
+| Block gas limit (G_T)                |    20,000,000 |   800,000,000 | 16,450,000,000 |
 | Refine gas limit (G_R)               | 1,000,000,000 | 5,875,000,000 | 23,500,000,000 |
 | Accumulate gas limit (G_A)           |    10,000,000 |    47,000,000 |     47,000,000 |
 | Is-Authorized gas limit (G_I)        |    50,000,000 |   235,000,000 |    235,000,000 |

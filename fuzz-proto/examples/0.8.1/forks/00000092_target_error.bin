@@ -1,1 +1,1 @@
-ÿ?Local chain error: block execution failure: bad signature batch
+ÿmLocal chain error: invalid parent state root (expected: 0x86c026d86b982832..., actual: 0xc6c026d86b982832...)
