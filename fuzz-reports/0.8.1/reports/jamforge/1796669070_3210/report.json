@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "afdcf43d30eb0580",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 22,
+        "imported": 22,
+        "import_max_step": 15,
+        "import_min": 1.751439,
+        "import_max": 206.910907,
+        "import_mean": 39.43041668181818,
+        "import_p50": 9.685,
+        "import_p75": 12.07,
+        "import_p90": 160.028,
+        "import_p99": 206.91,
+        "import_std_dev": 65.5026614242165
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 1,
+                "patch": 2
+            },
+            "app_name": "jam-forge"
+        },
+        "stats": {
+            "steps": 22,
+            "imported": 22,
+            "import_max_step": 8,
+            "import_min": 1.44962,
+            "import_max": 269.20106100000004,
+            "import_mean": 24.99894859090909,
+            "import_p50": 10.173,
+            "import_p75": 14.723,
+            "import_p90": 43.624,
+            "import_p99": 269.201,
+            "import_std_dev": 56.71336501296059
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0x273df24313b4261de2fe6010cc28b9a03fd303ff76e702ce0edb2689889e3d3f",
+                "got": "0x35af895cbb0b292eda0265195cc38cb2633c571fccd72374ee8a4a7a29f1a7d7"
+            },
+            "keyvals": [
+                {
+                    "key": "0x80d7c145cab775fec13e507a95e86ec03add50794acc76edd9370aca5ecbf2",
+                    "diff": {
+                        "exp": "0xbb607f6de8f1356c",
+                        "got": "0x7410c0406d3424b0"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}

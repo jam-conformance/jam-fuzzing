@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "6c0fa1cc73147190",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "preimages",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 252,
+        "imported": 83,
+        "import_max_step": 40,
+        "import_min": 2.74377,
+        "import_max": 41.247841,
+        "import_mean": 9.810126445783132,
+        "import_p50": 8.233,
+        "import_p75": 10.09,
+        "import_p90": 16.885,
+        "import_p99": 40.355,
+        "import_std_dev": 6.5787867395883515
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_name": "jampy"
+        },
+        "stats": {
+            "steps": 252,
+            "imported": 83,
+            "import_max_step": 35,
+            "import_min": 11.531603,
+            "import_max": 9217.753234,
+            "import_mean": 872.6502103493976,
+            "import_p50": 614.93,
+            "import_p75": 1018.986,
+            "import_p90": 1644.351,
+            "import_p99": 3789.793,
+            "import_std_dev": 1144.6717876296325
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0xa8e8ad76bdcc84fd27e3f85b993057918ad505cc754f69d8d8a034a157c2f791",
+                "got": "0x50d6419082b9082da575cefa89da4d7a7802d6d3ce58b00e28df3af6c9516ee1"
+            },
+            "keyvals": [
+                {
+                    "key": "0xaa29052c91d17240bc50d602526f4b46e8aca90eb8c77c165b6497cae7625f",
+                    "diff": {
+                        "exp": "0x12000000",
+                        "got": "0x13000000"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}

@@ -1,0 +1,65 @@
+{
+    "config": {
+        "seed": "72b4279244bb1381",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 16,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 186,
+        "imported": 66,
+        "import_max_step": 183,
+        "import_min": 2.162136,
+        "import_max": 259.128736,
+        "import_mean": 37.56696546969697,
+        "import_p50": 13.783,
+        "import_p75": 28.046,
+        "import_p90": 108.358,
+        "import_p99": 208.487,
+        "import_std_dev": 56.263117283452985
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_name": "jampy"
+        },
+        "stats": {
+            "steps": 185,
+            "imported": 65,
+            "import_max_step": 62,
+            "import_min": 14.70224,
+            "import_max": 23446.471528,
+            "import_mean": 4346.380065892307,
+            "import_p50": 2296.898,
+            "import_p75": 4282.487,
+            "import_p90": 12596.816,
+            "import_p99": 23170.219,
+            "import_std_dev": 5578.878992048476
+        }
+    },
+    "error": {
+        "communication": "Timeout waiting for peer (potential target crash)"
+    },
+    "mutant_of": null,
+    "mutations": []
+}

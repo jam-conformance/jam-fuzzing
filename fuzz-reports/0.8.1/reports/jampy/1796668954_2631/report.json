@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "caad6122fed55738",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 16,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 29,
+        "imported": 29,
+        "import_max_step": 19,
+        "import_min": 1.9008390000000002,
+        "import_max": 231.409335,
+        "import_mean": 44.643993620689656,
+        "import_p50": 19.804,
+        "import_p75": 39.323,
+        "import_p90": 108.863,
+        "import_p99": 231.409,
+        "import_std_dev": 62.88583460827323
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_name": "jampy"
+        },
+        "stats": {
+            "steps": 29,
+            "imported": 29,
+            "import_max_step": 19,
+            "import_min": 12.467601,
+            "import_max": 34965.306728,
+            "import_mean": 6297.2803772758625,
+            "import_p50": 2808.533,
+            "import_p75": 10834.072,
+            "import_p90": 12867.276,
+            "import_p99": 34965.306,
+            "import_std_dev": 8008.36891457124
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0x7df0fa36546397a409dfcb9877bed7636c396f9f7d132d683c9e0ba78d35fea7",
+                "got": "0xc8917595782606a03cbba8c5d55eef0402636ecfe7443a0cbc173c72b58f11fd"
+            },
+            "keyvals": [
+                {
+                    "key": "0xff040072003500690000000000000000000000000000000000000000000000",
+                    "diff": {
+                        "exp": "0x00d09456df48c7f2823312f5a788e28f05bd19948877c686553027a1c1950c9c380000000000000000d2cb040000000000bd26010000000000102700000000000010270000000000007cbc02000000000000000000000000000b000000110000001d00000000000000",
+                        "got": "0x00d09456df48c7f2823312f5a788e28f05bd19948877c686553027a1c1950c9c3800000000000000008ff2050000000000bd26010000000000102700000000000010270000000000007cbc02000000000000000000000000000b000000110000001d00000000000000"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}

@@ -1,0 +1,79 @@
+{
+    "config": {
+        "seed": "9331642d33bd84fb",
+        "jam_spec": "fuzz",
+        "max_steps": 2000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 424,
+        "imported": 139,
+        "import_max_step": 269,
+        "import_min": 1.75143,
+        "import_max": 711.8052580000001,
+        "import_mean": 35.505116755395676,
+        "import_p50": 7.589,
+        "import_p75": 25.195,
+        "import_p90": 104.712,
+        "import_p99": 223.254,
+        "import_std_dev": 77.11142802342175
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_name": "jampy"
+        },
+        "stats": {
+            "steps": 424,
+            "imported": 139,
+            "import_max_step": 82,
+            "import_min": 9.595437,
+            "import_max": 35469.170161999995,
+            "import_mean": 2345.1595977266206,
+            "import_p50": 399.377,
+            "import_p75": 1417.495,
+            "import_p90": 6994.479,
+            "import_p99": 26794.517,
+            "import_std_dev": 5063.808439717815
+        }
+    },
+    "error": {
+        "state_diff": {
+            "roots": {
+                "exp": "0xcc9ca740fdb589654b95d2f4676eb7744c4598a5ec15073be99f04f11f7c6301",
+                "got": "0xa0c8fadb10be75f6215579f078d1b1176ba36b5c4577cdd89e47565dfcafe39c"
+            },
+            "keyvals": [
+                {
+                    "key": "0x4c29562c79d11740bc50d602526f4b46e8aca90eb8c77c165b6497cae7625f",
+                    "diff": {
+                        "exp": "0x02000000",
+                        "got": "0x03000000"
+                    }
+                }
+            ]
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}
