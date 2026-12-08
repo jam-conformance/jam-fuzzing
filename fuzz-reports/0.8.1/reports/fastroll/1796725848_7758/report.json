@@ -1,31 +1,31 @@
 {
     "config": {
-        "seed": "d5f5b4193687d02f",
+        "seed": "6a7aa214b1c07159",
         "jam_spec": "fuzz",
-        "max_steps": 1000,
+        "max_steps": 4294967295,
         "safrole": false,
         "disputes": false,
-        "profile": "fuzzy",
-        "fuzzy_profile": "storage",
+        "profile": "full",
+        "fuzzy_profile": "full",
         "max_work_items": 5,
         "mutation_ratio": 0.1,
         "max_mutations": 0,
-        "source": "local",
+        "source": "trace",
         "skip_slots": false,
         "version": "0.2.0-9d28a844825e"
     },
     "stats": {
-        "steps": 183,
-        "imported": 183,
-        "import_max_step": 142,
-        "import_min": 1.772873,
-        "import_max": 20.822885,
-        "import_mean": 7.288778792349727,
-        "import_p50": 7.13,
-        "import_p75": 8.283,
-        "import_p90": 9.477,
-        "import_p99": 13.032,
-        "import_std_dev": 2.2540659716708324
+        "steps": 1,
+        "imported": 1,
+        "import_max_step": 1,
+        "import_min": 14.927685,
+        "import_max": 14.927685,
+        "import_mean": 14.927685,
+        "import_p50": 14.927685,
+        "import_p75": 14.927685,
+        "import_p90": 14.927685,
+        "import_p99": 14.927685,
+        "import_std_dev": 0.0
     },
     "target": {
         "info": {
@@ -44,17 +44,17 @@
             "app_name": "FastRoll"
         },
         "stats": {
-            "steps": 183,
-            "imported": 183,
-            "import_max_step": 142,
-            "import_min": 5.47176,
-            "import_max": 93.539372,
-            "import_mean": 30.41897025136611,
-            "import_p50": 28.87,
-            "import_p75": 36.411,
-            "import_p90": 44.703,
-            "import_p99": 83.257,
-            "import_std_dev": 13.475608102095473
+            "steps": 1,
+            "imported": 1,
+            "import_max_step": 1,
+            "import_min": 59.859879,
+            "import_max": 59.859879,
+            "import_mean": 59.859879,
+            "import_p50": 59.859879,
+            "import_p75": 59.859879,
+            "import_p90": 59.859879,
+            "import_p99": 59.859879,
+            "import_std_dev": 0.0
         }
     },
     "error": {
