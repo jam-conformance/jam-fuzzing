@@ -1,0 +1,71 @@
+{
+    "config": {
+        "seed": "302023506d71bfea",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 336,
+        "imported": 131,
+        "import_max_step": 313,
+        "import_min": 2.274708,
+        "import_max": 874.008282,
+        "import_mean": 45.28664935114503,
+        "import_p50": 9.98,
+        "import_p75": 21.912,
+        "import_p90": 144.895,
+        "import_p99": 387.287,
+        "import_std_dev": 100.81237996285294
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 3,
+                "patch": 1
+            },
+            "app_name": "FastRoll"
+        },
+        "stats": {
+            "steps": 336,
+            "imported": 132,
+            "import_max_step": 46,
+            "import_min": 2.103755,
+            "import_max": 425.750942,
+            "import_mean": 50.16228304545455,
+            "import_p50": 36.036,
+            "import_p75": 65.711,
+            "import_p90": 85.567,
+            "import_p99": 299.016,
+            "import_std_dev": 50.2667177967146
+        }
+    },
+    "error": {
+        "import_result_diff": {
+            "exp": "Local chain error: block execution failure: disputes error: bad judgement age",
+            "got": "ok"
+        }
+    },
+    "mutant_of": "0x1398b889564980e11716e99608ec46e299608fb782d666838279be4d0477b00a",
+    "mutations": [
+        "DisputesXt#00",
+        "Verdict#04"
+    ]
+}

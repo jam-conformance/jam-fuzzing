@@ -1,0 +1,68 @@
+{
+    "config": {
+        "seed": "23042caed48e0792",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "preimages",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-9d28a844825e"
+    },
+    "stats": {
+        "steps": 13,
+        "imported": 13,
+        "import_max_step": 2,
+        "import_min": 2.015478,
+        "import_max": 12.917018,
+        "import_mean": 8.546483384615383,
+        "import_p50": 8.226,
+        "import_p75": 10.488,
+        "import_p90": 12.132,
+        "import_p99": 12.917,
+        "import_std_dev": 2.9139482113187523
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 3,
+                "patch": 1
+            },
+            "app_name": "FastRoll"
+        },
+        "stats": {
+            "steps": 13,
+            "imported": 12,
+            "import_max_step": 2,
+            "import_min": 7.006530000000001,
+            "import_max": 78.63837099999999,
+            "import_mean": 39.64696133333333,
+            "import_p50": 40.08,
+            "import_p75": 49.808,
+            "import_p90": 56.105,
+            "import_p99": 78.638,
+            "import_std_dev": 18.467299001889213
+        }
+    },
+    "error": {
+        "import_result_diff": {
+            "exp": "ok",
+            "got": "BlockExecutionError: TransitionError: XtError: Preimage already integrated into the state. Service id: 137963950"
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}
