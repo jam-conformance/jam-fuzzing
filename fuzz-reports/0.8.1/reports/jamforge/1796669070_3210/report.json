@@ -1,31 +1,31 @@
 {
     "config": {
-        "seed": "afdcf43d30eb0580",
+        "seed": "86a60204636318c2",
         "jam_spec": "fuzz",
-        "max_steps": 1000,
+        "max_steps": 4294967295,
         "safrole": false,
         "disputes": false,
-        "profile": "fuzzy",
+        "profile": "full",
         "fuzzy_profile": "full",
         "max_work_items": 5,
         "mutation_ratio": 0.1,
         "max_mutations": 0,
-        "source": "local",
+        "source": "trace",
         "skip_slots": false,
         "version": "0.2.0-9d28a844825e"
     },
     "stats": {
-        "steps": 22,
-        "imported": 22,
-        "import_max_step": 15,
-        "import_min": 1.751439,
-        "import_max": 206.910907,
-        "import_mean": 39.43041668181818,
-        "import_p50": 9.685,
-        "import_p75": 12.07,
-        "import_p90": 160.028,
-        "import_p99": 206.91,
-        "import_std_dev": 65.5026614242165
+        "steps": 1,
+        "imported": 1,
+        "import_max_step": 1,
+        "import_min": 12.675453999999998,
+        "import_max": 12.675453999999998,
+        "import_mean": 12.675453999999998,
+        "import_p50": 12.675453999999998,
+        "import_p75": 12.675453999999998,
+        "import_p90": 12.675453999999998,
+        "import_p99": 12.675453999999998,
+        "import_std_dev": 0.0
     },
     "target": {
         "info": {
@@ -44,17 +44,17 @@
             "app_name": "jam-forge"
         },
         "stats": {
-            "steps": 22,
-            "imported": 22,
-            "import_max_step": 8,
-            "import_min": 1.44962,
-            "import_max": 269.20106100000004,
-            "import_mean": 24.99894859090909,
-            "import_p50": 10.173,
-            "import_p75": 14.723,
-            "import_p90": 43.624,
-            "import_p99": 269.201,
-            "import_std_dev": 56.71336501296059
+            "steps": 1,
+            "imported": 1,
+            "import_max_step": 1,
+            "import_min": 258.31321,
+            "import_max": 258.31321,
+            "import_mean": 258.31321,
+            "import_p50": 258.31321,
+            "import_p75": 258.31321,
+            "import_p90": 258.31321,
+            "import_p99": 258.31321,
+            "import_std_dev": 0.0
         }
     },
     "error": {

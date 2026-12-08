@@ -1,31 +1,31 @@
 {
     "config": {
-        "seed": "caad6122fed55738",
+        "seed": "c7c0eef554f54e62",
         "jam_spec": "fuzz",
-        "max_steps": 1000,
+        "max_steps": 4294967295,
         "safrole": false,
         "disputes": false,
         "profile": "full",
         "fuzzy_profile": "full",
-        "max_work_items": 16,
+        "max_work_items": 5,
         "mutation_ratio": 0.1,
         "max_mutations": 0,
-        "source": "local",
+        "source": "trace",
         "skip_slots": false,
         "version": "0.2.0-9d28a844825e"
     },
     "stats": {
-        "steps": 29,
-        "imported": 29,
-        "import_max_step": 19,
-        "import_min": 1.9008390000000002,
-        "import_max": 231.409335,
-        "import_mean": 44.643993620689656,
-        "import_p50": 19.804,
-        "import_p75": 39.323,
-        "import_p90": 108.863,
-        "import_p99": 231.409,
-        "import_std_dev": 62.88583460827323
+        "steps": 1,
+        "imported": 1,
+        "import_max_step": 1,
+        "import_min": 70.53814299999999,
+        "import_max": 70.53814299999999,
+        "import_mean": 70.53814299999999,
+        "import_p50": 70.53814299999999,
+        "import_p75": 70.53814299999999,
+        "import_p90": 70.53814299999999,
+        "import_p99": 70.53814299999999,
+        "import_std_dev": 0.0
     },
     "target": {
         "info": {
@@ -44,17 +44,17 @@
             "app_name": "jampy"
         },
         "stats": {
-            "steps": 29,
-            "imported": 29,
-            "import_max_step": 19,
-            "import_min": 12.467601,
-            "import_max": 34965.306728,
-            "import_mean": 6297.2803772758625,
-            "import_p50": 2808.533,
-            "import_p75": 10834.072,
-            "import_p90": 12867.276,
-            "import_p99": 34965.306,
-            "import_std_dev": 8008.36891457124
+            "steps": 1,
+            "imported": 1,
+            "import_max_step": 1,
+            "import_min": 10286.713756,
+            "import_max": 10286.713756,
+            "import_mean": 10286.713756,
+            "import_p50": 10286.713756,
+            "import_p75": 10286.713756,
+            "import_p90": 10286.713756,
+            "import_p99": 10286.713756,
+            "import_std_dev": 0.0
         }
     },
     "error": {
