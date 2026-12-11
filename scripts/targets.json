@@ -44,8 +44,8 @@
     "gp_version": "0.8.1"
   },
   "jamixir": {
-    "image": "ghcr.io/jamixir/jamixir:0.8.0",
-    "gp_version": "0.8.0"
+    "image": "ghcr.io/jamixir/jamixir:0.8.1",
+    "gp_version": "0.8.1"
   },
   "jampy": {
     "image": "ghcr.io/dakk/jampy-target:0.8.1",
