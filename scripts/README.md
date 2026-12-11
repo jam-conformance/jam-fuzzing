@@ -45,7 +45,7 @@ Key commands:
 Targets are downloaded to a directory (default: `./targets` or `TARGETS_DIR` if set) and can be
 executed via Unix domain sockets for communication with the fuzzer. For details on the
 communication protocol between the fuzzer and targets, see the [fuzzer protocol
-documentation](../fuzz-proto/README.md).
+documentation](../protocol/README.md).
 
 ### fuzz-workflow.py
 
@@ -67,7 +67,7 @@ In practice, `fuzz-workflow.py`:
 2. Runs the fuzzer binary specified by `POLKAJAM_FUZZ_BIN`
 3. Coordinates communication between them through Unix domain sockets
 4. Collects and processes the results into session directories
-5. Optionally publishes reports to the `fuzz-reports` directory
+5. Optionally publishes reports to the `reports` directory
 
 ### archive.sh
 
@@ -77,9 +77,9 @@ In practice, `fuzz-workflow.py`:
 folder and deletes `<folder>.tar.zst`. `compress` requires GNU tar and zstd.
 
 ```
-./archive.sh compress ../fuzz-reports/0.7.2/traces
-./archive.sh compress ../fuzz-reports/0.7.2/traces 20M
-./archive.sh decompress ../fuzz-reports/0.7.2/traces
+./archive.sh compress ../reports/0.7.2/traces
+./archive.sh compress ../reports/0.7.2/traces 20M
+./archive.sh decompress ../reports/0.7.2/traces
 ```
 
 The archive is deterministic. A decompress and a compress with no change give the same parts
@@ -189,14 +189,14 @@ The version has these effects:
   `--list-targets` to print the available targets, or `./target.py list` to print all targets
   grouped by version.
 - **Report directory**: traces are read from, and published to,
-  `<jam-conformance>/fuzz-reports/<gp_version>/{traces,reports,summaries}`. The `--base-dir`
+  `<jam-conformance>/reports/<gp_version>/{traces,reports,summaries}`. The `--base-dir`
   flag overrides the parent directory.
 - **Trace decoding**: the script decodes `.bin` traces and reports with jam-types-py. The
   installed jam-types-py release must match the GP version, for example `v0.7.2` for GP 0.7.2.
   With a different release the `.json` files are wrong or the decoding fails.
 
 The tooling accepted for each GP version is listed in the
-[conformance matrix](../conformance-criteria/conformance-matrix.md#versions).
+[conformance matrix](../criteria/conformance-matrix.md#versions).
 
 ### New Gray Paper Version Checklist
 
@@ -210,14 +210,14 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
 4. Update `DEFAULT_GP_VERSION` in `fuzz-workflow.py` and the base directories in the `justfile`
    recipes.
 5. Run the workflow in local mode with `--report-publish`. The first publish creates
-   `fuzz-reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
-6. Add the team list for the version to `fuzz-reports/README.md`, the tooling row to
-   `conformance-criteria/conformance-matrix.md`, and an entry to `NEWS.md`.
+   `reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
+6. Add the team list for the version to `reports/README.md`, the tooling row to
+   `criteria/conformance-matrix.md`, and an entry to `NEWS.md`.
 
 ## Spec
 
 `fuzz-workflow.py` and `generate-report.py` use the `fuzz` spec by default (see
-[Protocol Parameters](../fuzz-proto/README.md#protocol-parameters)). With `--config`, the spec
+[Protocol Parameters](../protocol/README.md#protocol-parameters)). With `--config`, the spec
 comes from the config file. A trace folder does not record its spec, but its report does:
 `jam_spec` in `reports/<target>/<trace>/report.json`. Replay or decode a `tiny` trace with
 `--spec tiny`. All traces published before the current `fuzz` spec are `tiny` traces.
@@ -226,7 +226,7 @@ comes from the config file. A trace folder does not record its spec, but its rep
 
 The `--config <file>` flag passes a polkajam-fuzz TOML config file to the fuzzer. The configs
 used for the conformance lanes are in
-[conformance-criteria/fuzzer_configs](../conformance-criteria/fuzzer_configs), one per lane
+[criteria/fuzzer_configs](../criteria/fuzzer_configs), one per lane
 (`l0_tiny.toml`, `l1_tiny.toml`, ...).
 
 When `--config` is set:
@@ -241,7 +241,7 @@ When `--config` is set:
 
 Run one conformance lane against a target and publish the result:
 ```
-./fuzz-workflow.py --targets jamduna --config ../conformance-criteria/fuzzer_configs/l0_tiny.toml --skip-get --report-publish
+./fuzz-workflow.py --targets jamduna --config ../criteria/fuzzer_configs/l0_tiny.toml --skip-get --report-publish
 ```
 This is what the `conformance` recipe in the `justfile` does.
 
@@ -277,7 +277,7 @@ are included in a session:
 It is useful to run these workflows several times by varying the fuzzing parameters. Where there
 are mismatches, the resulting trace is a potential test-case. The result should be analysed and
 if it reveals a unique scenario, it should be added to the test battery by copying the important
-part of the trace to `fuzz-reports` on the Jam-conformance repo.
+part of the trace to `reports` on the Jam-conformance repo.
 
 Running the same command again, with the same parameters and the same seed, should produce
 essentially the same execution.
@@ -340,7 +340,7 @@ gets its own random seed.
 
 #### Publishing Reports
 
-To copy the session's report to `fuzz-reports`, add the `--report-publish` flag:
+To copy the session's report to `reports`, add the `--report-publish` flag:
 ```
 ./fuzz-workflow.py --target <target> --report-publish
 ```
@@ -368,7 +368,7 @@ Unix timestamp.
 - Execution report in `<session_directory>/report`
 
 Published trace for use in a test battery, places in
-`jam-conformance:fuzz-reports/<gp_version>` where `gp_version` represents the version of the
+`jam-conformance:reports/<gp_version>` where `gp_version` represents the version of the
 Graypaper that the implementations are meant to conform to.
 - `traces/<session_id>` - includes only the binary and textual steps corresponding to the steps
   in the session's `report`.
@@ -415,7 +415,7 @@ defines these values and the flags are ignored, except `--seed`.
 ## Running a Test Battery
 
 This can be done by running the Fuzzer in "trace mode". The Fuzzer reads all the traces in the
-`fuzz-reports` directory specified in the previous section. It is possible to select some subset
+`reports` directory specified in the previous section. It is possible to select some subset
 of the traces only. The battery can be run for a single target or for a list of them. Each
 target is run from scratch for each of the available traces, and a visual report is produced at
 the end of which target/trace combinations were successful or not. In this mode, the Fuzzer does
@@ -439,7 +439,7 @@ where the target specification follows the same format as local mode:
 Common flags for trace mode:
 - `--source trace` - Required to enable trace mode
 - `--skip-get` - Skip downloading targets (use cached versions)
-- `--report-publish` - Publish results to `fuzz-reports`
+- `--report-publish` - Publish results to `reports`
 - `--omit-log-tail` - Suppress log excerpts at the end of each target/trace run
 
 #### Basic Examples

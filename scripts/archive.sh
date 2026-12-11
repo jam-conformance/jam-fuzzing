@@ -9,9 +9,9 @@
 #   scripts/archive.sh decompress <folder>
 #
 # Examples:
-#   scripts/archive.sh compress fuzz-reports/0.7.2/traces
-#   scripts/archive.sh compress fuzz-reports/0.7.2/traces 20M
-#   scripts/archive.sh decompress fuzz-reports/0.7.2/traces
+#   scripts/archive.sh compress reports/0.7.2/traces
+#   scripts/archive.sh compress reports/0.7.2/traces 20M
+#   scripts/archive.sh decompress reports/0.7.2/traces
 #
 # compress requires GNU tar, GNU coreutils and zstd. decompress requires tar and zstd.
 

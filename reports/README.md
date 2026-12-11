@@ -9,7 +9,7 @@
 - **Disputed traces** are preserved permanently, even after the dispute has been resolved for all teams.
 - A large folder can be in compressed parts in `<folder>.tar.zst/`, because GitHub limits the
   file size. To restore it, run `scripts/archive.sh decompress <folder>` from the repository
-  root, for example `scripts/archive.sh decompress fuzz-reports/0.7.2/traces`. See
+  root, for example `scripts/archive.sh decompress reports/0.7.2/traces`. See
   [scripts](../scripts/README.md).
 
 ## Teams

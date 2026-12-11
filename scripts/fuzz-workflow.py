@@ -27,7 +27,7 @@
 #
 # Publish / source paths:
 # - --base-dir sets the parent under which traces/ and reports/ live.
-#   Defaults to <jam-conformance>/fuzz-reports/<GP_VERSION>.
+#   Defaults to <jam-conformance>/reports/<GP_VERSION>.
 # In --source trace mode, source traces are read from <base-dir>/traces.
 # With --publish, fresh traces are copied to <base-dir>/traces and
 # reports are written under <base-dir>/reports.
@@ -211,13 +211,13 @@ def parse_command_line_args():
         "--report-publish",
         "--publish",
         action="store_true",
-        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/fuzz-reports/<GP_VERSION>).",
+        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>).",
     )
     parser.add_argument(
         "--base-dir",
         type=str,
         default=None,
-        help="Base directory under which traces/ and reports/ live. Used both to read source traces (--source trace) and to publish (--publish). Defaults to <jam-conformance>/fuzz-reports/<GP_VERSION>.",
+        help="Base directory under which traces/ and reports/ live. Used both to read source traces (--source trace) and to publish (--publish). Defaults to <jam-conformance>/reports/<GP_VERSION>.",
     )
     parser.add_argument(
         "-D",
@@ -1172,9 +1172,9 @@ def main():
         GP_VERSION = get_gp_version_from_fuzzer()
 
     # Resolve trace/report directories from --base-dir (default:
-    # <jam-conformance>/fuzz-reports/<GP_VERSION>).
+    # <jam-conformance>/reports/<GP_VERSION>).
     base_dir = args.base_dir or os.path.join(
-        JAM_FUZZING_DIR, "fuzz-reports", GP_VERSION
+        JAM_FUZZING_DIR, "reports", GP_VERSION
     )
     args.trace_dir = os.path.join(base_dir, "traces")
     args.report_dir = os.path.join(base_dir, "reports")
