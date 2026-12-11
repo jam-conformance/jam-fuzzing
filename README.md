@@ -17,11 +17,9 @@ testing infrastructure.
 
 ## Repository Content
 
-- [fuzz-proto](./fuzz-proto) - Fuzzer protocol specification
-- [fuzz-reports](./fuzz-reports) - Fuzzer reports
-- [fuzz-perf](./fuzz-perf) - Fuzzer performance reports
-- [pvm-traces](./pvm-traces) - PVM execution traces scratchpad
-- [crypto](./crypto) - Crypto primitives vectors
+- [protocol](./protocol) - Fuzzer protocol specification
+- [reports](./reports) - Fuzzer reports
+- [benchmarks](./benchmarks) - Fuzzer performance reports
 - [scripts](./scripts) - Conformance testing scripts and tools
 
 ## Running Conformance Tests
@@ -76,7 +74,7 @@ In practice, attention tends to go to:
   diverges instead of immediately asking for help.
 
 **Do not expect synchronous feedback.** . Always check the
-[table](./fuzz-reports/README.md) first to see who is in a good position to
+[table](./reports/README.md) first to see who is in a good position to
 help. This repo is also meant as a vector for cross-team discussion and in some
 cases other teams can provide better support (e.g. our PVM traces are not the
 best to be analyzed).

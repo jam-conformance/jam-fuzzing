@@ -27,7 +27,7 @@
 #
 # Publish / source paths:
 # - --base-dir sets the parent under which traces/ and reports/ live.
-#   Defaults to <jam-conformance>/fuzz-reports/<GP_VERSION>.
+#   Defaults to <jam-conformance>/reports/<GP_VERSION>.
 # In --source trace mode, source traces are read from <base-dir>/traces.
 # With --publish, fresh traces are copied to <base-dir>/traces and
 # reports are written under <base-dir>/reports.
@@ -47,15 +47,15 @@ from jam_types import ScaleBytes
 from jam_types import spec
 from jam_types.fuzzer import Genesis, TraceStep, FuzzerReport
 
-DEFAULT_GP_VERSION = "0.7.2"
+DEFAULT_GP_VERSION = "0.8.1"
 # GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
 GP_VERSION = DEFAULT_GP_VERSION
 
 CURRENT_DIR = os.getcwd()
 
-# Set JAM_CONFORMANCE_DIR (the entry point to the jam-conformance repo) relative to the script's actual location.
+# Set JAM_FUZZING_DIR (the entry point to the jam-fuzzing repo) relative to the script's actual location.
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-JAM_CONFORMANCE_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+JAM_FUZZING_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 
 TARGETS_DIR = os.environ.get("JAM_FUZZ_TARGETS_DIR", f"{CURRENT_DIR}/targets")
 
@@ -133,9 +133,9 @@ def config_jam_spec(config_path):
     value = cfg.get("jam_spec")
     if value is None:
         return None
-    if value not in ("tiny", "full"):
+    if value not in ("tiny", "fuzz", "full"):
         print(
-            f"Error: Invalid jam_spec={value!r} in {config_path} (must be 'tiny' or 'full')"
+            f"Error: Invalid jam_spec={value!r} in {config_path} (must be 'tiny', 'fuzz' or 'full')"
         )
         exit(1)
     return value
@@ -211,13 +211,13 @@ def parse_command_line_args():
         "--report-publish",
         "--publish",
         action="store_true",
-        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/fuzz-reports/<GP_VERSION>).",
+        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>).",
     )
     parser.add_argument(
         "--base-dir",
         type=str,
         default=None,
-        help="Base directory under which traces/ and reports/ live. Used both to read source traces (--source trace) and to publish (--publish). Defaults to <jam-conformance>/fuzz-reports/<GP_VERSION>.",
+        help="Base directory under which traces/ and reports/ live. Used both to read source traces (--source trace) and to publish (--publish). Defaults to <jam-conformance>/reports/<GP_VERSION>.",
     )
     parser.add_argument(
         "-D",
@@ -226,13 +226,13 @@ def parse_command_line_args():
         help="Delete traces with fewer than two steps",
     )
 
-    # Specification to use: tiny (default) or full
+    # Specification to use: tiny, fuzz (default) or full
     # Note: at present, 'full' may lead to errors in decoding .bin files to .json.
     parser.add_argument(
         "--spec",
         default=None,
-        choices=["tiny", "full"],
-        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to tiny.",
+        choices=["tiny", "fuzz", "full"],
+        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to fuzz.",
     )
 
     parser.add_argument(
@@ -381,7 +381,7 @@ def parse_command_line_args():
             )
             exit(1)
     elif args.spec is None:
-        args.spec = "tiny"
+        args.spec = "fuzz"
     return args
 
 
@@ -608,7 +608,7 @@ def run_target(target, log_file, target_spec):
         pass
 
     target_command = [
-        os.path.join(JAM_CONFORMANCE_DIR, "scripts/target.py"),
+        os.path.join(JAM_FUZZING_DIR, "scripts/target.py"),
         "--spec",
         target_spec,
         "run",
@@ -1035,7 +1035,7 @@ def is_step_file(f):
 def get_full_target_list():
     """Get the list of available targets, optionally filtered by spec version"""
     cmd = [
-        os.path.join(JAM_CONFORMANCE_DIR, "scripts/target.py"),
+        os.path.join(JAM_FUZZING_DIR, "scripts/target.py"),
         "list",
         "--gp-version",
         GP_VERSION
@@ -1124,7 +1124,7 @@ def get_target(target):
     env["JAM_FUZZ_TARGETS_DIR"] = TARGETS_DIR
 
     target_command = [
-        os.path.join(JAM_CONFORMANCE_DIR, "scripts/target.py"),
+        os.path.join(JAM_FUZZING_DIR, "scripts/target.py"),
         "get",
         target,
     ]
@@ -1172,9 +1172,9 @@ def main():
         GP_VERSION = get_gp_version_from_fuzzer()
 
     # Resolve trace/report directories from --base-dir (default:
-    # <jam-conformance>/fuzz-reports/<GP_VERSION>).
+    # <jam-conformance>/reports/<GP_VERSION>).
     base_dir = args.base_dir or os.path.join(
-        JAM_CONFORMANCE_DIR, "fuzz-reports", GP_VERSION
+        JAM_FUZZING_DIR, "reports", GP_VERSION
     )
     args.trace_dir = os.path.join(base_dir, "traces")
     args.report_dir = os.path.join(base_dir, "reports")
