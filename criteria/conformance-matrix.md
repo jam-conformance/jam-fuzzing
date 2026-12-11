@@ -53,17 +53,17 @@ For every step of a session, the target's response must match the fuzzer's expec
 
 Every session must additionally reach its configured `max_steps`.
 
-The wire-level message exchange (block submission, import / state-root / error responses) is defined by the fuzzer protocol; see [`../fuzz-proto/README.md`](../fuzz-proto/README.md) and [`../fuzz-proto/fuzz-v1.asn`](../fuzz-proto/fuzz-v1.asn).
+The wire-level message exchange (block submission, import / state-root / error responses) is defined by the fuzzer protocol; see [`../protocol/README.md`](../protocol/README.md) and [`../protocol/fuzz-v1.asn`](../protocol/fuzz-v1.asn).
 
 ## Submission
 
-The implementor submits the target as a Docker image conforming to the [Standard Target Packaging](../fuzz-proto/README.md#standard-target-packaging) section of the fuzzer protocol. In summary:
+The implementor submits the target as a Docker image conforming to the [Standard Target Packaging](../protocol/README.md#standard-target-packaging) section of the fuzzer protocol. In summary:
 
 - `linux/amd64` Docker image, kept minimal.
 - Reads `JAM_FUZZ`, `JAM_FUZZ_SPEC`, `JAM_FUZZ_DATA_PATH` and `JAM_FUZZ_SOCK_PATH` from the environment (plus the optional `JAM_FUZZ_LOG_LEVEL`); refuses to start if any required variable is missing.
 - Listens on the configured Unix domain socket and supports multiple fuzzer sessions in sequence, with exactly one `Initialize` message per session.
 
-Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. Resulting traces, reports and summaries are published under [`../fuzz-reports/<gp-version>/`](../fuzz-reports/); see [`../fuzz-reports/README.md`](../fuzz-reports/README.md) for the layout and team registry.
+Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. Resulting traces, reports and summaries are published under [`../reports/<gp-version>/`](../reports/); see [`../reports/README.md`](../reports/README.md) for the layout and team registry.
 
 The known test vectors lane requires no submission beyond the implementor's self-assessment.
 
@@ -197,7 +197,7 @@ After all test lanes pass, two additional steps are required before complete acc
 
 ## References
 
-- Fuzzer protocol: [`../fuzz-proto/README.md`](../fuzz-proto/README.md), [`../fuzz-proto/fuzz-v1.asn`](../fuzz-proto/fuzz-v1.asn)
+- Fuzzer protocol: [`../protocol/README.md`](../protocol/README.md), [`../protocol/fuzz-v1.asn`](../protocol/fuzz-v1.asn)
 - JAM test vectors: https://github.com/davxy/jam-test-vectors
 - JAM tiny profile: https://docs.jamcha.in/basics/chain-spec/tiny
 - JAM full profile: https://docs.jamcha.in/basics/chain-spec/full

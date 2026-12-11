@@ -264,7 +264,7 @@ def main():
   visualize_perf_enhanced.py --overall
   visualize_perf_enhanced.py --test storage
   visualize_perf_enhanced.py --impl boka
-  visualize_perf_enhanced.py --path fuzz-reports/0.6.7/reports"""
+  visualize_perf_enhanced.py --path reports/0.6.7/reports"""
     )
     
     parser.add_argument("-o", "--overall", action="store_true",

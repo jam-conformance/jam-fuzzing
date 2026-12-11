@@ -41,7 +41,7 @@ class Config:
     # True constants
     DEFAULT_DOCKER_IMAGE: ClassVar[str] = "debian:stable-slim"
     DOCKER_PLATFORM: ClassVar[str] = "linux/amd64"
-    # Standard JAM fuzz packaging paths inside the container (see fuzz-proto/README.md).
+    # Standard JAM fuzz packaging paths inside the container (see protocol/README.md).
     CONTAINER_DATA_PATH: ClassVar[str] = "/tmp/jam_fuzz"
     CONTAINER_SOCK_PATH: ClassVar[str] = "/tmp/jam_fuzz/fuzz.sock"
     CURRENT_DIR: ClassVar[str] = os.getcwd()
@@ -526,7 +526,7 @@ def run_docker_image(target: Target, args) -> None:
     else:
         docker_cmd.extend(["--user", f"{os.getuid()}:{os.getgid()}"])
 
-    # Standard JAM fuzz packaging environment variables (see fuzz-proto/README.md).
+    # Standard JAM fuzz packaging environment variables (see protocol/README.md).
     # Set first so target.json `env` and --target-env can still override them.
     docker_cmd.extend([
         "-e", "JAM_FUZZ=1",

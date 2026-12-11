@@ -12,5 +12,5 @@ explore target="all" spec="fuzz":
 replay target="all" spec="fuzz":
     ./fuzz-workflow.py --targets "{{target}}" --spec "{{spec}}" --skip-get --publish --parallel --source trace --max-mutations 0 --mutation-ratio 0
 
-conformance target="all" config="../conformance-criteria/fuzzer_configs/l0_tiny.toml":
+conformance target="all" config="../criteria/fuzzer_configs/l0_tiny.toml":
     ./fuzz-workflow.py --targets "{{target}}" --config "{{config}}" --skip-get --parallel --publish
