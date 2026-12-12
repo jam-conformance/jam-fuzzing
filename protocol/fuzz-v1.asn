@@ -87,11 +87,15 @@ RefineBundle ::= SEQUENCE {
     segment-root-lookup SegmentRootLookup,
     -- Size of the assurer set
     erasure-shards ValidatorIndex,
-    bundle WorkPackageBundle
+    -- `WorkPackageBundle` in the GP bundle encoding, not in the JAM codec.
+    -- Only the justifications have a length prefix. The three sequences and the
+    -- extrinsics have no length prefix: the work-items of the work-package give the
+    -- number of extrinsics and imports, and the length of each extrinsic.
+    bundle OCTET STRING
 }
 
--- Parts of the GP work-package bundle, in the order of the GP bundle encoding.
--- The GP encoding has no length prefix for the three sequences and for each extrinsic.
+-- Parts of the GP work-package bundle. It is not a field of a message: its GP bundle
+-- encoding is the `bundle` octet string of `RefineBundle`.
 WorkPackageBundle ::= SEQUENCE {
     work-package    WorkPackage,
     -- Extrinsic data of all the work-items, in work-item order

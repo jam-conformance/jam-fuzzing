@@ -215,23 +215,28 @@ The protocol adheres to a strict **request–response** model with the following
 This request is available only when `feature-refine` is enabled
 (see [Refinement](#refinement)).
 
-- **Refine request**. `RefineBundle` contains the arguments of the work-report
-  function $\Xi(p, c, l, v)$ (GP 0.8.0, section 14.4). These are the core index
-  $c$, the segment-root dictionary $l$ and the size $v$ of the assurer set.
+- **Refine request**. `RefineBundle` contains the arguments of the GP work-report
+  function $\Xi(p, c, l, v)$. These are the core index $c$, the segment-root
+  dictionary $l$ and the size $v$ of the assurer set.
   The request also contains the parts of the work-package bundle: the
   work-package $p$, the extrinsic data, the import segments and their
   justifications.
+- **Bundle encoding**. The `bundle` field is an octet string, with its JAM codec
+  length prefix. Its content is the GP bundle encoding of `WorkPackageBundle`,
+  not the JAM codec of this ASN type. In it, only the justifications have a
+  length prefix. The three sequences and the extrinsics have no length prefix:
+  the work-items of $p$ give the number of extrinsics and imports, and the
+  length of each extrinsic.
 - **Refine success**. The target verifies the bundle: the extrinsic data must
   agree with the hashes in the work-items, and each import segment with its
   justification. Then the target computes the work-report and returns it.
-  The bundle length and the erasure root of the work-report come from the GP
-  bundle encoding, which the target makes from the parts.
+  The bundle length and the erasure root of the work-report come from the
+  `bundle` bytes.
   A work-item that fails in refine (e.g. out-of-gas or panic) does not cause a
   refine failure: its error is part of the work-report.
 - **Refine failure**. The target must return an `Error` message when the bundle
-  does not verify (GP 0.8.0, section 17). It must do the same when
-  $\Xi$ gives no work-report (e.g. Is-Authorized fails). Then the target waits
-  for the next request from the fuzzer.
+  does not decode or does not verify, or when $\Xi$ gives $\nabla$. Then the
+  target waits for the next request from the fuzzer.
 - **Refine state**. The target uses the posterior state of the last block that
   it imported with success, or the `Initialize` state if it imported no block.
 - **Report verification**. The fuzzer compares the work-report of the target with
@@ -397,10 +402,10 @@ the result locally and in the target, and compares the two results.
 The request and response rules are in [Work-Package Refinement](#work-package-refinement).
 
 The work-report computation reads the chain state only through historical
-lookups at the lookup-anchor slot (GP 0.8.0, section 14.3 and appendix B.3).
+lookups at the lookup-anchor slot.
 Thus all states that are not older than the lookup-anchor block give the same
-result. A guarantor uses the state of the most recent block (GP 0.8.0,
-section 15), and the target does the same.
+result. A guarantor uses the state of the most recent block, and the target
+does the same.
 
 With `feature-fork`, the fuzzer sends `RefineBundle` only after the import of the
 original block. Thus the last block that the target imported with success is the
