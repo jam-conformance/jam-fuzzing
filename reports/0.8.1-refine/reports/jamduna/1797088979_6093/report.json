@@ -1,8 +1,8 @@
 {
     "config": {
-        "seed": "2eefc99d05eddd1f",
+        "seed": "4803acff807ac4a0",
         "jam_spec": "fuzz",
-        "max_steps": 1000,
+        "max_steps": 4294967295,
         "safrole": false,
         "disputes": false,
         "profile": "full",
@@ -10,22 +10,22 @@
         "max_work_items": 5,
         "mutation_ratio": 0.1,
         "max_mutations": 0,
-        "source": "local",
+        "source": "trace",
         "skip_slots": false,
         "version": "0.2.0-979eb8e1e14e-dirty"
     },
     "stats": {
-        "steps": 47,
-        "imported": 47,
-        "import_max_step": 38,
-        "import_min": 2.095134,
-        "import_max": 1320.46076,
-        "import_mean": 118.6282149787234,
-        "import_p50": 10.071,
-        "import_p75": 108.976,
-        "import_p90": 355.869,
-        "import_p99": 1320.46,
-        "import_std_dev": 268.78591990449166
+        "steps": 1,
+        "imported": 1,
+        "import_max_step": 1,
+        "import_min": 128.318129,
+        "import_max": 128.318129,
+        "import_mean": 128.318129,
+        "import_p50": 128.318129,
+        "import_p75": 128.318129,
+        "import_p90": 128.318129,
+        "import_p99": 128.318129,
+        "import_std_dev": 0.0
     },
     "target": {
         "info": {
@@ -44,17 +44,17 @@
             "app_name": "jamduna-target"
         },
         "stats": {
-            "steps": 47,
-            "imported": 47,
-            "import_max_step": 38,
-            "import_min": 5.336261,
-            "import_max": 1261.35671,
-            "import_mean": 260.81360504255326,
-            "import_p50": 221.236,
-            "import_p75": 335.052,
-            "import_p90": 464.6,
-            "import_p99": 1261.356,
-            "import_std_dev": 233.43819650849085
+            "steps": 1,
+            "imported": 1,
+            "import_max_step": 1,
+            "import_min": 376.58042400000005,
+            "import_max": 376.58042400000005,
+            "import_mean": 376.58042400000005,
+            "import_p50": 376.58042400000005,
+            "import_p75": 376.58042400000005,
+            "import_p90": 376.58042400000005,
+            "import_p99": 376.58042400000005,
+            "import_std_dev": 0.0
         }
     },
     "error": {

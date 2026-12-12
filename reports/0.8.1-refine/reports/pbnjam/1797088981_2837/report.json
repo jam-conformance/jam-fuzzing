@@ -1,8 +1,8 @@
 {
     "config": {
-        "seed": "2fd52df986609e56",
+        "seed": "c70e2e616b914469",
         "jam_spec": "fuzz",
-        "max_steps": 1000,
+        "max_steps": 4294967295,
         "safrole": false,
         "disputes": false,
         "profile": "full",
@@ -10,7 +10,7 @@
         "max_work_items": 5,
         "mutation_ratio": 0.1,
         "max_mutations": 0,
-        "source": "local",
+        "source": "trace",
         "skip_slots": false,
         "version": "0.2.0-979eb8e1e14e-dirty"
     },
