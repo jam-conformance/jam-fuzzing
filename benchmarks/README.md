@@ -30,11 +30,27 @@ Kernel parameters:
   precise timing measurements.
 - `mitigations=off`: disables Spectre/Meltdown mitigations. Good for raw performance.
 
-Additional tweaks:
-- Pin CPU frequency to exactly the nominal frequency of workstation CPU:
-  `cpupower frequency-set --min 3700MHz --max 3700MHz`
-- Disable CPU boost (turbo) functionality:
-  `echo 0 > /sys/devices/system/cpu/cpufreq/boost`
+A dedicated systemd-boot entry, `/boot/loader/entries/benchmark.conf`, sets these
+parameters. Replace `<root options>` with the root file system options of the host:
+
+```text
+title Arch Linux (linux)
+linux /vmlinuz-linux
+initrd /amd-ucode.img
+initrd /initramfs-linux.img
+options <root options> amd_pstate=passive cpufreq.default_governor=performance processor.max_cstate=1 idle=poll isolcpus=16-31 nohz_full=16-31 rcu_nocbs=16-31 irqaffinity=0-16 tsc=reliable mitigations=off
+```
+
+After the boot, `cat /sys/devices/system/cpu/isolated` prints `16-31`.
+
+Additional tweaks, as superuser. Run them after each boot, because a reboot resets them:
+
+```sh
+# Pin CPU frequency to exactly the nominal frequency of workstation CPU
+cpupower frequency-set --min 3700MHz --max 3700MHz
+# Disable CPU boost (turbo) functionality
+echo 0 > /sys/devices/system/cpu/cpufreq/boost
+```
 
 Targets that are not already provided as a Docker image, are run in a vanilla
 debian-slim container started with parameters optimized for benchmarking
@@ -63,6 +79,9 @@ Docker process itself is run with the following priority related environment:
 - `nice -n -20`: Set highest CPU priority (-20 is highest nice value)
 - `ionice -c1 -n0`: Set real-time I/O scheduling class with highest priority (0)
 - `taskset -c 16-31`: Pin Docker process to isolated CPU cores (16-31)
+
+`scripts/target.py run --docker-elevate-priority` adds this prefix with `sudo`.
+Also set `JAM_FUZZ_DOCKER_CPU_SET=16-31`. The default CPU set of `target.py` is all cores.
 
 ## Report Categories
 
