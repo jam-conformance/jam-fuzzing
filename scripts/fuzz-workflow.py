@@ -7,8 +7,8 @@
 # The fuzzing stage can be skipped by providing the --skip-run argument.
 # A fuzzing session clears the traces directory before starting, so this always contains the
 # result of the last fuzzing session.
-# The script can analyse that last execution, storing the trace permanently in jam-conformance
-# in case this trace ended with an error, or the flag --always-store-trace is provided.
+# The script can analyse that last execution, and store the trace permanently in jam-conformance
+# when the flag --report-publish is provided.
 # This analysis is run and possibly stored with a new timestamp each time the script is executed.
 #
 # The script can run in two modes:
@@ -957,6 +957,7 @@ def check_trace_is_valid(source_traces_dir, trace, args):
   
 def get_filtered_traces(traces_dir, args):
     traces = []
+    ignored = {t.strip() for t in args.ignore_traces.split(",") if t.strip()}
     files = os.listdir(traces_dir)
     for file in files:
         if not os.path.isdir(os.path.join(traces_dir, file)):
@@ -965,7 +966,7 @@ def get_filtered_traces(traces_dir, args):
             continue
         if args.first_trace and file < args.first_trace:
             continue
-        if args.ignore_traces and file in args.ignore_traces:
+        if file in ignored:
             continue
         traces.append(file)
     return traces

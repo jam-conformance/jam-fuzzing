@@ -23,10 +23,6 @@
     "image": "ghcr.io/ascrivener/jam-rs-verified:latest",
     "gp_version": "0.8.1"
   },
-  "jam-rs-verified": {
-    "image": "ghcr.io/ascrivener/jam-rs-verified:latest",
-    "gp_version": "0.8.1"
-  },
   "jam4s": {
     "image": "docker.io/jamforscala/jam4s:latest",
     "gp_version": "0.7.2"
