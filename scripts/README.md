@@ -227,7 +227,7 @@ comes from the config file. A trace folder does not record its spec, but its rep
 The `--config <file>` flag passes a polkajam-fuzz TOML config file to the fuzzer. The configs
 used for the conformance lanes are in
 [criteria/fuzzer_configs](../criteria/fuzzer_configs), one per lane
-(`l0_tiny.toml`, `l1_tiny.toml`, ...).
+(`l0_fuzz.toml`, `l1_fuzz.toml`, `l1_full.toml`, ...).
 
 When `--config` is set:
 - All lane-defining fields come from the file: spec, profiles, steps, Safrole, mutations, work
@@ -241,7 +241,7 @@ When `--config` is set:
 
 Run one conformance lane against a target and publish the result:
 ```
-./fuzz-workflow.py --targets jamduna --config ../criteria/fuzzer_configs/l0_tiny.toml --skip-get --report-publish
+./fuzz-workflow.py --targets jamduna --config ../criteria/fuzzer_configs/l0_fuzz.toml --skip-get --report-publish
 ```
 This is what the `conformance` recipe in the `justfile` does.
 
@@ -340,10 +340,13 @@ gets its own random seed.
 
 #### Publishing Reports
 
-To copy the session's report to `reports`, add the `--report-publish` flag:
+To copy the session's report to `reports`, add the `--report-publish` flag (alias `--publish`):
 ```
 ./fuzz-workflow.py --target <target> --report-publish
 ```
+
+The script publishes only a session that the target fails, that is, a session with an `error` in
+its `report.json`. When the target passes, the script publishes nothing.
 
 #### Optimizing Workflow
 

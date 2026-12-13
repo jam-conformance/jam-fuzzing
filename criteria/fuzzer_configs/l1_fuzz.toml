@@ -1,8 +1,8 @@
-# L1 -- Happy-path import (tiny spec)
+# L1 -- Happy-path import (fuzz spec)
 #
 # 100K steps, workload, no mutations, no Safrole.
 
-jam_spec = "tiny"
+jam_spec = "fuzz"
 profile = "full"
 fuzzy_profile = "full"
 safrole = false

@@ -1,14 +1,15 @@
-# L3 -- Safrole (tiny spec, validators-management workload)
+# L2 -- Mutations (fuzz spec)
 #
-# 100K steps with Safrole enabled, 3 work items per block, no mutations.
+# 1M steps, workload, mutations, no Safrole.
 
-jam_spec = "tiny"
-profile = "validators-management"
-fuzzy_profile = "empty"
-safrole = true
-max_steps = 100000
-max_work_items = 3
-max_mutations = 0
+jam_spec = "fuzz"
+profile = "full"
+fuzzy_profile = "full"
+safrole = false
+max_steps = 1000000
+max_work_items = 5
+max_mutations = 5
+mutation_ratio = 0.1
 # Use u32::max to enable target pause/resume
 remote_timeout = 4294967295
 

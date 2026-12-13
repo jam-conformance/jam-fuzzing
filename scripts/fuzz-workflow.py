@@ -211,7 +211,7 @@ def parse_command_line_args():
         "--report-publish",
         "--publish",
         action="store_true",
-        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>).",
+        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>). In local mode, only a session that the target fails is published.",
     )
     parser.add_argument(
         "--base-dir",
@@ -823,6 +823,16 @@ def publish_report_report(reports_dest, target):
     print(f"Reports copied to {dest_dir}")
 
 
+def session_report_error():
+    """Return the error of the session report, None if the target passed.
+    Return False if the session has no report.json."""
+    report_file = os.path.join(SESSION_REPORT_DIR, "report.json")
+    if not os.path.exists(report_file):
+        return False
+    with open(report_file) as f:
+        return json.load(f).get("error")
+
+
 def publish_report(target, traces_dest, reports_dest):
     print("* Publishing report")
     if not os.path.exists(SESSION_REPORT_DIR):
@@ -869,7 +879,15 @@ def run_local_workflow(args, target):
         make_dir(SESSION_REPORT_DIR)
         generate_report(args.report_depth, args.report_prune)
         if args.report_publish:
-            publish_report(target, args.trace_dir, args.report_dir)
+            # Publish only a session that the target fails, so that a report folder
+            # always holds a failure.
+            error = session_report_error()
+            if error is False:
+                print("* No report.json in the session: nothing to publish")
+            elif error is None:
+                print("* The target passed the session: nothing to publish")
+            else:
+                publish_report(target, args.trace_dir, args.report_dir)
     else:
         print("Skipping report generation")
 
@@ -958,7 +976,8 @@ def check_trace_is_valid(source_traces_dir, trace, args):
 def get_filtered_traces(traces_dir, args):
     traces = []
     ignored = {t.strip() for t in args.ignore_traces.split(",") if t.strip()}
-    files = os.listdir(traces_dir)
+    # Sort the traces, so that --first-trace and --trace-count select the same traces each time.
+    files = sorted(os.listdir(traces_dir))
     for file in files:
         if not os.path.isdir(os.path.join(traces_dir, file)):
             continue

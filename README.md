@@ -52,8 +52,8 @@ for detailed documentation on:
 
 ## Related Resources
 
-- [Official JAM Test Vectors](https://github.com/w3f/jamtestvectors) - Officially released test vectors
-- [JAM Test Vectors (Release Candidate)](https://github.com/davxy/jam-test-vectors) - Development test vectors
+- [JAM Test Vectors](https://github.com/jam-conformance/jam-test-vectors) - Current test vectors, with a tag for each GP version
+- [W3F JAM Test Vectors](https://github.com/w3f/jamtestvectors) - Older official test vectors, with no update since January 2026
 
 ## Purpose
 

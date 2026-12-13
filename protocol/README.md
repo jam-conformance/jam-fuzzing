@@ -335,6 +335,10 @@ In short, the maximum ancestry length **A** is the $L$ of the session spec:
 **When this feature is disabled, the check described in the GP reference should
 also be skipped.**
 
+**Note:** `polkajam-fuzz` does not announce `feature-ancestry` now, and it sends an empty
+ancestry in `Initialize`. Thus no fuzzer session tests this feature. A target must still support
+it for M1.
+
 ### Forking [M1]
 
 When `feature-forks` is enabled, the fuzzer may generate simple forks.  
@@ -371,7 +375,9 @@ teams are **strongly encouraged** to perform preliminary self-testing using the
 - **Targets supporting forks**: Must pass all fuzzer traces in the
   [`examples/0.8.1/forks`](examples/0.8.1/forks) folder
 - **Targets not supporting forks**: Must at least pass all traces in the
-  [`examples/0.8.1/no_forks`](examples/0.8.1/no_forks) folder
+  [`examples/0.8.1/no_forks`](examples/0.8.1/no_forks) folder.
+  In these sessions, the fuzzer announces no features (`fuzz_features` 0), so a target that
+  announces no features passes the handshake.
 
 ### Running Self-Tests
 

@@ -1,8 +1,8 @@
-# L0 -- Smoke test (tiny spec)
+# L0 -- Smoke test (fuzz spec)
 #
 # Minimal sanity run: 32 steps, empty workload, no mutations, no Safrole.
 
-jam_spec = "tiny"
+jam_spec = "fuzz"
 profile = "empty"
 safrole = false
 max_steps = 32

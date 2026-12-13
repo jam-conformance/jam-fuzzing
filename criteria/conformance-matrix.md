@@ -1,6 +1,6 @@
-# Conformance Run Matrix (Proposed)
+# Conformance Run Matrix
 
-Date: 2026-05-05
+Date: 2026-12-13
 
 ## Goals
 
@@ -13,8 +13,8 @@ Conformance runs must use tooling matching the Gray Paper version targeted by th
 
 | GP version | Fuzzer | jam-types-py |
 |------------|--------|--------------|
-| 0.7.2 | [`fuzzer-gp-0.7.2`](https://github.com/paritytech/polkajam/releases/tag/fuzzer-gp-0.7.2) | [`v0.7.2`](https://github.com/davxy/jam-types-py/releases/tag/v0.7.2) |
-| 0.8.0 | [`fuzzer-gp-0.8.0`](https://github.com/paritytech/polkajam/releases/tag/fuzzer-gp-0.8.0) | [`v0.8.0`](https://github.com/davxy/jam-types-py/releases/tag/v0.8.0) |
+| 0.7.2 | `fuzzer-gp-0.7.2` | [`v0.7.2`](https://github.com/davxy/jam-types-py/releases/tag/v0.7.2) |
+| 0.8.0 | `fuzzer-gp-0.8.0` | [`v0.8.0`](https://github.com/davxy/jam-types-py/releases/tag/v0.8.0) |
 
 ## Test structure
 
@@ -23,18 +23,22 @@ Conformance runs must use tooling matching the Gray Paper version targeted by th
 - The test programme is divided in different lanes and teams have to pass all of them.
 
 - Lanes:
-    * L0 -- Smoke test: minimal sanity run on the tiny spec.
+    * L0 -- Smoke test: minimal sanity run on the fuzz spec.
     * L1 -- Happy-path import: import without mutations or Safrole.
-        - L1a -- Tiny spec
+        - L1a -- Fuzz spec
         - L1b -- Full spec
     * L2 -- Mutations: import with mutation/error handling, without Safrole.
-        - L2a -- Tiny spec
+        - L2a -- Fuzz spec
         - L2b -- Full spec
     * L3 -- Safrole: exercise Safrole, no mutations.
         - L3a -- `validators-management` workload
         - L3b -- empty workload
 
 The fuzzer parameters for each lane are defined in `fuzzer_configs/`.
+
+The `fuzz` spec is now the default spec of `polkajam-fuzz` and of `fuzz-workflow.py`. The lanes
+use `fuzz` in place of `tiny`. The `full` lanes stay, because they test the production
+parameters. Each lane config sets `jam_spec`, so the result does not change with the default.
 
 ## Acceptance Criteria
 
@@ -73,11 +77,11 @@ Run the implementation against the published JAM test vectors at https://github.
 
 ## L0 -- Smoke test
 
-Source: `fuzzer_configs/l0_tiny.toml`
+Source: `fuzzer_configs/l0_fuzz.toml`
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | tiny |
+| jam_spec | fuzz |
 | profile | empty |
 | max_mutations | 0 |
 | max_steps | 32 |
@@ -88,13 +92,13 @@ Source: `fuzzer_configs/l0_tiny.toml`
 
 Import without mutations and without Safrole.
 
-### L1a -- Tiny
+### L1a -- Fuzz
 
-Source: `fuzzer_configs/l1_tiny.toml`
+Source: `fuzzer_configs/l1_fuzz.toml`
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | tiny |
+| jam_spec | fuzz |
 | profile | full |
 | fuzzy_profile | full |
 | max_mutations | 0 |
@@ -122,13 +126,13 @@ Source: `fuzzer_configs/l1_full.toml`
 
 Testing both happy-path import and mutation/error handling, without Safrole.
 
-### L2a -- Tiny
+### L2a -- Fuzz
 
-Source: `fuzzer_configs/l2_tiny.toml`
+Source: `fuzzer_configs/l2_fuzz.toml`
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | tiny |
+| jam_spec | fuzz |
 | profile | full |
 | fuzzy_profile | full |
 | max_mutations | 5 |
@@ -160,11 +164,11 @@ Both sub-runs enable Safrole and run with `skip_slots = false`.
 
 ### L3a -- `validators-management` workload
 
-Source: `fuzzer_configs/l3_tiny.toml`
+Source: `fuzzer_configs/l3_fuzz.toml`
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | tiny |
+| jam_spec | fuzz |
 | profile | validators-management |
 | fuzzy_profile | empty |
 | safrole | true |
@@ -199,5 +203,5 @@ After all test lanes pass, two additional steps are required before complete acc
 
 - Fuzzer protocol: [`../protocol/README.md`](../protocol/README.md), [`../protocol/fuzz-v1.asn`](../protocol/fuzz-v1.asn)
 - JAM test vectors: https://github.com/davxy/jam-test-vectors
-- JAM tiny profile: https://docs.jamcha.in/basics/chain-spec/tiny
+- Fuzz spec parameters: [`../protocol/README.md#protocol-parameters`](../protocol/README.md#protocol-parameters)
 - JAM full profile: https://docs.jamcha.in/basics/chain-spec/full

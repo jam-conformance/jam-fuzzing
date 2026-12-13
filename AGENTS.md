@@ -59,7 +59,7 @@ From `scripts/`:
 # Local mode: the fuzzer makes new blocks until the target disagrees or max steps.
 ./fuzz-workflow.py -t <target> --skip-get
 ./fuzz-workflow.py -t <target> --skip-get --seed <seed>     # repeat a run
-./fuzz-workflow.py -t <target> --skip-get --config ../criteria/fuzzer_configs/l0_tiny.toml
+./fuzz-workflow.py -t <target> --skip-get --config ../criteria/fuzzer_configs/l0_fuzz.toml
 
 # Trace mode: replay all published traces of the GP version.
 ./fuzz-workflow.py -t all --source trace --skip-get --report-publish --parallel
@@ -143,7 +143,7 @@ The repository has no test suite and no CI. Check a change yourself:
 
 - Script change: `python3 -m py_compile scripts/*.py`, then
   `./fuzz-workflow.py --list-targets --gp-version <gp>`. When the fuzzer and Docker are available,
-  also do a short run with `--config ../criteria/fuzzer_configs/l0_tiny.toml`.
+  also do a short run with `--config ../criteria/fuzzer_configs/l0_fuzz.toml`.
 - Documentation change: make sure that each relative link and anchor resolves.
 
 ## Git
