@@ -1,6 +1,6 @@
 {
     "config": {
-        "seed": "ea8ac10499fb084a",
+        "seed": "4decc49b1e2fa9ef",
         "jam_spec": "fuzz",
         "max_steps": 4294967295,
         "safrole": false,
@@ -12,25 +12,25 @@
         "max_mutations": 0,
         "source": "trace",
         "skip_slots": false,
-        "version": "0.2.0-4075bb768a8a"
+        "version": "0.2.0-dcea8a264b4f-dirty"
     },
     "stats": {
         "steps": 3,
         "imported": 1,
         "import_max_step": 3,
-        "import_min": 42.42963,
-        "import_max": 42.42963,
-        "import_mean": 42.42963,
-        "import_p50": 42.42963,
-        "import_p75": 42.42963,
-        "import_p90": 42.42963,
-        "import_p99": 42.42963,
+        "import_min": 38.728013999999995,
+        "import_max": 38.728013999999995,
+        "import_mean": 38.728013999999995,
+        "import_p50": 38.728013999999995,
+        "import_p75": 38.728013999999995,
+        "import_p90": 38.728013999999995,
+        "import_p99": 38.728013999999995,
         "import_std_dev": 0.0
     },
     "target": {
         "info": {
             "fuzz_version": 1,
-            "fuzz_features": 3,
+            "fuzz_features": 7,
             "jam_version": {
                 "major": 0,
                 "minor": 8,

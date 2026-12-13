@@ -1,6 +1,6 @@
 {
     "config": {
-        "seed": "ac01b089f0df8f05",
+        "seed": "6586c5410a20c1d3",
         "jam_spec": "fuzz",
         "max_steps": 4294967295,
         "safrole": false,
@@ -12,19 +12,19 @@
         "max_mutations": 0,
         "source": "trace",
         "skip_slots": false,
-        "version": "0.2.0-4075bb768a8a"
+        "version": "0.2.0-dcea8a264b4f-dirty"
     },
     "stats": {
         "steps": 5,
         "imported": 1,
         "import_max_step": 5,
-        "import_min": 16.676600999999998,
-        "import_max": 16.676600999999998,
-        "import_mean": 16.676600999999998,
-        "import_p50": 16.676600999999998,
-        "import_p75": 16.676600999999998,
-        "import_p90": 16.676600999999998,
-        "import_p99": 16.676600999999998,
+        "import_min": 17.194204000000003,
+        "import_max": 17.194204000000003,
+        "import_mean": 17.194204000000003,
+        "import_p50": 17.194204000000003,
+        "import_p75": 17.194204000000003,
+        "import_p90": 17.194204000000003,
+        "import_p99": 17.194204000000003,
         "import_std_dev": 0.0
     },
     "target": {
