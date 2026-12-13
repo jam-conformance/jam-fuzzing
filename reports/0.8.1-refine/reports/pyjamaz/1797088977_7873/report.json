@@ -1,0 +1,65 @@
+{
+    "config": {
+        "seed": "3757daf92aa2c45b",
+        "jam_spec": "fuzz",
+        "max_steps": 4294967295,
+        "safrole": false,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "trace",
+        "skip_slots": false,
+        "version": "0.2.0-979eb8e1e14e-dirty"
+    },
+    "stats": {
+        "steps": 0,
+        "imported": 0,
+        "import_max_step": 0,
+        "import_min": 0.0,
+        "import_max": 0.0,
+        "import_mean": 0.0,
+        "import_p50": 0.0,
+        "import_p75": 0.0,
+        "import_p90": 0.0,
+        "import_p99": 0.0,
+        "import_std_dev": 0.0
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 6,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 4,
+                "patch": 2
+            },
+            "app_name": "PyJAMaz"
+        },
+        "stats": {
+            "steps": 0,
+            "imported": 0,
+            "import_max_step": 0,
+            "import_min": 0.0,
+            "import_max": 0.0,
+            "import_mean": 0.0,
+            "import_p50": 0.0,
+            "import_p75": 0.0,
+            "import_p90": 0.0,
+            "import_p99": 0.0,
+            "import_std_dev": 0.0
+        }
+    },
+    "error": {
+        "communication": "IO error: early eof (potential target crash)"
+    },
+    "mutant_of": null,
+    "mutations": []
+}

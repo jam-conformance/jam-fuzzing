@@ -1,0 +1,136 @@
+{
+    "config": {
+        "seed": "c70e2e616b914469",
+        "jam_spec": "fuzz",
+        "max_steps": 4294967295,
+        "safrole": false,
+        "disputes": false,
+        "profile": "full",
+        "fuzzy_profile": "full",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 0,
+        "source": "trace",
+        "skip_slots": false,
+        "version": "0.2.0-979eb8e1e14e-dirty"
+    },
+    "stats": {
+        "steps": 0,
+        "imported": 0,
+        "import_max_step": 0,
+        "import_min": 0.0,
+        "import_max": 0.0,
+        "import_mean": 0.0,
+        "import_p50": 0.0,
+        "import_p75": 0.0,
+        "import_p90": 0.0,
+        "import_p99": 0.0,
+        "import_std_dev": 0.0
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 7,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 0
+            },
+            "app_name": "pbnj-fuzzer-target"
+        },
+        "stats": {
+            "steps": 0,
+            "imported": 0,
+            "import_max_step": 0,
+            "import_min": 0.0,
+            "import_max": 0.0,
+            "import_mean": 0.0,
+            "import_p50": 0.0,
+            "import_p75": 0.0,
+            "import_p90": 0.0,
+            "import_p99": 0.0,
+            "import_std_dev": 0.0
+        }
+    },
+    "error": {
+        "work_report_diff": {
+            "request": {
+                "core_index": 5,
+                "segment_root_lookup": [],
+                "erasure_shards": 51,
+                "bundle": "0x00000000f8d86b97d65319a078e5840f1614c296a5254217794dcc910e72ca174e3c2e86f46a7bcf651d6184103d3af3792e465fdaec3ed0cca1d897ad137aa55b28454f00000000da386f1341a2a9143a0670d5a0309d126bbfb9d611eb85ae23c849a1c5db0e740000000000000000000000000000000000000000000000000000000000000000f46a7bcf651d6184103d3af3792e465fdaec3ed0cca1d897ad137aa55b28454f00000000da386f1341a2a9143a0670d5a0309d126bbfb9d611eb85ae23c849a1c5db0e7400000002000000009212e9bc50dcc3e076731c764e76b8a230813cb111b9683bf400ee021195693360b116af00000000e094660100000000000080c8010605202f3e6fa9beade7b65e9ac413b96d8b720493c35ca984cf7b6e2151d16213ff1e206259889a0d6b251c9cdc3415345a7ed1d7c879bb943601d6d10327c8b6645a3a205ecb7fb55b883fca5207ebd3c5f522105de03ceba063035896eda97274c41293204ac2d564ab33493150ec76f6f38d04db78ba38a2f1b7167c663847c0fd97b77320dff8fdaf577f2498ee81b09494daae172b657fa2ec8e84293761799b28e5d9383528c28b7f40a3d4ef146a046934718481d1477cb4bc91a81bbad10b22372a740001a9bf7e2f95ab0990d213b71913aad74728fb7df5fc605961f52b23dcfd4588eb62000000000000009212e9bc50dcc3e076731c764e76b8a230813cb111b9683bf400ee021195693360b116af00000000e0946601000000000000811502073982a3afe3b3dea9be7faf968bc98fee50c1d7c688277c4cf4c878c6265beaf2f14200000000000000fe4107936341e2a7fcbea43f7ec0bda3ff1196a3f12a58c9aa1457ce593898de5c1b03000000000010270000000000001027000000000000494e04000000000067696674000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080de7e91cb067ebc9c61b8ec0387141934c02996fe24bc0e5703d86d9cd97d1900008c89b8992d32eb6f257b7829a9b49bfa92cf8207beacad7eda2b3c5aaa7e11e538a312236f460d08a234bf42d7417f4a5a22058bcbcced68dd8417bc9167ad85b2e9952f993b608726a9ba6747036389df3bddd4ec28043db5ac9b0188eb1cab36e7"
+            },
+            "exp": {
+                "ok": {
+                    "package_spec": {
+                        "hash": "0x5dd03baec9aa4f8f2b56475d3e1db6f8922b09ba863939e8747b7888dfed286a",
+                        "length": 935,
+                        "erasure_root": "0x1c02cb07bc53452204e3aaa09ba2e3898e7230870d43375ab35a6613a0ee8674",
+                        "erasure_shards": 51,
+                        "exports_root": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "exports_count": 0
+                    },
+                    "context": {
+                        "anchor": "0xf46a7bcf651d6184103d3af3792e465fdaec3ed0cca1d897ad137aa55b28454f",
+                        "anchor_slot": 0,
+                        "state_root": "0xda386f1341a2a9143a0670d5a0309d126bbfb9d611eb85ae23c849a1c5db0e74",
+                        "beefy_root": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                        "lookup_anchor": "0xf46a7bcf651d6184103d3af3792e465fdaec3ed0cca1d897ad137aa55b28454f",
+                        "lookup_anchor_slot": 0,
+                        "lookup_anchor_state_root": "0xda386f1341a2a9143a0670d5a0309d126bbfb9d611eb85ae23c849a1c5db0e74",
+                        "prerequisites": []
+                    },
+                    "core_index": 5,
+                    "authorizer_hash": "0x2357426f2313559a271d6782dc00197b379f79cbe3c6a1e72f61f7b592c509f8",
+                    "auth_gas_used": 22,
+                    "auth_output": "0x",
+                    "segment_root_lookup": [],
+                    "results": [
+                        {
+                            "service_id": 0,
+                            "code_hash": "0x9212e9bc50dcc3e076731c764e76b8a230813cb111b9683bf400ee0211956933",
+                            "payload_hash": "0x309640e449bbce6d165237678e8ae83b5f5e1f52a2c73bb3c5f72bf062ec3789",
+                            "accumulate_gas": 23500000,
+                            "result": {
+                                "ok": "0x010605202f3e6fa9beade7b65e9ac413b96d8b720493c35ca984cf7b6e2151d16213ff1e206259889a0d6b251c9cdc3415345a7ed1d7c879bb943601d6d10327c8b6645a3a205ecb7fb55b883fca5207ebd3c5f522105de03ceba063035896eda97274c41293204ac2d564ab33493150ec76f6f38d04db78ba38a2f1b7167c663847c0fd97b77320dff8fdaf577f2498ee81b09494daae172b657fa2ec8e84293761799b28e5d9380000"
+                            },
+                            "refine_load": {
+                                "gas_used": 320274,
+                                "imports": 0,
+                                "extrinsic_count": 1,
+                                "extrinsic_size": 98,
+                                "exports": 0
+                            }
+                        },
+                        {
+                            "service_id": 0,
+                            "code_hash": "0x9212e9bc50dcc3e076731c764e76b8a230813cb111b9683bf400ee0211956933",
+                            "payload_hash": "0x8ff34059c3ac8acaf1079ea2523b158baa571950cbe6420332430d952c2fe97e",
+                            "accumulate_gas": 23500000,
+                            "result": {
+                                "ok": "0x02073982a3afe3b3dea9be7faf968bc98fee50c1d7c688277c4cf4c878c6265beaf2f14200000000000000fe4107936341e2a7fcbea43f7ec0bda3ff1196a3f12a58c9aa1457ce593898de5c1b03000000000010270000000000001027000000000000494e0400000000006769667400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100"
+                            },
+                            "refine_load": {
+                                "gas_used": 117759,
+                                "imports": 0,
+                                "extrinsic_count": 0,
+                                "extrinsic_size": 0,
+                                "exports": 0
+                            }
+                        }
+                    ]
+                }
+            },
+            "got": {
+                "err": "Failed to initialize Rust Reed-Solomon: Error: Cannot require module ../rust-reed-solomon/native"
+            }
+        }
+    },
+    "mutant_of": null,
+    "mutations": []
+}

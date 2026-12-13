@@ -45,7 +45,7 @@ import tomllib
 
 from jam_types import ScaleBytes
 from jam_types import spec
-from jam_types.fuzzer import Genesis, TraceStep, FuzzerReport
+from jam_types.fuzzer import Genesis, TraceStep, TraceRefine, FuzzerReport
 
 DEFAULT_GP_VERSION = "0.8.1"
 # GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
@@ -529,6 +529,8 @@ def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
         "0",
         "--trace-traces",
     ]
+    if trace_has_refine(input_trace_dir):
+        fuzzer_args.append("--refine")
     if args.config:
         print(f"Using polkajam-fuzz config: {args.config}")
         fuzzer_args += [
@@ -675,6 +677,8 @@ def decode_file_to_json(input_file, type, output_file):
         subsystem_type = Genesis
     elif type == "TraceStep":
         subsystem_type = TraceStep
+    elif type == "TraceRefine":
+        subsystem_type = TraceRefine
     elif type == "FuzzerReport":
         subsystem_type = FuzzerReport
     else:
@@ -762,6 +766,7 @@ def generate_report(report_depth, report_prune):
         shutil.copy(input_file, SESSION_REPORT_DIR)
         output_file = os.path.join(SESSION_REPORT_DIR, f"{f[:-4]}.json")
         shutil.copy(tmp_file, output_file)
+        copy_refine_file(f)
 
         if head_ancestry_depth >= report_depth:
             break
@@ -770,6 +775,23 @@ def generate_report(report_depth, report_prune):
         os.remove(tmp_file)
 
     process_report_file(SESSION_TRACE_DIR, SESSION_REPORT_DIR)
+
+
+def copy_refine_file(step_file):
+    """Copy to the report the refine requests that the fuzzer sent after the block of a step."""
+    step = "00000000" if step_file == "genesis.bin" else step_file[:-4]
+    refine_file = f"{step}.refine.bin"
+    input_file = os.path.join(SESSION_TRACE_DIR, refine_file)
+    if not os.path.exists(input_file):
+        return
+    print(f"* Processing: {input_file}")
+    try:
+        output_file = os.path.join(SESSION_REPORT_DIR, f"{step}.refine.json")
+        decode_file_to_json(input_file, "TraceRefine", output_file)
+    except Exception as e:
+        print(f"Error converting {refine_file} to JSON: {e}")
+        return
+    shutil.copy(input_file, SESSION_REPORT_DIR)
 
 
 def process_report_file(source_dir, dest_dir):
@@ -801,7 +823,8 @@ def publish_report_traces(traces_dest):
     make_dir(dest_dir)
     for f in os.listdir(SESSION_REPORT_DIR):
         if not (
-            re.match(r"\d{8}\.(bin|json)$", f) or re.match(r"genesis\.(bin|json)$", f)
+            re.match(r"\d{8}(\.refine)?\.(bin|json)$", f)
+            or re.match(r"genesis\.(bin|json)$", f)
         ):
             print(f"Skipping non-trace file {f}")
             continue
@@ -1027,9 +1050,15 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
     return target_results
 
 
+def trace_has_refine(trace_dir):
+    """Whether the trace has the refine requests of a session with the refine feature"""
+    return any(re.match(r"\d{8}\.refine\.bin$", f) for f in os.listdir(trace_dir))
+
+
 def is_step_file(f):
-    """Check if a file is a step file (8-digit .bin) or is genesis.bin"""
-    return re.match(r"^\d{8}\.bin$", f) or f == "genesis.bin"
+    """Check if a file is a step file (8-digit .bin), its refine requests (8-digit .refine.bin),
+    or is genesis.bin"""
+    return re.match(r"^\d{8}(\.refine)?\.bin$", f) or f == "genesis.bin"
 
 
 def get_full_target_list():
