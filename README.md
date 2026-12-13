@@ -4,16 +4,9 @@ This repository serves as a scratchpad for JAM protocol conformance testing
 materials, including:
 
 - Fuzzer reports 
-- PVM execution traces
 - Protocol conformance discussions and issues
 
-While this may assist implementations in achieving protocol compliance,**THIS IS NOT THE OFFICIAL AUDITING PROCESS**
-
-## Latest Updates
-
-For the latest updates and announcements, see [NEWS.md](NEWS.md) which contains
-information about new tools, discoveries, and improvements to the conformance
-testing infrastructure.
+While this may assist implementations in achieving protocol compliance, **THIS IS NOT THE OFFICIAL AUDITING PROCESS**
 
 ## Repository Content
 
@@ -21,6 +14,8 @@ testing infrastructure.
 - [reports](./reports) - Fuzzer reports
 - [benchmarks](./benchmarks) - Fuzzer performance reports
 - [scripts](./scripts) - Conformance testing scripts and tools
+- [criteria](./criteria) - Conformance lanes and their fuzzer configs
+- [webapp](./webapp) - Web UI to run fuzzing sessions
 
 ## Running Conformance Tests
 
@@ -40,7 +35,7 @@ for detailed documentation on:
 ### Communication Channels
 
 - **Matrix Room**: [#jam-conformance:matrix.org](https://matrix.to/#/#jam-conformance:matrix.org) - Real-time chat for quick questions, announcements, and coordination
-- **GitHub Discussions**: [https://github.com/davxy/jam-conformance/discussions](https://github.com/davxy/jam-conformance/discussions) - Structured inter-team conversations about test vectors, fuzzer reports and conformance related things.
+- **GitHub Discussions**: [https://github.com/jam-conformance/jam-fuzzing/discussions](https://github.com/jam-conformance/jam-fuzzing/discussions) - Structured inter-team conversations about test vectors, fuzzer reports and conformance related things.
 - **GitHub Issues**: For specific bug reports and team-specific technical issues
 
 ### Best Practices
@@ -73,11 +68,10 @@ In practice, attention tends to go to:
 - teams that clearly did their analysis and can explain why their implementation
   diverges instead of immediately asking for help.
 
-**Do not expect synchronous feedback.** . Always check the
+**Do not expect synchronous feedback.** Always check the
 [table](./reports/README.md) first to see who is in a good position to
 help. This repo is also meant as a vector for cross-team discussion and in some
-cases other teams can provide better support (e.g. our PVM traces are not the
-best to be analyzed).
+cases other teams can provide better support.
 
 The same logic applies to **feature requests or pings for new reports**:
 the louder and more insistent, the less likely they will get attention

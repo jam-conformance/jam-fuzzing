@@ -12,14 +12,16 @@ tests we can submit these implementations to.
 
 The following components are required to run the conformance test suite:
 
-- **Python 3**: Runtime environment for the test scripts
+- **Python 3.11 or later**: Runtime environment for the test scripts. `fuzz-workflow.py` uses
+  `tomllib`.
 - **[jam-types-py](https://github.com/davxy/jam-types-py)**: Python library providing JAM
   protocol support types and utilities. The installed release must match the Gray Paper
   version of the fuzzer, see [Gray Paper Version](#gray-paper-version)
-- **[jam-conformance](https://github.com/davxy/jam-conformance)**: Repository containing the
+- **[jam-fuzzing](https://github.com/jam-conformance/jam-fuzzing)**: Repository containing the
   conformance testing infrastructure (scripts, reports, traces)
 - **[polkajam-fuzz](https://github.com/paritytech/polkajam)**: Fuzzer based on the PolkaJam
   implementation
+- **Docker**: All targets run in Docker containers
 
 ## Scripts Overview
 
@@ -29,9 +31,11 @@ The `target.py` script is a target manager that handles downloading and running 
 targets. It provides the following capabilities:
 
 - **Target Management**: Downloads JAM implementations from GitHub releases or Docker images
-- **Execution**: Runs targets either directly on the host or within Docker containers
-- **Configuration**: Targets are defined in `targets.json` with information about their source,
-  execution command, platform support and the Gray Paper version they implement (`gp_version`)
+- **Execution**: Runs all targets in Docker containers. A target with a Docker image runs in that
+  image. A repo target (a release file from GitHub) runs in a `debian:stable-slim` container.
+- **Configuration**: Targets are defined in `targets.json`. An entry has these fields: `repo`,
+  `image`, `file`, `cmd`, `args`, `env` and `gp_version` (the Gray Paper version that the target
+  implements). An image entry needs only `image` and `gp_version`.
 
 Key commands:
 ```
@@ -42,8 +46,8 @@ Key commands:
 ./target.py clean <target>   # Clean downloaded target files
 ```
 
-Targets are downloaded to a directory (default: `./targets` or `TARGETS_DIR` if set) and can be
-executed via Unix domain sockets for communication with the fuzzer. For details on the
+Targets are downloaded to a directory (default: `./targets` or `JAM_FUZZ_TARGETS_DIR` if set)
+and can be executed via Unix domain sockets for communication with the fuzzer. For details on the
 communication protocol between the fuzzer and targets, see the [fuzzer protocol
 documentation](../protocol/README.md).
 
@@ -74,18 +78,65 @@ In practice, `fuzz-workflow.py`:
 `archive.sh compress <folder> [part-size]` compresses a folder into the parts
 `<folder>.tar.zst/000`, `001`, ... and deletes the folder. Each part is at most `part-size`
 (default `10M`), below the GitHub file size limit. `archive.sh decompress <folder>` restores the
-folder and deletes `<folder>.tar.zst`. `compress` requires GNU tar and zstd.
+folder and deletes `<folder>.tar.zst`. The script needs `tar` and `zstd`. `compress` also needs
+GNU tar and GNU coreutils.
 
+The archive is for one full GP version folder:
 ```
-./archive.sh compress ../reports/0.7.2/traces
-./archive.sh compress ../reports/0.7.2/traces 20M
-./archive.sh decompress ../reports/0.7.2/traces
+./archive.sh compress ../reports/0.7.2
+./archive.sh compress ../reports/0.7.2 20M
+./archive.sh decompress ../reports/0.7.2
 ```
 
 The archive is deterministic. A decompress and a compress with no change give the same parts
 (with the same zstd version), so git shows no change. New traces go to the end of the archive,
 because their names are timestamps. They change only the last part, so git stores at most one
-part again. Decompress a traces folder before you replay it in trace mode.
+part again. Decompress a version folder before you replay its traces in trace mode.
+
+### generate-report.py
+
+`generate-report.py` decodes the last steps of a trace folder again, without a fuzzer run. It is
+the report step of `fuzz-workflow.py`.
+
+```
+./generate-report.py <traces-dir> --spec fuzz [--depth 2] [--prune] [--overwrite]
+```
+
+- `<traces-dir>` holds the step files `NNNNNNNN.bin`, and can hold `genesis.bin` and
+  `report.bin`.
+- `--spec` is `tiny`, `fuzz` or `full`. The default is `fuzz`. Use the spec of the trace.
+- `--depth` and `--prune` work as `--report-depth` and `--report-prune` of `fuzz-workflow.py`.
+- The output goes to `./report/` in the current directory. `--overwrite` replaces an existing
+  `./report/`.
+
+The installed jam-types-py release must match the GP version of the trace.
+
+### generate-summary-table.py
+
+`generate-summary-table.py` reads the files `<target>.txt` of a summaries folder and writes
+`summary-table.md` in the same folder. It has one row for each trace, with the number of
+failures and one column for each target.
+
+```
+./generate-summary-table.py ../reports/0.8.1/summaries
+```
+
+Run it after each change in a `<target>.txt` file. Do not edit `summary-table.md` by hand. In the
+table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target.
+
+### justfile
+
+The `justfile` has these recipes. Run them from `scripts/`:
+
+| Recipe | Command |
+|--------|---------|
+| `just download [target]` | Download the targets (`--skip-run --skip-report --parallel`) |
+| `just explore [target] [spec]` | Local mode with mutations, `--parallel` and `--publish` |
+| `just replay [target] [spec]` | Trace mode with `--parallel` and `--publish` |
+| `just conformance [target] [config]` | One conformance lane with `--config`, `--parallel` and `--publish` |
+
+The default target is `all`. The default spec is `fuzz`. The default config is
+`../criteria/fuzzer_configs/l0_fuzz.toml`.
 
 ## Fuzzing and Conformance Tests
 
@@ -97,8 +148,8 @@ iteration of this process can, and already has, reveal bugs in several implement
 
 The fuzzing process produces, among other artifacts, records of the Fuzzer's execution, which we
 call `traces`, composed of a linear sequence of steps. For each step in a trace, the Fuzzer
-produces a binary file (`<step_number>.bin`) and its textual representation
-(`<step_number>.json`) which describe:
+produces a binary file (`<step_number>.bin`). The script decodes a textual representation
+(`<step_number>.json`) only for the steps of the report. A step describes:
 - the block that the node tried to import at that step
 - the exhaustive representation of the state, and its root hash, _before_ the block was imported
 - the exhaustive representation of the state, and its root hash, _after_ the block was imported
@@ -119,10 +170,10 @@ We describe these below.
 Several environment variables control the behavior of the fuzzing workflow. Some are required,
 while others provide optional configuration.
 
-### Required Variables
+### Fuzzer Binary
 
-- `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. This must be set before running the
-  fuzzing workflow.
+- `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. If it is not set, the script uses
+  `polkajam-fuzz` from `PATH`.
 
 ### Directory Configuration
 
@@ -132,22 +183,22 @@ while others provide optional configuration.
 - `JAM_FUZZ_SESSIONS_DIR` - Directory where session artifacts are stored. Defaults to `./sessions`
   in the current working directory.
 - `JAM_FUZZ_TARGETS_FILE` - Path to the targets configuration JSON file. Defaults to
-  `./scripts/targets.json`. Override this to use a custom targets configuration.
+  `targets.json` in the directory of `target.py`. Override this to use a custom targets
+  configuration. `target.py --targets-file` also sets it.
 
 ### Target Execution Configuration
 
-- `JAM_FUZZ_TARGET_SOCK` - Unix domain socket path for communication between fuzzer and target.
-  Defaults to `/tmp/jam_target.sock`. Each session can override this to run multiple targets
-  concurrently.
-- `JAM_FUZZ_RUN_DOCKER` - Whether to run targets in Docker containers (`1`) or directly on the host
-  (`0`). Defaults to `1`. Can be overridden with `--docker` or `--no-docker` flags.
 - `JAM_FUZZ_DOCKER_CPU_SET` - CPU cores allocated to Docker containers (e.g., `16-32`). Defaults to
-  `16-32`. Useful for isolating fuzzing workloads on multi-core systems.
+  all cores. Useful for isolating fuzzing workloads on multi-core systems.
+
+There is no variable for the socket. The socket of a session is
+`/tmp/jam_fuzz/<session_id>/fuzz.sock`, so several sessions can run at the same time.
 
 ### Session Configuration
 
 - `JAM_FUZZ_SESSION_ID` - Custom session identifier. Defaults to the current Unix timestamp. Use
-  this to create named sessions or overwrite existing session data.
+  this to create named sessions or overwrite existing session data. With more than one target,
+  each instance gets the session id `<unix time>_<4 digits>`, and this variable has no effect.
 - `JAM_FUZZ_STEP_PERIOD` - Minimum time (in milliseconds) to wait between successive steps.
   Defaults to `0` (no delay). Useful for rate-limiting or debugging. Default for `--step-period`.
 - `JAM_FUZZ_VERBOSITY` - Log verbosity level for the Fuzzer. Defaults to `1`. Higher values
@@ -157,7 +208,7 @@ while others provide optional configuration.
 
 These variables control how blocks are generated and imported during local mode fuzzing. They are
 ignored in trace mode since blocks are read from existing traces. They are also ignored when
-`--config` is set, see [Fuzzer Config Files](#fuzzer-config-files).
+`--config` is set, except `JAM_FUZZ_SEED`, see [Fuzzer Config Files](#fuzzer-config-files).
 
 - `JAM_FUZZ_MAX_STEPS` - Maximum number of steps to execute in a fuzzing session. Controls how
   long the fuzzer runs before terminating. Default for `--max-steps`.
@@ -179,7 +230,7 @@ targets and the report directory.
 The version is resolved in this order:
 1. The `--gp-version` flag, when given.
 2. The output of `polkajam-fuzz --version`, for example
-   `polkajam-fuzz 0.1.27-29b5e524f165 (GP 0.7.2)`. The value in parentheses is used.
+   `polkajam-fuzz 0.2.0-dcea8a264b4f (GP 0.8.1)`. The value in parentheses is used.
 3. `DEFAULT_GP_VERSION` in the script, when the detection fails.
 
 The version has these effects:
@@ -192,7 +243,7 @@ The version has these effects:
   `<jam-conformance>/reports/<gp_version>/{traces,reports,summaries}`. The `--base-dir`
   flag overrides the parent directory.
 - **Trace decoding**: the script decodes `.bin` traces and reports with jam-types-py. The
-  installed jam-types-py release must match the GP version, for example `v0.7.2` for GP 0.7.2.
+  installed jam-types-py release must match the GP version, for example `v0.8.1` for GP 0.8.1.
   With a different release the `.json` files are wrong or the decoding fails.
 
 The tooling accepted for each GP version is listed in the
@@ -207,12 +258,13 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
 2. Install the jam-types-py release for the version.
 3. In `targets.json`, set `"gp_version": "X.Y.Z"` for each target that has migrated. Leave the
    other targets on their current version.
-4. Update `DEFAULT_GP_VERSION` in `fuzz-workflow.py` and the base directories in the `justfile`
-   recipes.
+4. Update `DEFAULT_GP_VERSION` in `fuzz-workflow.py`.
 5. Run the workflow in local mode with `--report-publish`. The first publish creates
    `reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
-6. Add the team list for the version to `reports/README.md`, the tooling row to
-   `criteria/conformance-matrix.md`, and an entry to `NEWS.md`.
+6. Add the team list for the version to `reports/README.md` and the tooling row to
+   `criteria/conformance-matrix.md`.
+7. Archive the previous version: `./archive.sh compress ../reports/<previous>`. See
+   [archive.sh](#archivesh).
 
 ## Spec
 
@@ -243,7 +295,7 @@ Run one conformance lane against a target and publish the result:
 ```
 ./fuzz-workflow.py --targets jamduna --config ../criteria/fuzzer_configs/l0_fuzz.toml --skip-get --report-publish
 ```
-This is what the `conformance` recipe in the `justfile` does.
+The `conformance` recipe in the `justfile` does the same, with `--parallel`.
 
 ## Creating a Test Vector
 
@@ -258,12 +310,12 @@ In either case, the Fuzzer outputs a series of artifacts. All of these are group
 Fuzzer was started, and stored inside `sessions` in the current working directory. The following
 are included in a session:
 - `logs`: two log files with the Fuzzer's and the target's output
-- `traces`: a sequence of binary (`.bin`) files for each of the executed steps, a block and the
+- `trace`: a sequence of binary (`.bin`) files for each of the executed steps, a block and the
   pre- and post-state. This also includes a corresponding file for the genesis state, and a
   report with the difference in the last step between the two implementations.
 - `report`: this includes a textual (`.json`) representation of (at least) the last two steps
   of the trace, together with their binary files. It also includes the same binary report of
-  the `traces` folder, and its textual (`.json`) representation.
+  the `trace` folder, and its textual (`.json`) representation.
 
     Note that this directory can include more steps. This is tied to the reason why we need two
     steps in any case. Although strictly we only need the last step to see the different results
@@ -273,6 +325,12 @@ are included in a session:
     this is just the previous step. However, when using "Mutations" (see below) we may have
     several intervening steps which proposed blocks that could not successfully be imported,
     which means the parent block was produced further behind the previous step.
+
+    Two flags control the steps of the report:
+    - `--report-depth <n>` - number of ancestor blocks to keep, from the last step back.
+      Defaults to `2`.
+    - `--report-prune` - keep only the chain of ancestors. Without this flag, the report also
+      keeps the sibling steps (mutants) between two ancestors.
 
 It is useful to run these workflows several times by varying the fuzzing parameters. Where there
 are mismatches, the resulting trace is a potential test-case. The result should be analysed and
@@ -286,7 +344,7 @@ essentially the same execution.
 
 The basic command syntax is:
 ```
-./fuzz-workflow.py --target [[<count>]<target>[,...] | all]
+./fuzz-workflow.py --targets [[<count>]<target>[,...] | all] [--parallel]
 ```
 
 where:
@@ -294,34 +352,40 @@ where:
 - `<target>` is the target name
 - Multiple targets are comma-separated
 - `all` runs all available targets
+- `--parallel` runs the instances at the same time. Without it, the instances run one after the
+  other.
+
+Each instance is a separate run of the script, with its own session directory. Without
+`--skip-get`, each instance downloads the target. To download only once, use `--skip-get` after a
+download (see [Optimizing Workflow](#optimizing-workflow)).
 
 #### Basic Examples
 
 Run a single target:
 ```
-./fuzz-workflow.py --target jamduna
+./fuzz-workflow.py --targets jamduna
 ```
 
-Run multiple instances of the same target (e.g., 3 instances):
+Run multiple instances of the same target (e.g., 3 instances) at the same time:
 ```
-./fuzz-workflow.py --target 3jamduna
+./fuzz-workflow.py --targets 3jamduna --skip-get --parallel
 ```
-This downloads the target once and executes three parallel fuzzing sessions, storing logs, traces,
-and reports in separate session directories (one per instance).
+This executes three fuzzing sessions, storing logs, traces, and reports in separate session
+directories (one per instance).
 
 Run multiple different targets:
 ```
-./fuzz-workflow.py --target jamduna,gossamer,fastroll
+./fuzz-workflow.py --targets jamduna,jampy,fastroll
 ```
 
 Run multiple targets with different instance counts:
 ```
-./fuzz-workflow.py --target 3jamduna,2gossamer,fastroll
+./fuzz-workflow.py --targets 3jamduna,2jampy,fastroll --skip-get --parallel
 ```
 
 Run all available targets:
 ```
-./fuzz-workflow.py --target all
+./fuzz-workflow.py --targets all
 ```
 
 #### Controlling Randomness
@@ -329,7 +393,7 @@ Run all available targets:
 By default, each run uses a random seed. To reproduce a run, pass the seed that the fuzzer prints
 at the top of its log:
 ```
-./fuzz-workflow.py --target <target> --seed <seed>
+./fuzz-workflow.py --targets <target> --seed <seed>
 ```
 
 The seed is either `0x` followed by 64 hex characters, or any passphrase. The `JAM_FUZZ_SEED`
@@ -342,7 +406,7 @@ gets its own random seed.
 
 To copy the session's report to `reports`, add the `--report-publish` flag (alias `--publish`):
 ```
-./fuzz-workflow.py --target <target> --report-publish
+./fuzz-workflow.py --targets <target> --report-publish
 ```
 
 The script publishes only a session that the target fails, that is, a session with an `error` in
@@ -353,12 +417,12 @@ its `report.json`. When the target passes, the script publishes nothing.
 It is usually more convenient to download the target only once and then use it for successive
 exploratory runs. This can be done by skipping all the main processing:
 ```
-./fuzz-workflow.py --target <target> --skip-run --skip-report
+./fuzz-workflow.py --targets <target> --skip-run --skip-report
 ```
 
 To re-use the same target without downloading:
 ```
-./fuzz-workflow.py --target <target> --skip-get [--report-publish]
+./fuzz-workflow.py --targets <target> --skip-get [--report-publish]
 ```
 
 ### Generated Artifacts
@@ -389,13 +453,18 @@ parameters are ignored in trace mode since blocks are read from existing traces,
   the *Bootstrap* service during block authoring. One of the possible instructions is the creation
   of instances of the *Fuzzy* service.
 - `--fuzzy-profile <name>` - Defines the possible operations to include in work packages executed
-  by the *Fuzzy* service during block authoring. Only active if `--profile` is set to `fuzzy`.
+  by the *Fuzzy* service during block authoring. Only active if `--profile` is set to `fuzzy` or
+  `full` (the default).
 
 #### Mutation Testing
-- `--max-mutations <n>` - Maximum number of mutations per block. Mutations are variations of known
-  good blocks used to test fork handling and invalid block rejection.
-- `--mutation-ratio <ratio>` - Probability of generating mutations. Only active if
-  `--max-mutations > 0`.
+- `--max-mutations <n>` - Maximum number of mutations per block. Defaults to `5`. Mutations are
+  variations of known good blocks used to test fork handling and invalid block rejection. The
+  number of mutants of a block is random, from `0` to `n`.
+- `--mutation-ratio <ratio>` - How much each mutant differs from its block. Defaults to `0.1`. It
+  is not a probability. Only active if `--max-mutations > 0`.
+
+The fuzzer makes mutants only when the target announces the fork feature in its `PeerInfo`
+message.
 
 #### Fuzzer Run Parameters
 - `--max-steps <n>` - Maximum number of fuzzer steps. Defaults to `1000000`.
@@ -408,7 +477,8 @@ parameters are ignored in trace mode since blocks are read from existing traces,
 - `--single-step [true|false]` - Pause after each step and wait for user input. Defaults to
   `false`. The bare flag means `true`.
 - `--remote-timeout <s>` - Timeout in seconds when waiting for the target. Defaults to `30`.
-- `--verbosity <n>` - Fuzzer log verbosity, `0` to `3`. Defaults to `1`. Also used in trace mode.
+- `--verbosity <n>` - Fuzzer log verbosity: `0`, `1`, `2` or `4`. Defaults to `1`. Also used in
+  trace mode. With more than one target, each instance runs with `--verbosity 0`.
 - `--seed <seed>` - See [Controlling Randomness](#controlling-randomness).
 
 Each of these flags reads its default from the `JAM_FUZZ_*` environment variable with the same
@@ -430,7 +500,7 @@ the mutation or the service settings.
 
 The basic command syntax is:
 ```
-./fuzz-workflow.py --target [[<count>]<target>[,...] | all] --source trace [--skip-get] [--report-publish]
+./fuzz-workflow.py --targets [[<count>]<target>[,...] | all] --source trace [--skip-get] [--report-publish] [--parallel]
 ```
 
 where the target specification follows the same format as local mode:
@@ -443,45 +513,44 @@ Common flags for trace mode:
 - `--source trace` - Required to enable trace mode
 - `--skip-get` - Skip downloading targets (use cached versions)
 - `--report-publish` - Publish results to `reports`
-- `--omit-log-tail` - Suppress log excerpts at the end of each target/trace run
+- `--parallel` - Run the targets at the same time
 
 #### Basic Examples
 
 Run a single target against all traces:
 ```
-./fuzz-workflow.py --target jamduna --source trace --skip-get --report-publish
+./fuzz-workflow.py --targets jamduna --source trace --skip-get --report-publish
 ```
 
 Run multiple targets against all traces:
 ```
-./fuzz-workflow.py --target jamduna,gossamer,fastroll --source trace --skip-get --report-publish
+./fuzz-workflow.py --targets jamduna,jampy,fastroll --source trace --skip-get --report-publish
 ```
 
-Run all available targets:
+Run all available targets at the same time:
 ```
-./fuzz-workflow.py --target all --source trace --skip-get --report-publish
-```
-
-Suppress log output for cleaner reports:
-```
-./fuzz-workflow.py --target jamduna,gossamer,fastroll --source trace --skip-get --report-publish --omit-log-tail
+./fuzz-workflow.py --targets all --source trace --skip-get --report-publish --parallel
 ```
 
 ### Generated Artifacts
 
 Running the Fuzzer in trace mode also creates a `<session_directory>` with path
 `<current_directory>/sessions/<session_id>`. It contains:
-- Fuzzer and target logs in `<session_directory>/logs`
-- A directory `sessions/failed_traces_reports/<session_id>` that contains the reports for each
-  session that did not finish successfully.
+- Fuzzer and target logs in `<session_directory>/logs`, one pair for each trace
+  (`fuzzer_<target>_<trace>.log`, `target_<target>_<trace>.log`).
+- `<session_directory>/<target>.txt`: the summary, one line for each trace. The symbols are
+  🟢 pass, 🔴 fail, and 💀 the target or the fuzzer stopped with no report.
+- `<session_directory>/failed_traces_reports/<target>/<trace_id>/`: for each trace that the
+  target fails, the binary (`report.bin`) and textual (`report.json`) report.
 
-  Each element in this directory corresponds to a combination target/trace that did not succeed.
-  For each such case, a pair of binary (`report.bin`) and textual (`report.json`) files is
-  created inside `<session_id>/<target>/<trace_id>`.
+Each session has its own `failed_traces_reports` directory.
 
-The above organization ensures that all the failing test cases can be found inside
-`failed_traces_reports`, even across several testing sessions; and that for each particular
-testing session, all the failing reports can be found easily under one root directory.
+With `--report-publish`, the script also:
+- copies `failed_traces_reports/` to `reports/<gp_version>/reports/`. A new report overwrites
+  the old report of the same target and trace. The script does not delete a report. When a
+  target passes a trace again, delete `reports/<target>/<trace>/` by hand.
+- copies `<target>.txt` to `reports/<gp_version>/summaries/`. After that, run
+  [generate-summary-table.py](#generate-summary-tablepy).
 
 These reports are freshly generated by this session, and should be similar, but not necessarily
 equal, to a report generated for the same target/trace combination in local mode.
@@ -494,34 +563,38 @@ parameters are available to control trace execution and filtering:
 
 #### Trace Selection
 - `--first-trace <id>` - Only process traces equal to or later than this trace ID
-- `--trace-count <n>` - Process this many traces (0 means all, default: all)
+- `--trace-count <n>` - Process this many traces (0 means all, default: all). The script sorts
+  the traces by ID and takes the first `n`.
 - `--ignore-traces <id1,id2,...>` - Skip specific traces by ID (e.g., "1234567890,1234567891")
-- `--delete-bad-traces` - Remove invalid traces (fewer than two steps) from the battery
+- `--delete-bad-traces` - Remove invalid traces (fewer than two step files, where `genesis.bin`
+  counts as a step file) from the battery
 
 #### Output Control
-- `--discard-logs` - Remove target and fuzzer logs to save space (retained if errors occur)
-- `--omit-log-tail` - Suppress log excerpts in output for cleaner reports
+- `--discard-logs` - Remove target and fuzzer logs to save space. The script removes the logs also
+  when the target fails the trace. It keeps them only after a Python exception.
+
+`--omit-log-tail` applies only to local mode.
 
 #### Examples
 
 Process only traces after a specific ID:
 ```
-./fuzz-workflow.py --target all --source trace --first-trace 1234567890
+./fuzz-workflow.py --targets all --source trace --first-trace 1234567890
 ```
 
 Process only the first 10 traces:
 ```
-./fuzz-workflow.py --target all --source trace --trace-count 10
+./fuzz-workflow.py --targets all --source trace --trace-count 10
 ```
 
 Skip specific problematic traces:
 ```
-./fuzz-workflow.py --target all --source trace --ignore-traces 1234567890,1234567891
+./fuzz-workflow.py --targets all --source trace --ignore-traces 1234567890,1234567891
 ```
 
 Save disk space by discarding logs:
 ```
-./fuzz-workflow.py --target all --source trace --discard-logs --omit-log-tail
+./fuzz-workflow.py --targets all --source trace --discard-logs
 ```
 
 # A Note on Fuzzer Mutations
@@ -534,9 +607,10 @@ new block, using as parent the one produced and imported (and finalized) in the 
 Mutations introduce the possibility of generating forks in the testing procedure, and checking
 how the node behaves when dealing with potentially unsound blocks.
 
-We can allow up to a certain number (parameter specified) of mutations per block. Mutations are
-generated probabilistically, depending ultimately on the parameter `--mutation-ratio`, and are
-siblings of the original block they mutate from, that is, they have the same chain parent. It is
+We can allow up to a certain number (`--max-mutations`) of mutations per block. The number of
+mutations of a block is random, from `0` to `--max-mutations`. `--mutation-ratio` sets how much
+each mutation differs from its block. Mutations are siblings of the original block they mutate
+from, that is, they have the same chain parent. It is
 guaranteed that the original block is processed after all its mutations, and only the original
 block is finalized. This means that when we finish dealing with a block and its mutations and
 advance to another block, it will be built on top of the previous original block.

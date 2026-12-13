@@ -9,10 +9,26 @@
 - **Disputed traces** are preserved permanently, even after the dispute has been resolved for all teams.
 - A large folder can be in compressed parts in `<folder>.tar.zst/`, because GitHub limits the
   file size. To restore it, run `scripts/archive.sh decompress <folder>` from the repository
-  root, for example `scripts/archive.sh decompress reports/0.7.2/traces`. See
+  root, for example `scripts/archive.sh decompress reports/0.7.2`. The archive is for one full
+  GP version. See
   [scripts](../scripts/README.md).
 
 ## Teams
+
+### GP 0.8.1
+
+* fastroll (rust)
+* jam-lean (lean)
+* jam-rs-verified (rust)
+* jamduna (go)
+* jamforge (scala)
+* jamixir (elixir)
+* jampy (python)
+* javajam (java)
+* pbnjam (ts)
+* pyjamaz (python)
+
+[Summary](./0.8.1/summaries/summary-table.md)
 
 ### GP 0.8.0
 
@@ -26,7 +42,7 @@
 * turbojam (c++)
 * vinwolf (rust)
 
-[Summary](./0.8.0/summaries/summary-table.md)
+Summary: `0.8.0/summaries/summary-table.md`, in the archive. Decompress `reports/0.8.0` first.
 
 ### GP 0.7.2
 
@@ -46,4 +62,4 @@
 * tsjam (ts)
 * typeberry (ts)
 
-[Summary](./0.7.2/summaries/summary-table.md)
+Summary: `0.7.2/summaries/summary-table.md`, in the archive. Decompress `reports/0.7.2` first.

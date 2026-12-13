@@ -73,7 +73,7 @@ The known test vectors lane requires no submission beyond the implementor's self
 
 ## Known Test Vectors
 
-Run the implementation against the published JAM test vectors at https://github.com/davxy/jam-test-vectors.
+Run the implementation against the published JAM test vectors at https://github.com/jam-conformance/jam-test-vectors.
 
 ## L0 -- Smoke test
 
@@ -154,7 +154,7 @@ Source: `fuzzer_configs/l2_full.toml`
 | max_mutations | 5 |
 | mutation_ratio | 0.1 |
 | max_work_items | 5 |
-| max_steps | 1000000 |
+| max_steps | 100000 |
 | safrole | false |
 | skip_slots | false |
 
@@ -202,6 +202,6 @@ After all test lanes pass, two additional steps are required before complete acc
 ## References
 
 - Fuzzer protocol: [`../protocol/README.md`](../protocol/README.md), [`../protocol/fuzz-v1.asn`](../protocol/fuzz-v1.asn)
-- JAM test vectors: https://github.com/davxy/jam-test-vectors
+- JAM test vectors: https://github.com/jam-conformance/jam-test-vectors
 - Fuzz spec parameters: [`../protocol/README.md#protocol-parameters`](../protocol/README.md#protocol-parameters)
 - JAM full profile: https://docs.jamcha.in/basics/chain-spec/full
