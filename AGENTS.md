@@ -36,7 +36,7 @@ full details. Read it before you change that directory.
 ## Setup
 
 - Python 3.11 or later. `fuzz-workflow.py` uses `tomllib`.
-- [jam-types-py](https://github.com/davxy/jam-types-py), at the release of the GP version (tag
+- [jam-types-py](https://github.com/jam-conformance/jam-types-py), at the release of the GP version (tag
   `v<gp>`). The scripts decode `.bin` files with it. With a different release, the `.json` files
   are wrong or the decode fails.
 - `POLKAJAM_FUZZ_BIN`: the path of the `polkajam-fuzz` binary. `polkajam-fuzz --version` prints

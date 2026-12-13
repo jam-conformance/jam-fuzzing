@@ -398,7 +398,7 @@ version.
 
 ### Running Self-Tests
 
-minifuzz decodes the traces with [jam-types-py](https://github.com/davxy/jam-types-py).
+minifuzz decodes the traces with [jam-types-py](https://github.com/jam-conformance/jam-types-py).
 The installed jam-types-py release must match the Gray Paper version of the traces
 (tag `v<gp>` for `examples/<gp>`).
 

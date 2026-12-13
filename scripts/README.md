@@ -14,7 +14,7 @@ The following components are required to run the conformance test suite:
 
 - **Python 3.11 or later**: Runtime environment for the test scripts. `fuzz-workflow.py` uses
   `tomllib`.
-- **[jam-types-py](https://github.com/davxy/jam-types-py)**: Python library providing JAM
+- **[jam-types-py](https://github.com/jam-conformance/jam-types-py)**: Python library providing JAM
   protocol support types and utilities. The installed release must match the Gray Paper
   version of the fuzzer, see [Gray Paper Version](#gray-paper-version)
 - **[jam-fuzzing](https://github.com/jam-conformance/jam-fuzzing)**: Repository containing the
