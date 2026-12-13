@@ -1,0 +1,71 @@
+{
+    "config": {
+        "seed": "d3e6c6f2ade79104",
+        "jam_spec": "fuzz",
+        "max_steps": 1000,
+        "safrole": false,
+        "disputes": false,
+        "profile": "fuzzy",
+        "fuzzy_profile": "management",
+        "max_work_items": 5,
+        "mutation_ratio": 0.1,
+        "max_mutations": 5,
+        "source": "local",
+        "skip_slots": false,
+        "version": "0.2.0-dcea8a264b4f-dirty"
+    },
+    "stats": {
+        "steps": 16,
+        "imported": 5,
+        "import_max_step": 7,
+        "import_min": 2.597981,
+        "import_max": 13.160786,
+        "import_mean": 8.659527800000001,
+        "import_p50": 10.031,
+        "import_p75": 11.157,
+        "import_p90": 13.16,
+        "import_p99": 13.16,
+        "import_std_dev": 4.1971317880825705
+    },
+    "target": {
+        "info": {
+            "fuzz_version": 1,
+            "fuzz_features": 3,
+            "jam_version": {
+                "major": 0,
+                "minor": 8,
+                "patch": 1
+            },
+            "app_version": {
+                "major": 0,
+                "minor": 2,
+                "patch": 6
+            },
+            "app_name": "Jamixir"
+        },
+        "stats": {
+            "steps": 16,
+            "imported": 4,
+            "import_max_step": 7,
+            "import_min": 12.597976000000001,
+            "import_max": 84.786841,
+            "import_mean": 46.56307150000001,
+            "import_p50": 66.503,
+            "import_p75": 66.503,
+            "import_p90": 84.786,
+            "import_p99": 84.786,
+            "import_std_dev": 34.63091240388127
+        }
+    },
+    "error": {
+        "import_result_diff": {
+            "exp": "ok",
+            "got": "Chain error: block execution failure: Invalid block time: block_time (25769803770) is in the future"
+        }
+    },
+    "mutant_of": "0xc0abd4f27756a0df1cf7aed80df2582c82d3be1aad046f5b459e5e861d072cf5",
+    "mutations": [
+        "Header#15",
+        "Header#16"
+    ]
+}
