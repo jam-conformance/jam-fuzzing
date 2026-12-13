@@ -207,6 +207,15 @@ The protocol adheres to a strict **request–response** model with the following
 - **Full state retrieval:** When a state root mismatch is detected the fuzzer
   attempts to fetch the whole state from the target to produce a comprehensive
   fuzz report.
+- **No wall clock.** The target must not compare the slot of a block with its
+  wall clock: the GP rule that rejects a block from the future does not apply.
+  The rule that the slot of a block is greater than the slot of its parent
+  still applies. The reasons are:
+  - The fuzzer imports blocks at a high rate, much faster than one slot every
+    6 seconds. Thus the slots of a session do not follow real time.
+  - The fuzzer can send any slot value, also a slot far in the future.
+  - With this check, the result of a block depends on the time of the run. A
+    replay of the same trace on a different day can give a different result.
 
 ### Protocol Session
 
