@@ -4,88 +4,96 @@
 
 | Team | Value |
 |------|-------|
-| polkajam_int | 19.671273 |
+| polkajam-int | 19.671273 |
+| spacejam | 19.731284000000002 |
 | polkajam | 19.751769 |
-| spacejam | 23.315153000000002 |
 | javajam | 23.675330000000002 |
-| turbojam | 26.708786000000003 |
 | jamduna | 27.960046 |
+| turbojam | 29.046111 |
 | jamixir | 29.489556999999998 |
-| boka | 38.872448 |
-| fastroll | 60.374706 |
-| tsjam | 63.740024000000005 |
-| jamzilla | 64.962395 |
+| jamzilla | 29.873771 |
+| fastroll | 62.16749 |
+| strawberry | 68.685355 |
+| tsjam | 71.134649 |
+| gossamer | 86.348916 |
 | vinwolf | 111.416701 |
-| jampy | 139.673474 |
-| jamzig | 140.07286299999998 |
-| tessera | 212.263815 |
+| jamzig | 122.564598 |
+| boka | 126.09727400000001 |
+| jampy | 156.14440399999998 |
 | pyjamaz | 226.667279 |
-| typeberry | 13007.194085 |
+| tessera | 228.45470600000002 |
+| typeberry | 435.13319099999995 |
 
 ## import_mean
 
 | Team | Value |
 |------|-------|
 | polkajam | 7.8811389599999995 |
-| polkajam_int | 8.085622039999999 |
+| polkajam-int | 8.085622039999999 |
+| spacejam | 8.276576310000003 |
 | javajam | 9.170021000000004 |
-| spacejam | 9.820205259999998 |
 | jamduna | 10.106080180000001 |
-| turbojam | 10.283988209999999 |
+| jamzilla | 10.90227579 |
+| turbojam | 11.176784089999998 |
 | jamixir | 11.888681989999997 |
-| jamzilla | 16.37473925 |
+| fastroll | 19.264995149999997 |
 | vinwolf | 19.477534339999995 |
-| fastroll | 20.16880506 |
-| tsjam | 22.08846029000001 |
-| boka | 22.50023257 |
-| jamzig | 22.95037808 |
-| jampy | 57.32019051999998 |
-| tessera | 90.18484843999998 |
+| strawberry | 21.348447209999996 |
+| jamzig | 22.74879861999999 |
+| tsjam | 24.313657879999994 |
+| boka | 27.6123468 |
+| gossamer | 48.75783239000001 |
+| jampy | 66.63261290999998 |
+| tessera | 93.47183379 |
+| typeberry | 107.55364344999998 |
 | pyjamaz | 108.74170999 |
-| typeberry | 243.64766799999995 |
 
 ## import_min
 
 | Team | Value |
 |------|-------|
-| polkajam_int | 0.908967 |
+| gossamer | 0.0 |
+| jamzilla | 0.0 |
+| polkajam-int | 0.908967 |
 | polkajam | 0.909635 |
 | javajam | 0.9844579999999999 |
-| turbojam | 1.050903 |
-| jamzig | 1.227396 |
-| spacejam | 1.617876 |
+| turbojam | 1.212243 |
+| jamzig | 1.3442230000000002 |
+| spacejam | 1.4643410000000001 |
 | jamduna | 1.9328990000000001 |
 | vinwolf | 2.1172690000000003 |
+| fastroll | 2.1356990000000002 |
 | jamixir | 2.476866 |
-| jamzilla | 2.643445 |
-| tsjam | 3.510344 |
-| fastroll | 4.130928 |
+| tsjam | 3.942836 |
+| strawberry | 5.4096329999999995 |
+| boka | 6.105969999999999 |
 | pyjamaz | 7.464968 |
-| boka | 8.580395 |
-| jampy | 8.775286 |
-| tessera | 10.086625999999999 |
-| typeberry | 27.60997 |
+| jampy | 10.202602 |
+| tessera | 11.759797 |
+| typeberry | 16.716196 |
 
 ## import_p50
 
 | Team | Value |
 |------|-------|
 | polkajam | 7.366 |
-| polkajam_int | 7.568 |
+| polkajam-int | 7.568 |
+| spacejam | 7.831 |
 | javajam | 8.02 |
 | jamduna | 8.752 |
-| spacejam | 9.002 |
-| turbojam | 9.753 |
+| jamzilla | 9.572 |
+| turbojam | 9.939 |
 | jamixir | 10.925 |
 | vinwolf | 12.35 |
-| fastroll | 13.938 |
-| jamzilla | 14.308 |
-| jamzig | 15.713 |
-| tsjam | 19.013 |
-| boka | 21.98 |
-| jampy | 48.706 |
-| tessera | 77.775 |
-| typeberry | 100.764 |
+| fastroll | 12.493 |
+| jamzig | 13.82 |
+| strawberry | 17.799 |
+| boka | 18.698 |
+| tsjam | 23.752 |
+| jampy | 53.918 |
+| gossamer | 68.838 |
+| tessera | 84.173 |
+| typeberry | 86.936 |
 | pyjamaz | 150.888 |
 
 ## import_p75
@@ -93,21 +101,23 @@
 | Team | Value |
 |------|-------|
 | polkajam | 13.248 |
-| polkajam_int | 13.855 |
+| spacejam | 13.625 |
+| polkajam-int | 13.855 |
 | javajam | 15.254 |
 | jamduna | 15.428 |
-| spacejam | 15.935 |
-| turbojam | 17.554 |
 | vinwolf | 17.991 |
 | jamixir | 18.563 |
-| jamzilla | 19.344 |
-| jamzig | 24.086 |
-| fastroll | 25.563 |
-| tsjam | 27.795 |
-| boka | 29.893 |
-| jampy | 94.258 |
-| typeberry | 137.534 |
-| tessera | 143.617 |
+| jamzilla | 18.786 |
+| turbojam | 18.894 |
+| fastroll | 25.018 |
+| jamzig | 25.022 |
+| strawberry | 25.563 |
+| boka | 29.254 |
+| tsjam | 30.39 |
+| gossamer | 76.713 |
+| jampy | 107.255 |
+| typeberry | 127.313 |
+| tessera | 156.352 |
 | pyjamaz | 162.494 |
 
 ## import_p90
@@ -115,64 +125,70 @@
 | Team | Value |
 |------|-------|
 | polkajam | 17.932 |
-| polkajam_int | 18.265 |
+| polkajam-int | 18.265 |
+| spacejam | 19.337 |
 | javajam | 21.241 |
 | jamduna | 21.53 |
-| spacejam | 21.761 |
-| turbojam | 24.247 |
 | vinwolf | 25.071 |
+| jamzilla | 25.737 |
 | jamixir | 25.866 |
-| jamzilla | 26.593 |
-| boka | 33.985 |
-| jamzig | 34.078 |
-| fastroll | 36.288 |
-| tsjam | 39.05 |
-| jampy | 130.822 |
-| typeberry | 171.503 |
+| turbojam | 26.552 |
+| strawberry | 33.178 |
+| jamzig | 34.886 |
+| fastroll | 36.992 |
+| boka | 40.058 |
+| tsjam | 42.297 |
+| gossamer | 83.32 |
+| jampy | 146.16 |
+| typeberry | 157.394 |
 | pyjamaz | 176.382 |
-| tessera | 207.307 |
+| tessera | 226.724 |
 
 ## import_p99
 
 | Team | Value |
 |------|-------|
 | polkajam | 19.395 |
-| polkajam_int | 19.475 |
+| polkajam-int | 19.475 |
+| spacejam | 19.653 |
 | jamduna | 23.053 |
-| spacejam | 23.177 |
 | javajam | 23.242 |
-| turbojam | 25.429 |
 | jamixir | 26.219 |
-| boka | 38.206 |
-| jamzilla | 58.279 |
-| fastroll | 59.628 |
-| tsjam | 63.377 |
+| jamzilla | 27.875 |
+| turbojam | 27.898 |
+| fastroll | 61.867 |
+| strawberry | 66.198 |
+| tsjam | 67.4 |
+| gossamer | 85.57 |
 | vinwolf | 111.355 |
-| jamzig | 122.497 |
-| jampy | 136.976 |
+| jamzig | 115.901 |
+| boka | 122.074 |
+| jampy | 152.0 |
 | pyjamaz | 196.564 |
-| tessera | 211.385 |
-| typeberry | 430.352 |
+| tessera | 228.273 |
+| typeberry | 412.44 |
 
 ## import_std_dev
 
 | Team | Value |
 |------|-------|
 | polkajam | 6.666438131837047 |
-| polkajam_int | 6.8312404635091335 |
+| spacejam | 6.712426852617113 |
+| polkajam-int | 6.8312404635091335 |
 | jamduna | 7.664647942969819 |
-| spacejam | 7.755745665235105 |
 | javajam | 7.889860996946658 |
 | jamixir | 8.724725837296198 |
-| boka | 8.75035809632747 |
-| turbojam | 8.941947232711614 |
-| jamzilla | 15.039636851254357 |
-| fastroll | 16.1038393337867 |
-| tsjam | 17.118902299552182 |
+| jamzilla | 9.656427735952446 |
+| turbojam | 9.735254922453096 |
+| strawberry | 16.40087424974587 |
+| fastroll | 17.340005433182935 |
+| tsjam | 18.091343355630066 |
 | vinwolf | 28.25732406394536 |
-| jamzig | 30.231964004986114 |
-| jampy | 45.86233520180488 |
-| tessera | 71.01065204515707 |
+| jamzig | 28.706723479231147 |
+| boka | 28.795828841475384 |
+| gossamer | 36.14504289296065 |
+| jampy | 51.80375528327015 |
 | pyjamaz | 74.89333869389938 |
-| typeberry | 1293.0778748384562 |
+| tessera | 79.83209367487868 |
+| typeberry | 98.94473475891184 |
 
