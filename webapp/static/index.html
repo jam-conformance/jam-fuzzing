@@ -318,7 +318,7 @@ async function startFuzz(mode) {
 
   const maxSteps = parseInt(document.getElementById("maxSteps").value, 10);
   const seedInput = document.getElementById("seed");
-  const seed = seedInput.value ? parseInt(seedInput.value, 10) : null;
+  const seed = seedInput.value.trim() || null;
   const maxMutations = parseInt(document.getElementById("maxMutations").value, 10);
   const mutationRatio = parseFloat(document.getElementById("mutationRatio").value);
   const profile = document.getElementById("profile").value;

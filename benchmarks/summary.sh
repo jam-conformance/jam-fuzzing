@@ -5,10 +5,11 @@
 
 GP_VERSION=${GP_VERSION:-"0.7.2"}
 
-OUTPUT_DIR="summary"
+# Write the tables next to the team folders, so each GP version keeps its own tables.
+OUTPUT_DIR="$GP_VERSION/summary"
 
-# Find all team perf directories 
-PERF_DIRS=$(find "$GP_VERSION" -type d -not -path "$GP_VERSION" | sort)
+# Find all team perf directories (skip the output directory)
+PERF_DIRS=$(find "$GP_VERSION" -mindepth 1 -maxdepth 1 -type d -not -name summary | sort)
 
 if [ -z "$PERF_DIRS" ]; then
     echo "No performance directories found"

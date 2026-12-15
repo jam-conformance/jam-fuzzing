@@ -1,7 +1,7 @@
 {
   "polkajam_fuzz_bin": "/mnt/ssd/develop/jam/polkajam/target/release/polkajam-fuzz",
-  "scripts_dir": "/mnt/ssd/develop/jam/jam-conformance/scripts",
-  "targets_dir": "/mnt/ssd/develop/jam/jam-conformance/scripts/targets",
+  "scripts_dir": "../scripts",
+  "targets_dir": "../scripts/targets",
   "sessions_dir": "./sessions",
   "max_steps": 1000000,
   "max_mutations": 5,

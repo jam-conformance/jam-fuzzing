@@ -1,8 +1,7 @@
 # JAM Conformance Testing Protocol
 
-The fuzzer can function as a JAM protocol conformance testing tool,
-enabling validation of third-party implementations (the "target") against
-expected behaviors.
+The fuzzer is a JAM protocol conformance test tool. It validates third-party
+implementations (the "target") against the expected behavior.
 
 Through targeted testing, the fuzzer exercises the target implementation,
 verifying its conformance with the protocol by comparing key elements
@@ -69,7 +68,7 @@ transmission, each encoded message is prefixed with its length, represented as a
 
 #### Encoding Examples
 
-Here are a couple of encoding examples.  
+These are two encoding examples.  
 For a complete set of examples from an actual session, see the [examples](./examples) directory.
 
 **PeerInfo**
@@ -90,7 +89,6 @@ For a complete set of examples from an actual session, see the [examples](./exam
         "patch": 25
       },
       "app_name": "fuzzer"
-    }
   }
 }
 ```
@@ -154,6 +152,14 @@ Encoded:
    The target waits to receive the fuzzer's `PeerInfo` message before
    sending its own.
 
+The fuzzer applies these rules to the `PeerInfo` of the target:
+
+- A different `fuzz_version` ends the session.
+- A different `jam_version` gives only a warning. The session continues.
+- If the target does not announce a feature that the fuzzer requires, the
+  session ends (see [Features](#features)).
+- The fuzzer ignores the feature bits of the target that it does not know.
+
 ### Message Types and Expected Responses
 
 | Request        | Response     | Description |
@@ -193,7 +199,9 @@ The protocol adheres to a strict **request–response** model with the following
   for the corresponding request (or an Error message specified by the protocol).
 - **Unexpected errors**. Receiving an unexpected or malformed message results in
   immediate session termination.
-- **Timeouts**. The fuzzer may impose time limits on the target's responses.
+- **Timeouts**. The fuzzer imposes a time limit on each response of the target.
+  The default is 30 s. A run can set a different value.
+- **Message size**. The maximum size of a message is 256 MiB.
 - **Session termination**. The fuzzing session ends when the fuzzer closes the
   connection; no explicit termination message is exchanged.
 
@@ -206,7 +214,8 @@ The protocol adheres to a strict **request–response** model with the following
   the fuzzer to detect inconsistencies.
 - **Full state retrieval:** When a state root mismatch is detected the fuzzer
   attempts to fetch the whole state from the target to produce a comprehensive
-  fuzz report.
+  fuzz report. This applies to the root of `Initialize` and to the root of
+  each `ImportBlock`.
 - **No wall clock.** The target must not compare the slot of a block with its
   wall clock: the GP rule that rejects a block from the future does not apply.
   The rule that the slot of a block is greater than the slot of its parent
@@ -260,6 +269,9 @@ The protocol adheres to a strict **request–response** model with the following
                  |                         |
 ```
 
+The fuzzer sends `GetState` after a root mismatch on `Initialize` or on
+`ImportBlock`.
+
 ## Protocol Parameters
 
 The `JAM_FUZZ_SPEC` variable (see [Entry Point](#entry-point)) selects the
@@ -297,7 +309,8 @@ validator set many times and ejects services.
 All the other parameters keep their `full` values.
 
 The `fuzz` genesis set has 51 validators (3C). Designates can resize it to any
-size in {6, 9, ..., 51}, as the GP `eq:valcount` allows.
+size in {6, 9, ..., 51}, as the GP rule on the size of the validator set
+allows.
 
 ## Features
 
@@ -317,9 +330,9 @@ message the list of ancestors for the block contained in the first step
 (i.e., the first block sent via `ImportBlock`).
 
 This feature is required to support a **GP-mandated check**:  
-the lookup anchor of each report in the guarantees extrinsic ($G_A$)  
+the lookup anchor of each report in the guarantees extrinsic  
 must be included within the last $L$ imported headers in the chain  
-([GP reference](https://graypaper.fluffylabs.dev/#/1c979cb/150203150203?v=0.7.1)).
+(the lookup-anchor age check of guarantees).
 
 According to the GP specification, $L = 14400$.
 Assuming 6-second slots with no skipped slots, this corresponds to **24 hours**.  
@@ -332,23 +345,27 @@ In short, the maximum ancestry length **A** is the $L$ of the session spec:
 **24** for `tiny` and `fuzz`, and **14,400** for `full`
 (see [Protocol Parameters](#protocol-parameters)).
 
-**When this feature is disabled, the check described in the GP reference should
-also be skipped.**
+**When this feature is disabled, the lookup-anchor age check of guarantees
+should also be skipped.**
+
+**Note:** `polkajam-fuzz` does not announce `feature-ancestry` now, and it sends an empty
+ancestry in `Initialize`. Thus no fuzzer session tests this feature. A target must still support
+it for M1.
 
 ### Forking [M1]
 
-When `feature-forks` is enabled, the fuzzer may generate simple forks.  
+When `feature-fork` is enabled, the fuzzer may generate simple forks.  
 
 #### Typical Workflow
 
 1. The fuzzer produces a new block and prepares several mutations.
-2. Each mutation is sent to the target using one `ImportBlock` message per mutation.
-3. Some mutations may be invalid and therefore ignored.  
-   Valid mutations that get imported result in a fork.
+2. The fuzzer sends each mutation to the target in its own `ImportBlock` message.
+3. The target rejects the invalid mutations.  
+   Each valid mutation that the target imports makes a fork.
 
 Importantly, the fuzzer does **not** require full arbitrary forking support.  
-The chain is always extended from the **original block** — i.e.
-mutations are never used as parents for subsequent blocks.
+The chain always continues from the **original block**, i.e.
+the fuzzer never uses a mutation as the parent of a subsequent block.
 
 #### Example Session
 
@@ -362,37 +379,44 @@ mutations are never used as parents for subsequent blocks.
 
 ## Preliminary Self-Testing
 
-Before submitting your target implementation for official conformance testing,
-teams are **strongly encouraged** to perform preliminary self-testing using the
-[`minifuzz`](minifuzz/minifuzz.py) tool.
+Before you submit your target for official conformance testing, do a
+preliminary self-test with the [`minifuzz`](minifuzz/minifuzz.py) tool.
+This is **strongly recommended**.
 
 ### Testing Requirements
 
-- **Targets supporting forks**: Must pass all fuzzer traces in the
-  [`examples/0.8.1/forks`](examples/0.8.1/forks) folder
-- **Targets not supporting forks**: Must at least pass all traces in the
-  [`examples/0.8.1/no_forks`](examples/0.8.1/no_forks) folder
+The sessions are in [`examples/<gp>/`](examples), one folder for each GP
+version.
+
+- **Targets that support forks**: Must pass all fuzzer traces in the
+  `examples/<gp>/forks` folder
+- **Targets that do not support forks**: Must at least pass all traces in the
+  `examples/<gp>/no_forks` folder.
+
+By default, the fuzzer requires every feature that it announces (strict handshake).
+A target that does not announce one of these features fails the handshake (see
+[Features](#features)). The `no_forks` sessions also announce the fork feature
+(`fuzz_features` 2). Thus a target must announce this feature to replay them.
 
 ### Running Self-Tests
 
-minifuzz decodes the traces with [jam-types-py](https://github.com/davxy/jam-types-py).
+minifuzz decodes the traces with [jam-types-py](https://github.com/jam-conformance/jam-types-py).
 The installed jam-types-py release must match the Gray Paper version of the traces
-(e.g. `v0.8.1` for `examples/0.8.1`).
+(tag `v<gp>` for `examples/<gp>`).
 
-From GP 0.8.1 the fuzzer uses the `fuzz` spec by default, so the traces in
-`examples/0.8.1` use the `fuzz` spec (see [Protocol Parameters](#protocol-parameters)).
-The traces of earlier versions use the `tiny` spec. Start your target with the
-protocol parameters of the traces. minifuzz uses `fuzz` by default; give
-`--spec tiny` to replay the traces of an earlier version.
+Start your target with the protocol parameters of the traces (see
+[Protocol Parameters](#protocol-parameters)). The spec of each folder is in
+[examples/README.md](examples/README.md). minifuzz uses `fuzz` by default; give
+`--spec tiny` to replay the traces of a `tiny` folder.
 
 Use the minifuzz tool to validate your implementation against the precomputed traces:
 
 ```bash
 # For targets supporting forks
-python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/forks --target-sock /tmp/jam_target.sock
+python minifuzz/minifuzz.py --spec fuzz -d examples/<gp>/forks --target-sock /tmp/jam_target.sock
 
 # For targets not supporting forks  
-python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/no_forks --target-sock /tmp/jam_target.sock
+python minifuzz/minifuzz.py --spec fuzz -d examples/<gp>/no_forks --target-sock /tmp/jam_target.sock
 ```
 
 ---
@@ -443,6 +467,10 @@ docker run -e JAM_FUZZ=1 \
 Implementors are free to use it for caching (e.g. to improve start-up time
 for performance-related testing). However, during official assessment this
 folder will be cleaned up to ensure a fresh start.
+
+The socket path can be in `JAM_FUZZ_DATA_PATH`. The scripts of this repository
+use `JAM_FUZZ_DATA_PATH=/tmp/jam_fuzz` and `JAM_FUZZ_SOCK_PATH=/tmp/jam_fuzz/fuzz.sock`.
+Thus the target must not clean this folder after it binds the socket.
 
 ### Session Lifetime
 

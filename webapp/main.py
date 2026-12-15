@@ -5,6 +5,7 @@ import os
 import random
 import re
 import signal
+import subprocess
 import sys
 import time
 import zipfile
@@ -37,10 +38,17 @@ def _conf(key: str, env_var: str, default):
     return default
 
 
-POLKAJAM_FUZZ_BIN = _conf("polkajam_fuzz_bin", "POLKAJAM_FUZZ_BIN", "")
-_scripts_dir = _conf("scripts_dir", "JAM_FUZZ_SCRIPTS_DIR", "")
-SESSIONS_BASE = Path(_conf("sessions_dir", "JAM_FUZZ_SESSIONS_DIR", Path.cwd() / "sessions"))
-_targets_dir = _conf("targets_dir", "JAM_FUZZ_TARGETS_DIR", "")
+def _abs_path(value) -> str:
+    """Resolve a relative path against the app directory. Keep an empty value empty."""
+    if not value:
+        return ""
+    return str((APP_DIR / Path(value).expanduser()).resolve())
+
+
+POLKAJAM_FUZZ_BIN = _abs_path(_conf("polkajam_fuzz_bin", "POLKAJAM_FUZZ_BIN", ""))
+_scripts_dir = _abs_path(_conf("scripts_dir", "JAM_FUZZ_SCRIPTS_DIR", ""))
+SESSIONS_BASE = Path(_abs_path(_conf("sessions_dir", "JAM_FUZZ_SESSIONS_DIR", Path.cwd() / "sessions")))
+_targets_dir = _abs_path(_conf("targets_dir", "JAM_FUZZ_TARGETS_DIR", ""))
 
 # UI defaults (used by FuzzRequest and served to the frontend).
 UI_DEFAULTS = {
@@ -57,8 +65,25 @@ STEP_RE = re.compile(r'\[STEP (\d{8})\]')
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}')
 
 
+def detect_gp_version() -> Optional[str]:
+    """Return the GP version that `polkajam-fuzz --version` prints, or None."""
+    try:
+        result = subprocess.run(
+            [POLKAJAM_FUZZ_BIN, "--version"], text=True, capture_output=True, check=False
+        )
+    except OSError as e:
+        print(f"Warning: failed to run '{POLKAJAM_FUZZ_BIN} --version': {e}", file=sys.stderr)
+        return None
+    match = re.search(r'\(GP\s+([\d.]+)\)', result.stdout)
+    if result.returncode != 0 or not match:
+        print("Warning: could not read the GP version from polkajam-fuzz --version. "
+              "The target list is not filtered.", file=sys.stderr)
+        return None
+    return match.group(1)
+
+
 def validate_environment():
-    global SCRIPTS_DIR, TARGETS_JSON, FUZZ_WORKFLOW
+    global SCRIPTS_DIR, TARGETS_JSON, FUZZ_WORKFLOW, GP_VERSION
 
     if not POLKAJAM_FUZZ_BIN:
         print("Error: POLKAJAM_FUZZ_BIN is not set (config.json or environment).", file=sys.stderr)
@@ -76,7 +101,12 @@ def validate_environment():
         print("Error: scripts_dir is not set (config.json or JAM_FUZZ_SCRIPTS_DIR).", file=sys.stderr)
         sys.exit(1)
     SCRIPTS_DIR = Path(_scripts_dir)
-    TARGETS_JSON = SCRIPTS_DIR / "targets.json"
+    # The same file as target.py: JAM_FUZZ_TARGETS_FILE, else registry/targets.json
+    # in the repository of scripts_dir.
+    TARGETS_JSON = Path(
+        os.environ.get("JAM_FUZZ_TARGETS_FILE")
+        or SCRIPTS_DIR.parent / "registry" / "targets.json"
+    )
     FUZZ_WORKFLOW = SCRIPTS_DIR / "fuzz-workflow.py"
 
     if not TARGETS_JSON.exists():
@@ -85,6 +115,10 @@ def validate_environment():
     if not FUZZ_WORKFLOW.exists():
         print(f"Error: fuzz-workflow.py not found at {FUZZ_WORKFLOW}", file=sys.stderr)
         sys.exit(1)
+
+    GP_VERSION = detect_gp_version()
+    if GP_VERSION:
+        print(f"GP version of polkajam-fuzz: {GP_VERSION}")
 
 
 validate_environment()
@@ -99,7 +133,7 @@ class FuzzSession:
     session_id: str
     target: str
     max_steps: int
-    seed: int = 0
+    seed: str = ""
     max_mutations: int = 3
     mutation_ratio: float = 0.1
     profile: str = "full"
@@ -185,11 +219,21 @@ async def get_defaults():
     return UI_DEFAULTS
 
 
+def _target_matches_gp(meta: dict) -> bool:
+    """A target is usable only if it is not removed and its GP version is the GP
+    version of the fuzzer."""
+    if meta.get("removed"):
+        return False
+    return GP_VERSION is None or meta.get("gp_version") == GP_VERSION
+
+
 @app.get("/api/targets")
 async def get_targets():
     data = json.loads(TARGETS_JSON.read_text())
     targets = []
     for name, meta in data.items():
+        if not _target_matches_gp(meta):
+            continue
         targets.append({
             "name": name,
             "gp_version": meta.get("gp_version"),
@@ -202,7 +246,8 @@ async def get_targets():
 class FuzzRequest(BaseModel):
     target: str
     max_steps: int = UI_DEFAULTS["max_steps"]
-    seed: Optional[int] = None
+    # The seed is a string: "0x" with 64 hex characters, or any passphrase.
+    seed: Optional[str] = None
     max_mutations: int = UI_DEFAULTS["max_mutations"]
     mutation_ratio: float = UI_DEFAULTS["mutation_ratio"]
     profile: str = UI_DEFAULTS["profile"]
@@ -221,10 +266,18 @@ async def start_fuzz(req: FuzzRequest):
     data = json.loads(TARGETS_JSON.read_text())
     if req.target not in data:
         return JSONResponse({"error": f"Unknown target: {req.target}"}, status_code=400)
+    if data[req.target].get("removed"):
+        return JSONResponse({"error": f"Target {req.target} is removed"}, status_code=400)
+    if not _target_matches_gp(data[req.target]):
+        return JSONResponse(
+            {"error": f"Target {req.target} is for GP {data[req.target].get('gp_version')}, "
+                      f"but polkajam-fuzz is for GP {GP_VERSION}"},
+            status_code=400,
+        )
 
     sid = generate_session_id()
 
-    seed = req.seed if req.seed is not None else random.randint(0, 2**32 - 1)
+    seed = (req.seed or "").strip() or format(random.randint(0, 2**64 - 1), "x")
 
     # Safrole mode: inhibit mutations.
     if req.safrole:

@@ -1,83 +1,106 @@
 {
   "boka": {
     "image": "docker.io/acala/boka:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "swift"
   },
   "fastroll": {
     "image": "ghcr.io/fastroll-jam/fastroll:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "rust"
   },
   "gossamer": {
     "image": "ghcr.io/chainsafe/go-jam:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "go"
   },
   "graymatter": {
     "image": "ghcr.io/jambrains/graymatter/gm:conformance-fuzzer-latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "elixir"
   },
   "jam-lean": {
     "image": "ghcr.io/ascrivener/jam-lean:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "lean"
   },
   "jam-rs-verified": {
     "image": "ghcr.io/ascrivener/jam-rs-verified:latest",
-    "gp_version": "0.8.1"
-  },
-  "jam-rs-verified": {
-    "image": "ghcr.io/ascrivener/jam-rs-verified:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "rust"
   },
   "jam4s": {
     "image": "docker.io/jamforscala/jam4s:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "scala"
   },
   "jambda": {
     "image": "ghcr.io/archelabs/jambda-fuzz-target:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "rust"
   },
   "jamduna": {
     "image": "ghcr.io/jam-duna/duna-target:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "go"
   },
   "jamforge": {
     "image": "ghcr.io/philoniare/jam-forge:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "scala",
+    "formerly": ["jam-forge"]
   },
   "jamixir": {
     "image": "ghcr.io/jamixir/jamixir:0.8.1",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "elixir"
   },
   "jampy": {
     "image": "ghcr.io/dakk/jampy-target:0.8.1",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "python"
   },
   "jamzig": {
     "image": "docker.io/jamzig/jam-conformance-target:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "zig"
   },
   "jamzilla": {
     "image": "ghcr.io/ascrivener/jamzilla:edge",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "go"
   },
-  "jotl": {
-    "image": "ghcr.io/polykrate/jotl:latest",
-    "gp_version": "0.7.2"
+  "jamzilla-int": {
+    "gp_version": "0.7.2",
+    "removed": true,
+    "language": "go",
+    "variant_of": "jamzilla"
   },
   "javajam": {
     "image": "ghcr.io/methodfive/javajam:latest-amd64",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "java"
+  },
+  "jotl": {
+    "image": "ghcr.io/polykrate/jotl:latest",
+    "gp_version": "0.7.2",
+    "language": "lisp"
   },
   "lasair": {
     "image": "ghcr.io/abutlabs/lasair-fuzz-target:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.0",
+    "language": "ocaml"
   },
   "new-jamneration": {
     "image": "ghcr.io/new-jamneration/new-jamneration-target:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "go",
+    "formerly": ["new_jamneration"]
   },
   "pbnjam": {
     "image": "docker.io/shimonchick/pbnjam-fuzzer-target:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "ts"
   },
   "polkajam": {
     "repo": "none",
@@ -85,41 +108,58 @@
     "cmd": "polkajam-fuzz",
     "args": "--source remote --step-period 0 --source-sock {SOCK_PATH} --pvm-interpreter-backend true --max-mutations 0 --verbosity 4",
     "env": "RUST_LOG=info",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "rust"
+  },
+  "polkajam-int": {
+    "gp_version": "0.7.2",
+    "removed": true,
+    "language": "rust",
+    "variant_of": "polkajam",
+    "formerly": ["polkajam_int"]
   },
   "pyjamaz": {
     "image": "docker.io/jamdottech/pyjamaz:latest",
-    "gp_version": "0.8.1"
+    "gp_version": "0.8.1",
+    "language": "python"
   },
   "spacejam": {
     "image": "ghcr.io/spacejamapp/spacejam:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "rust"
   },
   "strawberry": {
     "repo": "eigerco/strawberry",
     "file": "strawberry-linux-x86_64",
     "cmd": "strawberry-linux-x86_64",
     "args": "--socket {SOCK_PATH}",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "go"
   },
   "tessera": {
     "image": "ghcr.io/chainscore/tessera:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "python"
   },
   "tsjam": {
     "image": "ghcr.io/vekexasia/tsjam-target:0.7.2",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "ts",
+    "formerly": ["jamts"]
   },
   "turbojam": {
     "image": "docker.io/r2rationality/turbojam-fuzz:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.0",
+    "language": "c++"
   },
   "typeberry": {
     "image": "ghcr.io/fluffylabs/typeberry:latest",
-    "gp_version": "0.7.2"
+    "gp_version": "0.7.2",
+    "language": "ts"
   },
   "vinwolf": {
     "image": "ghcr.io/bloppan/vinwolf-target:latest",
-    "gp_version": "0.8.0"
+    "gp_version": "0.8.0",
+    "language": "rust"
   }
 }

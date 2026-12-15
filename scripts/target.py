@@ -60,7 +60,8 @@ class Config:
             docker_cpu_set=os.environ.get("JAM_FUZZ_DOCKER_CPU_SET", cpu_default),
             targets_dir=os.environ.get("JAM_FUZZ_TARGETS_DIR", f"{cls.CURRENT_DIR}/targets"),
             targets_file=args.targets_file or os.environ.get(
-                "JAM_FUZZ_TARGETS_FILE", f"{cls.SCRIPT_DIR}/targets.json"
+                "JAM_FUZZ_TARGETS_FILE",
+                os.path.normpath(f"{cls.SCRIPT_DIR}/../registry/targets.json"),
             ),
             spec=spec,
             log_level=os.environ.get("JAM_FUZZ_LOG_LEVEL", "info"),
@@ -79,6 +80,13 @@ class Target:
     args: Optional[str] = None
     env: Optional[str] = None
     gp_version: Optional[str] = None
+    # Team metadata. The scripts do not use it; other tools (dashboards) do.
+    language: Optional[str] = None
+    variant_of: Optional[str] = None
+    formerly: Optional[List[str]] = None
+    homepage: Optional[str] = None
+    # A removed target keeps its entry for its published results, but does not run.
+    removed: bool = False
 
     def is_docker_target(self) -> bool:
         """Check if this is a Docker target."""
@@ -90,7 +98,10 @@ class Target:
 
 
 def load_targets() -> Dict[str, Target]:
-    """Load target configuration from JSON file and convert to Target instances."""
+    """Load target configuration from JSON file and convert to Target instances.
+
+    Removed targets are left out: they have no runtime configuration.
+    """
     try:
         with open(CONFIG.targets_file, "r") as f:
             text = f.read().replace("{SOCK_PATH}", CONFIG.CONTAINER_SOCK_PATH)
@@ -104,7 +115,12 @@ def load_targets() -> Dict[str, Target]:
         print(f"Error: Invalid JSON in targets.json: {e}")
         sys.exit(1)
 
-    return {name: Target(name=name, **cfg) for name, cfg in targets_data.items()}
+    try:
+        targets = {name: Target(name=name, **cfg) for name, cfg in targets_data.items()}
+    except TypeError as e:
+        print(f"Error: Invalid entry in targets.json: {e}")
+        sys.exit(1)
+    return {name: t for name, t in targets.items() if not t.removed}
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -120,7 +136,7 @@ Examples:
   %(prog)s info boka                  # Show info for boka target
 
 Environment variables (all overridable via CLI flags listed above):
-  JAM_FUZZ_TARGETS_FILE    Path to targets JSON file (default: <script>/targets.json)
+  JAM_FUZZ_TARGETS_FILE    Path to targets JSON file (default: <repo>/registry/targets.json)
   JAM_FUZZ_TARGETS_DIR     Where downloaded targets are stored (default: ./targets)
   JAM_FUZZ_DATA_PATH       Host data directory (default: /tmp/jam_fuzz)
   JAM_FUZZ_DOCKER_CPU_SET  CPU set for Docker containers (default: all cores)

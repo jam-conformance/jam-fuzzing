@@ -60,8 +60,8 @@ Docker parameters:
 - `--cpuset-cpus 16-31`: Pin container to isolated CPU cores
 - `--cpu-shares 2048`: High CPU priority (default is 1024)
 - `--cpu-quota -1`: No CPU time limits (unlimited CPU usage)
-- `--memory 8g`: Set memory limit to 8GB
-- `--memory-swap 8g`: Set swap limit equal to memory (no additional swap)
+- `--memory 16g`: Set memory limit to 16GB
+- `--memory-swap 16g`: Set swap limit equal to memory (no additional swap)
 - `--shm-size 1g`: Shared memory size for IPC operations
 - `--ulimit nofile=65536:65536`: Increase file descriptor limit
 - `--ulimit nproc=32768:32768`: Increase process/thread limit
@@ -92,8 +92,8 @@ target more aggressively the PVM in future testing cycles.
 Current categories:
 - `fallback`: No work reports. No safrole.
 - `safrole`: No work reports. Safrole enabled.
-- `storage`: At most 5 storage-related work items per report. No Safrole.
-- `storage_light`: like `storage` but with at most 1 work item per reprot.
+- `storage`: At most 6 storage-related work items per report. No Safrole.
+- `storage_light`: like `storage` but with at most 1 work item per report.
 
 ## Report Structure
 
@@ -118,7 +118,28 @@ Performance reports are stored as JSON files with the following structure:
   - `import_p99`: 99th percentile import time (ms)
   - `import_std_dev`: Standard deviation of import times
 
-Example report structure can be seen in [polkajam/storage.json].
+Example report structure can be seen in [0.7.2/polkajam/storage.json](0.7.2/polkajam/storage.json).
+
+## Summary Tables and Visualization
+
+The reports of one GP version are in `<gp>/<team>/<category>.json`.
+
+`summary.sh` writes one markdown table file for each category to `<gp>/summary/`. Each file has
+one table for each statistic, with the teams from the fastest to the slowest. The script needs
+`jq`. Run it from `benchmarks/`:
+
+```sh
+GP_VERSION=0.7.2 ./summary.sh
+```
+
+`visualize.py` prints the comparisons in the terminal. `--path` is the folder of one GP version:
+
+```sh
+./visualize.py --path 0.7.2 --overall        # average over all categories
+./visualize.py --path 0.7.2 --test storage   # one category (default: safrole)
+./visualize.py --path 0.7.2 --impl polkajam  # all statistics of one team
+./visualize.py --path 0.7.2 --all            # all categories
+```
 
 ## Performance Dashboard
 

@@ -7,8 +7,8 @@
 # The fuzzing stage can be skipped by providing the --skip-run argument.
 # A fuzzing session clears the traces directory before starting, so this always contains the
 # result of the last fuzzing session.
-# The script can analyse that last execution, storing the trace permanently in jam-conformance
-# in case this trace ended with an error, or the flag --always-store-trace is provided.
+# The script can analyse that last execution, and store the trace permanently in jam-conformance
+# when the flag --report-publish is provided.
 # This analysis is run and possibly stored with a new timestamp each time the script is executed.
 #
 # The script can run in two modes:
@@ -47,7 +47,39 @@ from jam_types import ScaleBytes
 from jam_types import spec
 from jam_types.fuzzer import Genesis, TraceStep, FuzzerReport
 
-DEFAULT_GP_VERSION = "0.8.1"
+# The GP versions and their tooling are in registry/gp-versions.json.
+GP_VERSIONS_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "registry", "gp-versions.json"
+)
+
+
+def load_gp_versions():
+    try:
+        with open(GP_VERSIONS_FILE) as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"Error: Unable to read {GP_VERSIONS_FILE}: {e}")
+        exit(1)
+
+
+GP_VERSIONS = load_gp_versions()
+
+# The default GP version is the version with "status": "current".
+_current = [v for v, e in GP_VERSIONS.items() if e.get("status") == "current"]
+if len(_current) != 1:
+    print(f"Error: {GP_VERSIONS_FILE} must have exactly one version with status current")
+    exit(1)
+DEFAULT_GP_VERSION = _current[0]
+
+
+def gp_version_spec(gp_version):
+    """Return the default spec of a GP version: the spec of its fuzzer and traces."""
+    value = GP_VERSIONS.get(gp_version, {}).get("spec")
+    if value is None:
+        print(f"Warning: GP {gp_version} has no spec in {GP_VERSIONS_FILE}, using fuzz")
+        return "fuzz"
+    return value
+
 # GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
 GP_VERSION = DEFAULT_GP_VERSION
 
@@ -211,7 +243,7 @@ def parse_command_line_args():
         "--report-publish",
         "--publish",
         action="store_true",
-        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>).",
+        help="Publish report. Traces and reports are written under <base-dir>/{traces,reports} (default base: <jam-conformance>/reports/<GP_VERSION>). In local mode, only a session that the target fails is published.",
     )
     parser.add_argument(
         "--base-dir",
@@ -232,7 +264,7 @@ def parse_command_line_args():
         "--spec",
         default=None,
         choices=["tiny", "fuzz", "full"],
-        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to fuzz.",
+        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to the spec of the GP version in registry/gp-versions.json.",
     )
 
     parser.add_argument(
@@ -380,8 +412,7 @@ def parse_command_line_args():
                 f"Error: --spec {args.spec} disagrees with jam_spec={config_spec} in {args.config}"
             )
             exit(1)
-    elif args.spec is None:
-        args.spec = "fuzz"
+    # Without --spec and --config, main() takes the spec of the GP version.
     return args
 
 
@@ -823,6 +854,63 @@ def publish_report_report(reports_dest, target):
     print(f"Reports copied to {dest_dir}")
 
 
+def session_report():
+    """Return the decoded report.json of the session, or None if there is none."""
+    report_file = os.path.join(SESSION_REPORT_DIR, "report.json")
+    if not os.path.exists(report_file):
+        return None
+    with open(report_file) as f:
+        return json.load(f)
+
+
+def report_steps(report):
+    """Return (steps, max_steps) of a session report."""
+    steps = report.get("stats", {}).get("steps", 0)
+    max_steps = report.get("config", {}).get("max_steps")
+    return steps, max_steps
+
+
+def session_result(report):
+    """Classify a local session as "pass", "fail", "incomplete" or "missing".
+
+    A session that stops early (for example on SIGINT) also has no error, so a
+    pass also requires that the session reached its max_steps.
+    """
+    if report is None:
+        return "missing"
+    if report.get("error") is not None:
+        return "fail"
+    steps, max_steps = report_steps(report)
+    if max_steps is None or steps < max_steps:
+        return "incomplete"
+    return "pass"
+
+
+LANE_RESULT_SYMBOLS = {"pass": "🟢", "fail": "🔴", "missing": "💀"}
+
+
+def record_lane_result(args, target, result, report):
+    """Append the result of a --config run to <gp>/lanes/<target>.txt."""
+    lanes_parent = os.path.dirname(args.report_dir.rstrip(os.sep)) or "."
+    lanes_dir = os.path.join(lanes_parent, "lanes")
+    os.makedirs(lanes_dir, exist_ok=True)
+    lane_file = os.path.join(lanes_dir, f"{target}.txt")
+
+    lane = os.path.splitext(os.path.basename(args.config))[0]
+    line = f"{LANE_RESULT_SYMBOLS[result]} {lane} {SESSION_ID} seed={args.seed}"
+    if report is not None:
+        steps, max_steps = report_steps(report)
+        line += f" steps={steps}/{max_steps}"
+
+    new_file = not os.path.exists(lane_file)
+    with open(lane_file, "a") as f:
+        if new_file:
+            f.write(f"Lane results for {target}\n")
+            f.write("=" * 50 + "\n")
+        f.write(line + "\n")
+    print(f"* Lane result recorded in {lane_file}: {line}")
+
+
 def publish_report(target, traces_dest, reports_dest):
     print("* Publishing report")
     if not os.path.exists(SESSION_REPORT_DIR):
@@ -851,24 +939,55 @@ def run_local_workflow(args, target):
 
     target_log_file = os.path.join(SESSION_LOGS_DIR, f"target_{target}.log")
     fuzzer_log_file = os.path.join(SESSION_LOGS_DIR, f"fuzzer_{target}.log")
-    [target_process, target_pid] = run_target(target, target_log_file, args.spec)
-    if target_process is None and target_pid == -1:
-        print(f"Error: Unable to start target: {target}.")
-        exit(1)
+
+    # A lane run (--config) records a result also when the run stops before it
+    # has a report, for example when the target never makes its socket or the
+    # fuzzer run raises. That result is "missing". A stop request (SIGINT)
+    # gives no result.
+    record_lane = args.config and args.report_publish and not args.skip_report
+    result, report = "missing", None
     try:
-        run_fuzzer_local_mode(args, fuzzer_log_file)
-        clean_up(target_process, target_pid)
-    except Exception as e:
-        print(f"Cleaning up after error in local mode {e}")
-        clean_up(target_process, target_pid)
-        dump_logs(target_log_file)
-        dump_logs(fuzzer_log_file)
-        exit(1)
+        [target_process, target_pid] = run_target(target, target_log_file, args.spec)
+        if target_process is None and target_pid == -1:
+            print(f"Error: Unable to start target: {target}.")
+            exit(1)
+        try:
+            run_fuzzer_local_mode(args, fuzzer_log_file)
+            clean_up(target_process, target_pid)
+        except Exception as e:
+            print(f"Cleaning up after error in local mode {e}")
+            clean_up(target_process, target_pid)
+            dump_logs(target_log_file)
+            dump_logs(fuzzer_log_file)
+            exit(1)
+
+        if not args.skip_report:
+            make_dir(SESSION_REPORT_DIR)
+            generate_report(args.report_depth, args.report_prune)
+            report = session_report()
+            result = session_result(report)
+    except KeyboardInterrupt:
+        result = "incomplete"
+        raise
+    finally:
+        if record_lane and result != "incomplete":
+            record_lane_result(args, target, result, report)
 
     if not args.skip_report:
-        make_dir(SESSION_REPORT_DIR)
-        generate_report(args.report_depth, args.report_prune)
-        if args.report_publish:
+        if result == "missing":
+            print("* No report.json in the session")
+        elif result == "fail":
+            print("* The target failed the session")
+        elif result == "pass":
+            print("* The target passed the session")
+        else:
+            steps, max_steps = report_steps(report)
+            print(
+                f"* The session stopped at step {steps} of {max_steps} with no error: no result"
+            )
+        # Publish the traces only of a session that the target fails, so that
+        # a report folder always holds a failure.
+        if args.report_publish and result == "fail":
             publish_report(target, args.trace_dir, args.report_dir)
     else:
         print("Skipping report generation")
@@ -957,7 +1076,9 @@ def check_trace_is_valid(source_traces_dir, trace, args):
   
 def get_filtered_traces(traces_dir, args):
     traces = []
-    files = os.listdir(traces_dir)
+    ignored = {t.strip() for t in args.ignore_traces.split(",") if t.strip()}
+    # Sort the traces, so that --first-trace and --trace-count select the same traces each time.
+    files = sorted(os.listdir(traces_dir))
     for file in files:
         if not os.path.isdir(os.path.join(traces_dir, file)):
             continue
@@ -965,7 +1086,7 @@ def get_filtered_traces(traces_dir, args):
             continue
         if args.first_trace and file < args.first_trace:
             continue
-        if args.ignore_traces and file in args.ignore_traces:
+        if file in ignored:
             continue
         traces.append(file)
     return traces
@@ -977,6 +1098,11 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
     for trace in trace_dirs:
         full_trace_dir = check_trace_is_valid(source_traces_dir, trace, args)
         if full_trace_dir is None:
+            # A deleted trace leaves the trace set, so it gets no summary line.
+            # Otherwise mark it, so that the summary does not silently skip it.
+            if not args.delete_bad_traces:
+                print(f"* No result for trace {trace}: invalid trace directory")
+                target_results.append(f"⚪ {trace}")
             continue
 
         print("")
@@ -1020,6 +1146,8 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
                 clean_up(target_process, target_pid)
                 dump_logs(target_log_file)
                 dump_logs(fuzzer_log_file)
+                print(f"* No result for trace {trace}: workflow error")
+                target_results.append(f"⚪ {trace}")
                 continue
         count_traces += 1
         if args.trace_count > 0 and count_traces == args.trace_count:
@@ -1192,6 +1320,8 @@ def main():
         print("Error: -t/--targets is required unless using --list-targets")
         exit(1)
 
+    if args.spec is None:
+        args.spec = gp_version_spec(GP_VERSION)
     print(f"Setting JAM spec: {args.spec}")
     spec.set_spec(args.spec)
     os.environ["JAM_FUZZ_SPEC"] = args.spec
