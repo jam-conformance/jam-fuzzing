@@ -5,6 +5,9 @@
 - Reports are stored **per team** in the `./<jam-version>/reports` subfolder.
 - Traces are stored in the `./<jam-version>/traces` subfolder.
 - Summaries are stored in the `./<jam-version>/summaries` subfolder.
+- Conformance lane results are stored in the `./<jam-version>/lanes` subfolder, one
+  `<target>.txt` for each team. Each line is one lane run: result, lane, session id, seed and
+  steps.
 - Each report is named after the **trace involved**.
 - **Disputed traces** are preserved permanently, even after the dispute has been resolved for all teams.
 - A large folder can be in compressed parts in `<folder>.tar.zst/`, because GitHub limits the

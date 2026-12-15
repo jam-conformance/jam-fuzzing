@@ -25,6 +25,7 @@ target disagree, either one can be wrong. Use the GP to find which one.
 | `reports/<gp>/traces/<trace>/` | Published traces |
 | `reports/<gp>/reports/<target>/<trace>/` | `report.bin` and `report.json` of a trace that the target fails |
 | `reports/<gp>/summaries/` | `<target>.txt` (one result for each trace) and `summary-table.md` |
+| `reports/<gp>/lanes/` | `<target>.txt` (one result for each conformance lane run with `--config`) |
 | `reports/<gp>.tar.zst/` | Archive of an old GP version, in parts |
 | `criteria/` | Conformance lanes (`conformance-matrix.md`) and their fuzzer configs (`fuzzer_configs/`) |
 | `benchmarks/` | Performance data of the targets for the conformance dashboard |
@@ -93,6 +94,8 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 - A trace folder does not record its spec. Its report does: `jam_spec` in `report.json`. The traces
   from before the `fuzz` spec are `tiny` traces. Replay them with `--spec tiny`. A replay with the
   wrong spec fails at `Initialize`.
+- A local run (not a trace replay) passes only with no `error` and `stats.steps` equal to
+  `config.max_steps`. A run that stops early has no `error` too, but it is not a pass.
 - A report folder exists only for a trace that the target fails. `fuzz-workflow.py` does not
   delete reports. When a target passes a trace again, delete `reports/<target>/<trace>/`.
 - After a change in `summaries/<target>.txt`, run `generate-summary-table.py`. Do not edit

@@ -823,14 +823,61 @@ def publish_report_report(reports_dest, target):
     print(f"Reports copied to {dest_dir}")
 
 
-def session_report_error():
-    """Return the error of the session report, None if the target passed.
-    Return False if the session has no report.json."""
+def session_report():
+    """Return the decoded report.json of the session, or None if there is none."""
     report_file = os.path.join(SESSION_REPORT_DIR, "report.json")
     if not os.path.exists(report_file):
-        return False
+        return None
     with open(report_file) as f:
-        return json.load(f).get("error")
+        return json.load(f)
+
+
+def report_steps(report):
+    """Return (steps, max_steps) of a session report."""
+    steps = report.get("stats", {}).get("steps", 0)
+    max_steps = report.get("config", {}).get("max_steps")
+    return steps, max_steps
+
+
+def session_result(report):
+    """Classify a local session as "pass", "fail", "incomplete" or "missing".
+
+    A session that stops early (for example on SIGINT) also has no error, so a
+    pass also requires that the session reached its max_steps.
+    """
+    if report is None:
+        return "missing"
+    if report.get("error") is not None:
+        return "fail"
+    steps, max_steps = report_steps(report)
+    if max_steps is None or steps < max_steps:
+        return "incomplete"
+    return "pass"
+
+
+LANE_RESULT_SYMBOLS = {"pass": "🟢", "fail": "🔴", "missing": "💀"}
+
+
+def record_lane_result(args, target, result, report):
+    """Append the result of a --config run to <gp>/lanes/<target>.txt."""
+    lanes_parent = os.path.dirname(args.report_dir.rstrip(os.sep)) or "."
+    lanes_dir = os.path.join(lanes_parent, "lanes")
+    os.makedirs(lanes_dir, exist_ok=True)
+    lane_file = os.path.join(lanes_dir, f"{target}.txt")
+
+    lane = os.path.splitext(os.path.basename(args.config))[0]
+    line = f"{LANE_RESULT_SYMBOLS[result]} {lane} {SESSION_ID} seed={args.seed}"
+    if report is not None:
+        steps, max_steps = report_steps(report)
+        line += f" steps={steps}/{max_steps}"
+
+    new_file = not os.path.exists(lane_file)
+    with open(lane_file, "a") as f:
+        if new_file:
+            f.write(f"Lane results for {target}\n")
+            f.write("=" * 50 + "\n")
+        f.write(line + "\n")
+    print(f"* Lane result recorded in {lane_file}: {line}")
 
 
 def publish_report(target, traces_dest, reports_dest):
@@ -878,16 +925,28 @@ def run_local_workflow(args, target):
     if not args.skip_report:
         make_dir(SESSION_REPORT_DIR)
         generate_report(args.report_depth, args.report_prune)
+        report = session_report()
+        result = session_result(report)
+        if result == "missing":
+            print("* No report.json in the session")
+        elif result == "fail":
+            print("* The target failed the session")
+        elif result == "pass":
+            print("* The target passed the session")
+        else:
+            steps, max_steps = report_steps(report)
+            print(
+                f"* The session stopped at step {steps} of {max_steps} with no error: no result"
+            )
         if args.report_publish:
-            # Publish only a session that the target fails, so that a report folder
-            # always holds a failure.
-            error = session_report_error()
-            if error is False:
-                print("* No report.json in the session: nothing to publish")
-            elif error is None:
-                print("* The target passed the session: nothing to publish")
-            else:
+            # Publish the traces only of a session that the target fails, so that
+            # a report folder always holds a failure.
+            if result == "fail":
                 publish_report(target, args.trace_dir, args.report_dir)
+            # A lane run (--config) also records a pass, so that a lane result
+            # does not depend on a missing report folder.
+            if args.config and result != "incomplete":
+                record_lane_result(args, target, result, report)
     else:
         print("Skipping report generation")
 

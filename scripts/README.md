@@ -279,7 +279,8 @@ comes from the config file. A trace folder does not record its spec, but its rep
 The `--config <file>` flag passes a polkajam-fuzz TOML config file to the fuzzer. The configs
 used for the conformance lanes are in
 [criteria/fuzzer_configs](../criteria/fuzzer_configs), one per lane
-(`l0_fuzz.toml`, `l1_fuzz.toml`, `l1_full.toml`, ...).
+(`l0_fuzz.toml`, `l1_fuzz.toml`, `l1_full.toml`, ...). The `l*_tiny.toml` configs are for
+GP 0.8.0 and earlier, because their fuzzer does not know the `fuzz` spec.
 
 When `--config` is set:
 - All lane-defining fields come from the file: spec, profiles, steps, Safrole, mutations, work
@@ -291,7 +292,8 @@ When `--config` is set:
   The value is also used to start the target and to decode the traces.
 - In trace mode (`--source trace`) the script adds `--max-mutations 0` and `--trace-traces`.
 
-Run one conformance lane against a target and publish the result:
+Run one conformance lane against a target and publish the result (see
+[Publishing Reports](#publishing-reports)):
 ```
 ./fuzz-workflow.py --targets jamduna --config ../criteria/fuzzer_configs/l0_fuzz.toml --skip-get --report-publish
 ```
@@ -409,8 +411,17 @@ To copy the session's report to `reports`, add the `--report-publish` flag (alia
 ./fuzz-workflow.py --targets <target> --report-publish
 ```
 
-The script publishes only a session that the target fails, that is, a session with an `error` in
-its `report.json`. When the target passes, the script publishes nothing.
+The script publishes the traces and the report only of a session that the target fails, that
+is, a session with an `error` in its `report.json`.
+
+A session passes when its `report.json` has no `error` and `stats.steps` reaches
+`config.max_steps`. A session that stops early, for example on SIGINT, also has no `error`. The
+script gives it no result and publishes nothing.
+
+With `--config`, the script also appends the lane result to
+`reports/<gp_version>/lanes/<target>.txt`: 🟢 pass, 🔴 fail or 💀 no `report.json`. Each line has
+the lane (the config file name), the session id, the seed and the steps. Thus a lane pass is
+recorded too, although it has no report folder.
 
 #### Optimizing Workflow
 

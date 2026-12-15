@@ -392,9 +392,11 @@ version.
   `examples/<gp>/forks` folder
 - **Targets that do not support forks**: Must at least pass all traces in the
   `examples/<gp>/no_forks` folder.
-  In these sessions, the fuzzer must announce no features (`fuzz_features` 0), so that a target
-  that announces no features passes the handshake. See [examples/README.md](examples/README.md)
-  for the sets that do this.
+
+By default, the fuzzer requires every feature that it announces (strict handshake).
+A target that does not announce one of these features fails the handshake (see
+[Features](#features)). The `no_forks` sessions also announce the fork feature
+(`fuzz_features` 2). Thus a target must announce this feature to replay them.
 
 ### Running Self-Tests
 

@@ -11,10 +11,14 @@ Date: 2026-12-13
 
 Conformance runs must use tooling matching the Gray Paper version targeted by the implementation. The accepted minimum is GP 0.7.2; later releases are accepted as their tooling rows are added below.
 
-| GP version | Fuzzer | jam-types-py |
-|------------|--------|--------------|
-| 0.7.2 | `fuzzer-gp-0.7.2` | [`v0.7.2`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.7.2) |
-| 0.8.0 | `fuzzer-gp-0.8.0` | [`v0.8.0`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.8.0) |
+| GP version | Fuzzer | jam-types-py | Small spec |
+|------------|--------|--------------|------------|
+| 0.7.2 | `fuzzer-gp-0.7.2` | [`v0.7.2`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.7.2) | `tiny` |
+| 0.8.0 | `fuzzer-gp-0.8.0` | [`v0.8.0`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.8.0) | `tiny` |
+| 0.8.1 | `fuzzer-gp-0.8.1` | [`v0.8.1`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.8.1) | `fuzz` |
+
+The small spec column gives the spec of the L0, L1a, L2a and L3a lanes. The `fuzz` spec starts at
+GP 0.8.1. The fuzzer and jam-types-py of GP 0.8.0 and earlier do not know it.
 
 ## Test structure
 
@@ -23,12 +27,12 @@ Conformance runs must use tooling matching the Gray Paper version targeted by th
 - The test programme is divided in different lanes and teams have to pass all of them.
 
 - Lanes:
-    * L0 -- Smoke test: minimal sanity run on the fuzz spec.
+    * L0 -- Smoke test: minimal sanity run on the small spec.
     * L1 -- Happy-path import: import without mutations or Safrole.
-        - L1a -- Fuzz spec
+        - L1a -- Small spec (`fuzz` or `tiny`)
         - L1b -- Full spec
     * L2 -- Mutations: import with mutation/error handling, without Safrole.
-        - L2a -- Fuzz spec
+        - L2a -- Small spec (`fuzz` or `tiny`)
         - L2b -- Full spec
     * L3 -- Safrole: exercise Safrole, no mutations.
         - L3a -- `validators-management` workload
@@ -36,9 +40,11 @@ Conformance runs must use tooling matching the Gray Paper version targeted by th
 
 The fuzzer parameters for each lane are defined in `fuzzer_configs/`.
 
-The `fuzz` spec is now the default spec of `polkajam-fuzz` and of `fuzz-workflow.py`. The lanes
-use `fuzz` in place of `tiny`. The `full` lanes stay, because they test the production
-parameters. Each lane config sets `jam_spec`, so the result does not change with the default.
+The `fuzz` spec is now the default spec of `polkajam-fuzz` and of `fuzz-workflow.py`. From GP
+0.8.1, the small spec lanes use `fuzz` (`l*_fuzz.toml`). For GP 0.8.0 and earlier, they use
+`tiny` (`l*_tiny.toml`). The two configs of a lane are equal, except for `jam_spec`. The `full`
+lanes stay, because they test the production parameters. Each lane config sets `jam_spec`, so the
+result does not change with the default.
 
 ## Acceptance Criteria
 
@@ -67,7 +73,7 @@ The implementor submits the target as a Docker image conforming to the [Standard
 - Reads `JAM_FUZZ`, `JAM_FUZZ_SPEC`, `JAM_FUZZ_DATA_PATH` and `JAM_FUZZ_SOCK_PATH` from the environment (plus the optional `JAM_FUZZ_LOG_LEVEL`); refuses to start if any required variable is missing.
 - Listens on the configured Unix domain socket and supports multiple fuzzer sessions in sequence, with exactly one `Initialize` message per session.
 
-Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. Resulting traces, reports and summaries are published under [`../reports/<gp-version>/`](../reports/); see [`../reports/README.md`](../reports/README.md) for the layout and team registry.
+Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. The result of each lane run goes to `lanes/<target>.txt` under [`../reports/<gp-version>/`](../reports/), with the session id and the seed. A run passes only when it has no error and reaches the `max_steps` of its config. A run that stops early gives no result. For a failed run, the trace and the report are also published under `traces/` and `reports/<target>/`. See [`../reports/README.md`](../reports/README.md) for the layout and team registry.
 
 The known test vectors lane requires no submission beyond the implementor's self-assessment.
 
@@ -77,11 +83,11 @@ Run the implementation against the published JAM test vectors at https://github.
 
 ## L0 -- Smoke test
 
-Source: `fuzzer_configs/l0_fuzz.toml`
+Source: `fuzzer_configs/l0_fuzz.toml` (GP 0.8.0 and earlier: `fuzzer_configs/l0_tiny.toml`)
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | fuzz |
+| jam_spec | fuzz (or tiny) |
 | profile | empty |
 | max_mutations | 0 |
 | max_steps | 32 |
@@ -92,13 +98,13 @@ Source: `fuzzer_configs/l0_fuzz.toml`
 
 Import without mutations and without Safrole.
 
-### L1a -- Fuzz
+### L1a -- Small spec
 
-Source: `fuzzer_configs/l1_fuzz.toml`
+Source: `fuzzer_configs/l1_fuzz.toml` (GP 0.8.0 and earlier: `fuzzer_configs/l1_tiny.toml`)
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | fuzz |
+| jam_spec | fuzz (or tiny) |
 | profile | full |
 | fuzzy_profile | full |
 | max_mutations | 0 |
@@ -126,13 +132,13 @@ Source: `fuzzer_configs/l1_full.toml`
 
 Testing both happy-path import and mutation/error handling, without Safrole.
 
-### L2a -- Fuzz
+### L2a -- Small spec
 
-Source: `fuzzer_configs/l2_fuzz.toml`
+Source: `fuzzer_configs/l2_fuzz.toml` (GP 0.8.0 and earlier: `fuzzer_configs/l2_tiny.toml`)
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | fuzz |
+| jam_spec | fuzz (or tiny) |
 | profile | full |
 | fuzzy_profile | full |
 | max_mutations | 5 |
@@ -164,11 +170,11 @@ Both sub-runs enable Safrole and run with `skip_slots = false`.
 
 ### L3a -- `validators-management` workload
 
-Source: `fuzzer_configs/l3_fuzz.toml`
+Source: `fuzzer_configs/l3_fuzz.toml` (GP 0.8.0 and earlier: `fuzzer_configs/l3_tiny.toml`)
 
 | Parameter | Value |
 |-----------|-------|
-| jam_spec | fuzz |
+| jam_spec | fuzz (or tiny) |
 | profile | validators-management |
 | fuzzy_profile | empty |
 | safrole | true |
