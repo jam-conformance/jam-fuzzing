@@ -258,7 +258,8 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
 
 1. Build or download a `polkajam-fuzz` for the version. `polkajam-fuzz --version` must print
    `(GP X.Y.Z)`. Point `POLKAJAM_FUZZ_BIN` to it.
-2. Install the jam-types-py release for the version.
+2. Install the jam-types-py release for the version. Change the pin in
+   `webapp/requirements.txt` to the same tag.
 3. In `registry/targets.json`, set `"gp_version": "X.Y.Z"` for each target that has migrated.
    Leave the other targets on their current version.
 4. In `registry/gp-versions.json`, add an entry for `X.Y.Z` with `"status": "current"`, its

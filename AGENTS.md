@@ -32,22 +32,30 @@ target disagree, either one can be wrong. Use the GP to find which one.
 | `benchmarks/` | Performance data of the targets for the conformance dashboard |
 | `webapp/` | Web UI that starts `fuzz-workflow.py` sessions |
 
-`protocol/`, `scripts/`, `reports/`, `benchmarks/` and `webapp/` each have a `README.md` with the
-full details. Read it before you change that directory.
+`protocol/`, `registry/`, `scripts/`, `reports/`, `benchmarks/` and `webapp/` each have a
+`README.md` with the full details. Read it before you change that directory.
 
 ## Setup
 
 - Python 3.11 or later. `fuzz-workflow.py` uses `tomllib`.
-- [jam-types-py](https://github.com/jam-conformance/jam-types-py), at the release of the GP
-  version (tag `v<gp>`). The scripts decode `.bin` files with it. With a different release, the
-  `.json` files are wrong or the decode fails.
+- [jam-types-py](https://github.com/jam-conformance/jam-types-py), at the tag of the GP version
+  (`jam_types_py` in `registry/gp-versions.json`). The scripts decode `.bin` files with it. With
+  a different release, the `.json` files are wrong or the decode fails. Install it with its
+  dependency `scalecodec`:
+
+  ```sh
+  pip install "jam-types @ git+https://github.com/jam-conformance/jam-types-py.git@<tag>"
+  ```
 - `POLKAJAM_FUZZ_BIN`: the path of the `polkajam-fuzz` binary. `polkajam-fuzz --version` prints
   the GP version, for example `(GP 0.8.1)`. The scripts use this version, unless `--gp-version`
-  gives a different one.
+  gives a different one. Without both, they use the `current` version of
+  `registry/gp-versions.json`.
 - Docker, for the target images.
+- For the webapp only: `pip install -r webapp/requirements.txt`, or `webapp/install.sh`.
 
 Run the scripts from `scripts/`. `fuzz-workflow.py` writes `targets/` and `sessions/` in the current
-directory. Git ignores these two directories.
+directory. Git ignores these two directories. `archive.sh` works from any directory. Its folder
+argument is relative to the current directory.
 
 ## Commands
 
@@ -66,9 +74,9 @@ From `scripts/`:
 # Trace mode: replay all published traces of the GP version.
 ./fuzz-workflow.py -t all --source trace --skip-get --report-publish --parallel
 
-./generate-report.py <traces-dir> --spec fuzz              # decode the last steps again
+./generate-report.py <traces-dir> --spec <spec>            # decode again (spec of the trace)
 ./generate-summary-table.py ../reports/0.8.1/summaries     # write summary-table.md
-./archive.sh decompress ../reports/0.8.0                   # restore an archived version
+./archive.sh decompress ../reports/0.8.0                   # see Archived GP versions
 ```
 
 From `protocol/`, the self-test of a target against the example sessions:
@@ -79,8 +87,11 @@ python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/forks --target-sock /t
 
 The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`.
 
-- `--report-publish` (alias `--publish`) copies the traces and reports to `reports/<gp>/`. Without
-  it, the results stay in `sessions/<id>/`. `--base-dir` sets a different directory.
+- `--report-publish` (alias `--publish`) copies the results to `reports/<gp>/`. A local run
+  publishes its trace and report only when the target fails. A `--config` run also adds a line to
+  `lanes/<target>.txt`. Trace mode copies the reports of the failed traces and the summary.
+  Without the flag, the results stay in `sessions/<id>/`. `--base-dir` sets a different
+  directory.
 - `--spec` is `tiny`, `fuzz` or `full`. The default is the `spec` of the GP version in
   `registry/gp-versions.json`.
 - With `--config`, the TOML file sets the spec, the steps, the mutations and the other lane
@@ -106,15 +117,41 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 - The summary symbols are: 🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report,
   ⚪ no result.
 - Keep disputed traces, also after all teams pass them.
-- GitHub limits the file size, so `archive.sh` splits an archive in parts (default 10M). Decompress
-  an archive before you use it. Compress it again with `archive.sh compress`. The archive is
-  deterministic, so an unchanged folder gives no git change.
 - The fuzzer makes the sessions in `protocol/examples/`. Do not edit them by hand.
 - To add, move, rename or remove a target, edit `registry/targets.json`. Follow the rules in
   `registry/README.md`. A run uses only the targets with its GP version.
 - Each fact of `registry/` is in one place only. Do not copy a target list, a language or the
   tooling of a GP version into a README. Link to the registry file.
+- The one exception is `webapp/requirements.txt`. pip needs the jam-types-py tag as a literal.
+  Change it together with `registry/gp-versions.json`.
 - For a new GP version, follow the checklist in `scripts/README.md`.
+
+## Archived GP versions
+
+An old GP version is in `reports/<gp>.tar.zst/`, as the parts `000`, `001`, and so on. GitHub
+limits the file size, so each part is 10M or less. The tools are `zstd` and `tar`. `compress`
+needs GNU tar.
+
+To read some files, do not restore the version. From the repository root:
+
+```sh
+cat reports/0.8.0.tar.zst/* | zstd -dcq | tar -tf -          # list the files
+cat reports/0.8.0.tar.zst/* | zstd -dcq | tar -xOf - 0.8.0/summaries/summary-table.md
+```
+
+To work on the version, restore it:
+
+```sh
+scripts/archive.sh decompress reports/0.8.0     # writes reports/0.8.0/, deletes the parts
+scripts/archive.sh compress reports/0.8.0       # writes the parts, deletes reports/0.8.0/
+```
+
+- After `decompress`, git shows the parts as deleted and the folder as new. Do not commit this
+  state. Compress the folder again before you commit.
+- The archive is deterministic. When the folder does not change, the parts do not change, and git
+  shows no change.
+- When you change an archived version, for example with a new summary table, compress it again.
+  Then commit the changed parts.
 
 ## Triage of a mismatch
 
@@ -132,6 +169,15 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
   a block because it does not know the lookup-anchor header has a fault.
 - The text of an `Error` message is free. A target sends `Error` only for a protocol error, for
   example an import failure. An internal error that stops the session closes the connection.
+- Read the `report.json` of the failure first:
+  - `error.import_result_diff`: the outcome of the last import differs. `exp` is the outcome that
+    the fuzzer expects, and `got` is the outcome of the target.
+  - `error.communication`: the target stopped, closed the connection or did not answer in time.
+    Read the target log.
+  - `mutant_of` and `mutations`: the block is a mutant of a valid block, and these are its
+    changes.
+  - `config.seed` and `config.jam_spec`: use them to repeat the run.
+  - `target.info.fuzz_features`: the features that the target announces.
 
 ## Writing rules
 
@@ -147,12 +193,19 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 
 ## Checks
 
-The repository has no test suite and no CI. Check a change yourself:
+The repository has no test suite and no CI. Check a change yourself. `fuzz-workflow.py` needs
+jam-types-py also for `--list-targets`. `target.py` needs only the Python standard library.
 
 - Script change: `python3 -m py_compile scripts/*.py`, then
-  `./fuzz-workflow.py --list-targets --gp-version <gp>`. When the fuzzer and Docker are available,
-  also do a short run with `--config ../criteria/fuzzer_configs/l0_fuzz.toml`.
+  `./fuzz-workflow.py --list-targets --gp-version <gp>`. Without jam-types-py, use
+  `./target.py list --gp-version <gp>`. When the fuzzer and Docker are available,
+  also do a short run with `--config ../criteria/fuzzer_configs/l0_fuzz.toml` (`l0_tiny.toml`
+  for GP 0.8.0 and earlier).
+- Registry change: `python3 -m json.tool` on the changed file, then `./target.py list`. Each entry
+  must follow `registry/README.md`.
 - Documentation change: make sure that each relative link and anchor resolves.
+- When you cannot do a check, for example the short run without the fuzzer, say so in the PR. Do
+  not call an unchecked change tested.
 
 ## Git
 
