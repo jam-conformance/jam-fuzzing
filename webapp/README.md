@@ -284,6 +284,8 @@ Check the workflow log. Common causes:
   decode fails. See [Install](#install).
 - The target is for a different GP version. The UI lists only the targets
   of the fuzzer GP version, and `POST /api/fuzz` refuses the other targets.
+- The target is removed (`"removed": true` in `targets.json`). The UI does not
+  list it, and `POST /api/fuzz` refuses it.
 
 **HTTP 403 rate limit when downloading targets**
 This applies only to repo targets (a `repo` entry in `targets.json`). The

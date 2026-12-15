@@ -215,7 +215,10 @@ async def get_defaults():
 
 
 def _target_matches_gp(meta: dict) -> bool:
-    """A target is usable only if its GP version is the GP version of the fuzzer."""
+    """A target is usable only if it is not removed and its GP version is the GP
+    version of the fuzzer."""
+    if meta.get("removed"):
+        return False
     return GP_VERSION is None or meta.get("gp_version") == GP_VERSION
 
 
@@ -258,6 +261,8 @@ async def start_fuzz(req: FuzzRequest):
     data = json.loads(TARGETS_JSON.read_text())
     if req.target not in data:
         return JSONResponse({"error": f"Unknown target: {req.target}"}, status_code=400)
+    if data[req.target].get("removed"):
+        return JSONResponse({"error": f"Target {req.target} is removed"}, status_code=400)
     if not _target_matches_gp(data[req.target]):
         return JSONResponse(
             {"error": f"Target {req.target} is for GP {data[req.target].get('gp_version')}, "

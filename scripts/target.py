@@ -79,6 +79,13 @@ class Target:
     args: Optional[str] = None
     env: Optional[str] = None
     gp_version: Optional[str] = None
+    # Team metadata. The scripts do not use it; other tools (dashboards) do.
+    language: Optional[str] = None
+    variant_of: Optional[str] = None
+    formerly: Optional[List[str]] = None
+    homepage: Optional[str] = None
+    # A removed target keeps its entry for its published results, but does not run.
+    removed: bool = False
 
     def is_docker_target(self) -> bool:
         """Check if this is a Docker target."""
@@ -90,7 +97,10 @@ class Target:
 
 
 def load_targets() -> Dict[str, Target]:
-    """Load target configuration from JSON file and convert to Target instances."""
+    """Load target configuration from JSON file and convert to Target instances.
+
+    Removed targets are left out: they have no runtime configuration.
+    """
     try:
         with open(CONFIG.targets_file, "r") as f:
             text = f.read().replace("{SOCK_PATH}", CONFIG.CONTAINER_SOCK_PATH)
@@ -104,7 +114,12 @@ def load_targets() -> Dict[str, Target]:
         print(f"Error: Invalid JSON in targets.json: {e}")
         sys.exit(1)
 
-    return {name: Target(name=name, **cfg) for name, cfg in targets_data.items()}
+    try:
+        targets = {name: Target(name=name, **cfg) for name, cfg in targets_data.items()}
+    except TypeError as e:
+        print(f"Error: Invalid entry in targets.json: {e}")
+        sys.exit(1)
+    return {name: t for name, t in targets.items() if not t.removed}
 
 
 def create_parser() -> argparse.ArgumentParser:

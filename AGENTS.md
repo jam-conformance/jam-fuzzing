@@ -21,7 +21,7 @@ target disagree, either one can be wrong. Use the GP to find which one.
 | Path | Content |
 |---|---|
 | `protocol/` | Fuzzer protocol spec (`README.md`, `fuzz-v1.asn`), `minifuzz/` self-test tool, `examples/<gp>/` message sessions |
-| `scripts/` | Workflow scripts, `targets.json` (the target list), `justfile` recipes |
+| `scripts/` | Workflow scripts, `targets.json` (the target list and the team registry), `justfile` recipes |
 | `reports/<gp>/traces/<trace>/` | Published traces |
 | `reports/<gp>/reports/<target>/<trace>/` | `report.bin` and `report.json` of a trace that the target fails |
 | `reports/<gp>/summaries/` | `<target>.txt` (one result for each trace) and `summary-table.md` |
@@ -108,7 +108,9 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
   deterministic, so an unchanged folder gives no git change.
 - The fuzzer makes the sessions in `protocol/examples/`. Do not edit them by hand.
 - To add a target or move it to a new GP version, edit `scripts/targets.json`. An image entry has
-  `image` and `gp_version`. A run uses only the targets with its GP version.
+  `image`, `gp_version` and `language`. A run uses only the targets with its GP version.
+- When you rename a target, add the old name to `formerly`. When you remove a target that has
+  published results, keep its entry: delete the runtime fields and set `"removed": true`.
 - For a new GP version, follow the checklist in `scripts/README.md`.
 
 ## Triage of a mismatch

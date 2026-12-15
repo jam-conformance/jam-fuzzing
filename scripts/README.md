@@ -33,9 +33,21 @@ targets. It provides the following capabilities:
 - **Target Management**: Downloads JAM implementations from GitHub releases or Docker images
 - **Execution**: Runs all targets in Docker containers. A target with a Docker image runs in that
   image. A repo target (a release file from GitHub) runs in a `debian:stable-slim` container.
-- **Configuration**: Targets are defined in `targets.json`. An entry has these fields: `repo`,
-  `image`, `file`, `cmd`, `args`, `env` and `gp_version` (the Gray Paper version that the target
-  implements). An image entry needs only `image` and `gp_version`.
+- **Configuration**: Targets are defined in `targets.json`. It is also the team registry for
+  other tools, such as dashboards. An entry has these fields:
+  - Runtime fields: `repo`, `image`, `file`, `cmd`, `args` and `env`. An image entry needs only
+    `image`.
+  - `gp_version` (required): the Gray Paper version that the target implements.
+  - `language` (required): the implementation language, in lowercase, for example `rust` or
+    `ts`.
+  - `variant_of` (optional): the target name of the main target of the same team, for a second
+    target such as an interpreter build.
+  - `formerly` (optional): the old names of the target. Old reports, summaries and benchmarks
+    keep the old name.
+  - `homepage` (optional): the URL of the project.
+  - `removed` (optional): `true` for a target that has published results but does not run
+    anymore. Such an entry has no runtime fields, and its `gp_version` is the last version with
+    results. `target.py` and the webapp ignore it.
 
 Key commands:
 ```
