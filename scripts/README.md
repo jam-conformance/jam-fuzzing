@@ -285,7 +285,8 @@ The `--config <file>` flag passes a polkajam-fuzz TOML config file to the fuzzer
 used for the conformance lanes are in
 [criteria/fuzzer_configs](../criteria/fuzzer_configs), one per lane
 (`l0_fuzz.toml`, `l1_fuzz.toml`, `l1_full.toml`, ...). The `l*_tiny.toml` configs are for
-GP 0.8.0 and earlier, because their fuzzer does not know the `fuzz` spec.
+GP 0.8.0 and earlier: jam-types-py v0.8.0 cannot decode the `fuzz` spec, and the GP 0.7.2
+fuzzer does not know it.
 
 When `--config` is set:
 - All lane-defining fields come from the file: spec, profiles, steps, Safrole, mutations, work

@@ -9,15 +9,16 @@ Date: 2026-12-13
 
 ## Versions
 
-Conformance runs must use tooling matching the Gray Paper version targeted by the implementation. The accepted minimum is GP 0.7.2; later releases are accepted as their tooling rows are added below.
+Conformance runs must use tooling matching the Gray Paper version targeted by the implementation. The accepted minimum is GP 0.7.2; a later release is accepted when its registry entry has `"conformance": true`.
 
 The GP versions and their tooling are in [`../registry/gp-versions.json`](../registry/gp-versions.json).
 The conformance programme accepts the versions with `"conformance": true`. For each version, the
 file gives the fuzzer release (`fuzzer`), the jam-types-py tag (`jam_types_py`) and the small
 spec (`spec`).
 
-The small spec is the spec of the L0, L1a, L2a and L3a lanes. The `fuzz` spec starts at GP 0.8.1.
-The fuzzer and jam-types-py of GP 0.8.0 and earlier do not know it.
+The small spec is the spec of the L0, L1a, L2a and L3a lanes. The `fuzz` spec is the default from
+GP 0.8.1. The GP 0.8.0 fuzzer knows it, but jam-types-py v0.8.0 cannot decode it, and the GP 0.7.2
+fuzzer does not know it. Thus GP 0.8.0 and earlier use `tiny`.
 
 ## Test structure
 

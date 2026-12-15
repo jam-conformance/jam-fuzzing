@@ -46,7 +46,7 @@ has these fields:
 | Field | Content |
 |---|---|
 | `status` | `current` for the version of the current campaign, `archived` for the other versions. Exactly one version is `current` |
-| `spec` | The spec of the fuzzer of the version, of its traces and of its small spec lanes: `tiny` or `fuzz` |
+| `spec` | The default spec of the version: the spec of its traces and of its small spec lanes, `tiny` or `fuzz` |
 | `conformance` | `true` when the conformance programme accepts the version |
 | `fuzzer` | The `polkajam-fuzz` release of the version, or `null` when it is not known |
 | `jam_types_py` | The [jam-types-py](https://github.com/jam-conformance/jam-types-py) tag of the version, or `null` when there is none |
