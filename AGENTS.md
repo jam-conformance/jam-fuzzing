@@ -46,10 +46,11 @@ target disagree, either one can be wrong. Use the GP to find which one.
   ```sh
   pip install "jam-types @ git+https://github.com/jam-conformance/jam-types-py.git@<tag>"
   ```
-- `POLKAJAM_FUZZ_BIN`: the path of the `polkajam-fuzz` binary. `polkajam-fuzz --version` prints
-  the GP version, for example `(GP 0.8.1)`. The scripts use this version, unless `--gp-version`
-  gives a different one. Without both, they use the `current` version of
-  `registry/gp-versions.json`.
+- `POLKAJAM_FUZZ_BIN`: the path of the `polkajam-fuzz` binary. Without it, the scripts use
+  `polkajam-fuzz` from `PATH`. `polkajam-fuzz --version` prints the GP version, for example
+  `(GP 0.8.1)`. The scripts use this version, unless `--gp-version` gives a different one. When
+  `--version` gives no GP version, they use the `current` version of `registry/gp-versions.json`.
+  Without `--gp-version`, the scripts stop when they do not find the binary.
 - Docker, for the target images.
 - For the webapp only: `pip install -r webapp/requirements.txt`, or `webapp/install.sh`.
 
@@ -174,6 +175,9 @@ scripts/archive.sh compress reports/0.8.0       # writes the parts, deletes repo
     the fuzzer expects, and `got` is the outcome of the target.
   - `error.communication`: the target stopped, closed the connection or did not answer in time.
     Read the target log.
+  - `error.state_diff`: the state root after the last import differs. The field also gives the
+    differences of the state keys.
+  - `error.local_failure`: the fuzzer run failed. This is not a fault of the target.
   - `mutant_of` and `mutations`: the block is a mutant of a valid block, and these are its
     changes.
   - `config.seed` and `config.jam_spec`: use them to repeat the run.

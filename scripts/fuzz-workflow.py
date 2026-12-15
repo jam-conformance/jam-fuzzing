@@ -939,25 +939,41 @@ def run_local_workflow(args, target):
 
     target_log_file = os.path.join(SESSION_LOGS_DIR, f"target_{target}.log")
     fuzzer_log_file = os.path.join(SESSION_LOGS_DIR, f"fuzzer_{target}.log")
-    [target_process, target_pid] = run_target(target, target_log_file, args.spec)
-    if target_process is None and target_pid == -1:
-        print(f"Error: Unable to start target: {target}.")
-        exit(1)
+
+    # A lane run (--config) records a result also when the run stops before it
+    # has a report, for example when the target never makes its socket or the
+    # fuzzer run raises. That result is "missing". A stop request (SIGINT)
+    # gives no result.
+    record_lane = args.config and args.report_publish and not args.skip_report
+    result, report = "missing", None
     try:
-        run_fuzzer_local_mode(args, fuzzer_log_file)
-        clean_up(target_process, target_pid)
-    except Exception as e:
-        print(f"Cleaning up after error in local mode {e}")
-        clean_up(target_process, target_pid)
-        dump_logs(target_log_file)
-        dump_logs(fuzzer_log_file)
-        exit(1)
+        [target_process, target_pid] = run_target(target, target_log_file, args.spec)
+        if target_process is None and target_pid == -1:
+            print(f"Error: Unable to start target: {target}.")
+            exit(1)
+        try:
+            run_fuzzer_local_mode(args, fuzzer_log_file)
+            clean_up(target_process, target_pid)
+        except Exception as e:
+            print(f"Cleaning up after error in local mode {e}")
+            clean_up(target_process, target_pid)
+            dump_logs(target_log_file)
+            dump_logs(fuzzer_log_file)
+            exit(1)
+
+        if not args.skip_report:
+            make_dir(SESSION_REPORT_DIR)
+            generate_report(args.report_depth, args.report_prune)
+            report = session_report()
+            result = session_result(report)
+    except KeyboardInterrupt:
+        result = "incomplete"
+        raise
+    finally:
+        if record_lane and result != "incomplete":
+            record_lane_result(args, target, result, report)
 
     if not args.skip_report:
-        make_dir(SESSION_REPORT_DIR)
-        generate_report(args.report_depth, args.report_prune)
-        report = session_report()
-        result = session_result(report)
         if result == "missing":
             print("* No report.json in the session")
         elif result == "fail":
@@ -969,15 +985,10 @@ def run_local_workflow(args, target):
             print(
                 f"* The session stopped at step {steps} of {max_steps} with no error: no result"
             )
-        if args.report_publish:
-            # Publish the traces only of a session that the target fails, so that
-            # a report folder always holds a failure.
-            if result == "fail":
-                publish_report(target, args.trace_dir, args.report_dir)
-            # A lane run (--config) also records a pass, so that a lane result
-            # does not depend on a missing report folder.
-            if args.config and result != "incomplete":
-                record_lane_result(args, target, result, report)
+        # Publish the traces only of a session that the target fails, so that
+        # a report folder always holds a failure.
+        if args.report_publish and result == "fail":
+            publish_report(target, args.trace_dir, args.report_dir)
     else:
         print("Skipping report generation")
 

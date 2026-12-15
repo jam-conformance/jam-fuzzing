@@ -233,7 +233,10 @@ The version is resolved in this order:
 2. The output of `polkajam-fuzz --version`, for example
    `polkajam-fuzz 0.2.0-dcea8a264b4f (GP 0.8.1)`. The value in parentheses is used.
 3. The version with `"status": "current"` in
-   [`registry/gp-versions.json`](../registry/gp-versions.json), when the detection fails.
+   [`registry/gp-versions.json`](../registry/gp-versions.json), when `polkajam-fuzz --version`
+   gives no GP version.
+
+Without `--gp-version`, the script stops when it does not find the `polkajam-fuzz` binary.
 
 The version has these effects:
 - **Target filter**: each entry in `registry/targets.json` has a `gp_version` field. Only
@@ -428,7 +431,9 @@ script gives it no result and publishes nothing.
 With `--config`, the script also appends the lane result to
 `reports/<gp_version>/lanes/<target>.txt`: 🟢 pass, 🔴 fail or 💀 no `report.json`. Each line has
 the lane (the config file name), the session id, the seed and the steps. Thus a lane pass is
-recorded too, although it has no report folder.
+recorded too, although it has no report folder. The script also writes 💀 when the run stops
+before it has a report, for example when the target does not make its socket. A stop request
+(SIGINT) gives no result.
 
 #### Optimizing Workflow
 
