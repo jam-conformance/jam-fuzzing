@@ -175,9 +175,10 @@ scripts/archive.sh compress reports/0.8.0       # writes the parts, deletes repo
     the fuzzer expects, and `got` is the outcome of the target.
   - `error.communication`: the target stopped, closed the connection or did not answer in time.
     Read the target log.
-  - `error.state_diff`: the state root after the last import differs. The field also gives the
-    differences of the state keys.
-  - `error.local_failure`: the fuzzer run failed. This is not a fault of the target.
+  - `error.state_diff`: the state root differs. `roots` has the two roots, and `keyvals` has the
+    differences of the state keys. The diff can come at step 0, directly after `Initialize`.
+    When `GetState` fails, `keyvals` is empty.
+  - `error.local_fatal`: the fuzzer run failed. This is not a fault of the target.
   - `mutant_of` and `mutations`: the block is a mutant of a valid block, and these are its
     changes.
   - `config.seed` and `config.jam_spec`: use them to repeat the run.
