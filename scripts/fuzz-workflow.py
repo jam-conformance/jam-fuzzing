@@ -1056,6 +1056,11 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
     for trace in trace_dirs:
         full_trace_dir = check_trace_is_valid(source_traces_dir, trace, args)
         if full_trace_dir is None:
+            # A deleted trace leaves the trace set, so it gets no summary line.
+            # Otherwise mark it, so that the summary does not silently skip it.
+            if not args.delete_bad_traces:
+                print(f"* No result for trace {trace}: invalid trace directory")
+                target_results.append(f"⚪ {trace}")
             continue
 
         print("")
@@ -1099,6 +1104,8 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
                 clean_up(target_process, target_pid)
                 dump_logs(target_log_file)
                 dump_logs(fuzzer_log_file)
+                print(f"* No result for trace {trace}: workflow error")
+                target_results.append(f"⚪ {trace}")
                 continue
         count_traces += 1
         if args.trace_count > 0 and count_traces == args.trace_count:

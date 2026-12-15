@@ -562,7 +562,9 @@ Running the Fuzzer in trace mode also creates a `<session_directory>` with path
 - Fuzzer and target logs in `<session_directory>/logs`, one pair for each trace
   (`fuzzer_<target>_<trace>.log`, `target_<target>_<trace>.log`).
 - `<session_directory>/<target>.txt`: the summary, one line for each trace. The symbols are
-  🟢 pass, 🔴 fail, and 💀 the target or the fuzzer stopped with no report.
+  🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, and ⚪ no result. ⚪
+  marks an invalid trace directory or an error of the workflow script. The console output gives
+  the cause. With `--delete-bad-traces`, an invalid trace is deleted and gets no line.
 - `<session_directory>/failed_traces_reports/<target>/<trace_id>/`: for each trace that the
   target fails, the binary (`report.bin`) and textual (`report.json`) report.
 
