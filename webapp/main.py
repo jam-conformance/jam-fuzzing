@@ -101,7 +101,12 @@ def validate_environment():
         print("Error: scripts_dir is not set (config.json or JAM_FUZZ_SCRIPTS_DIR).", file=sys.stderr)
         sys.exit(1)
     SCRIPTS_DIR = Path(_scripts_dir)
-    TARGETS_JSON = SCRIPTS_DIR / "targets.json"
+    # The same file as target.py: JAM_FUZZ_TARGETS_FILE, else registry/targets.json
+    # in the repository of scripts_dir.
+    TARGETS_JSON = Path(
+        os.environ.get("JAM_FUZZ_TARGETS_FILE")
+        or SCRIPTS_DIR.parent / "registry" / "targets.json"
+    )
     FUZZ_WORKFLOW = SCRIPTS_DIR / "fuzz-workflow.py"
 
     if not TARGETS_JSON.exists():

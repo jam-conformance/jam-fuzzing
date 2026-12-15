@@ -47,7 +47,39 @@ from jam_types import ScaleBytes
 from jam_types import spec
 from jam_types.fuzzer import Genesis, TraceStep, FuzzerReport
 
-DEFAULT_GP_VERSION = "0.8.1"
+# The GP versions and their tooling are in registry/gp-versions.json.
+GP_VERSIONS_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "registry", "gp-versions.json"
+)
+
+
+def load_gp_versions():
+    try:
+        with open(GP_VERSIONS_FILE) as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"Error: Unable to read {GP_VERSIONS_FILE}: {e}")
+        exit(1)
+
+
+GP_VERSIONS = load_gp_versions()
+
+# The default GP version is the version with "status": "current".
+_current = [v for v, e in GP_VERSIONS.items() if e.get("status") == "current"]
+if len(_current) != 1:
+    print(f"Error: {GP_VERSIONS_FILE} must have exactly one version with status current")
+    exit(1)
+DEFAULT_GP_VERSION = _current[0]
+
+
+def gp_version_spec(gp_version):
+    """Return the default spec of a GP version: the spec of its fuzzer and traces."""
+    value = GP_VERSIONS.get(gp_version, {}).get("spec")
+    if value is None:
+        print(f"Warning: GP {gp_version} has no spec in {GP_VERSIONS_FILE}, using fuzz")
+        return "fuzz"
+    return value
+
 # GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
 GP_VERSION = DEFAULT_GP_VERSION
 
@@ -232,7 +264,7 @@ def parse_command_line_args():
         "--spec",
         default=None,
         choices=["tiny", "fuzz", "full"],
-        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to fuzz.",
+        help="Specification to use. When --config is set, this must match jam_spec in the config file; when omitted, jam_spec is inferred from the config or defaults to the spec of the GP version in registry/gp-versions.json.",
     )
 
     parser.add_argument(
@@ -380,8 +412,7 @@ def parse_command_line_args():
                 f"Error: --spec {args.spec} disagrees with jam_spec={config_spec} in {args.config}"
             )
             exit(1)
-    elif args.spec is None:
-        args.spec = "fuzz"
+    # Without --spec and --config, main() takes the spec of the GP version.
     return args
 
 
@@ -1278,6 +1309,8 @@ def main():
         print("Error: -t/--targets is required unless using --list-targets")
         exit(1)
 
+    if args.spec is None:
+        args.spec = gp_version_spec(GP_VERSION)
     print(f"Setting JAM spec: {args.spec}")
     spec.set_spec(args.spec)
     os.environ["JAM_FUZZ_SPEC"] = args.spec

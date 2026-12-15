@@ -11,6 +11,7 @@ While this may assist implementations in achieving protocol compliance, **THIS I
 ## Repository Content
 
 - [protocol](./protocol) - Fuzzer protocol specification
+- [registry](./registry) - Targets, team metadata and GP versions
 - [reports](./reports) - Fuzzer reports
 - [benchmarks](./benchmarks) - Fuzzer performance reports
 - [scripts](./scripts) - Conformance testing scripts and tools

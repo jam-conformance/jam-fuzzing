@@ -13,12 +13,15 @@ From GP 0.8.1 the fuzzer uses the `fuzz` spec by default, so the `0.8.1` sets us
 spec. The sets of earlier versions use the `tiny` spec. Run the target and `minifuzz` with the
 spec of the set (see [Protocol Parameters](../README.md#protocol-parameters)).
 
-| Folder | Spec | jam-types-py | Sets |
-|--------|------|--------------|------|
-| `0.8.1` | `fuzz` | `v0.8.1` | `forks`, `no_forks` |
-| `0.8.0` | `tiny` | `v0.8.0` | `forks`, `no_forks` |
-| `0.7.2` | `tiny` | `v0.7.2` | `forks`, `no_forks` |
-| `0.7.0` | `tiny` | `v0.7.0` | `forks`, `no_forks`, `faulty` |
+| Folder | Sets |
+|--------|------|
+| `0.8.1` | `forks`, `no_forks` |
+| `0.8.0` | `forks`, `no_forks` |
+| `0.7.2` | `forks`, `no_forks` |
+| `0.7.0` | `forks`, `no_forks`, `faulty` |
+
+The spec and the jam-types-py tag of each folder are the `spec` and `jam_types_py` of its GP
+version in [`registry/gp-versions.json`](../../registry/gp-versions.json).
 
 Self-test command for the `0.8.1` sets, from `protocol/`:
 

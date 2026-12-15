@@ -11,14 +11,13 @@ Date: 2026-12-13
 
 Conformance runs must use tooling matching the Gray Paper version targeted by the implementation. The accepted minimum is GP 0.7.2; later releases are accepted as their tooling rows are added below.
 
-| GP version | Fuzzer | jam-types-py | Small spec |
-|------------|--------|--------------|------------|
-| 0.7.2 | `fuzzer-gp-0.7.2` | [`v0.7.2`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.7.2) | `tiny` |
-| 0.8.0 | `fuzzer-gp-0.8.0` | [`v0.8.0`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.8.0) | `tiny` |
-| 0.8.1 | `fuzzer-gp-0.8.1` | [`v0.8.1`](https://github.com/jam-conformance/jam-types-py/releases/tag/v0.8.1) | `fuzz` |
+The GP versions and their tooling are in [`../registry/gp-versions.json`](../registry/gp-versions.json).
+The conformance programme accepts the versions with `"conformance": true`. For each version, the
+file gives the fuzzer release (`fuzzer`), the jam-types-py tag (`jam_types_py`) and the small
+spec (`spec`).
 
-The small spec column gives the spec of the L0, L1a, L2a and L3a lanes. The `fuzz` spec starts at
-GP 0.8.1. The fuzzer and jam-types-py of GP 0.8.0 and earlier do not know it.
+The small spec is the spec of the L0, L1a, L2a and L3a lanes. The `fuzz` spec starts at GP 0.8.1.
+The fuzzer and jam-types-py of GP 0.8.0 and earlier do not know it.
 
 ## Test structure
 
@@ -73,7 +72,7 @@ The implementor submits the target as a Docker image conforming to the [Standard
 - Reads `JAM_FUZZ`, `JAM_FUZZ_SPEC`, `JAM_FUZZ_DATA_PATH` and `JAM_FUZZ_SOCK_PATH` from the environment (plus the optional `JAM_FUZZ_LOG_LEVEL`); refuses to start if any required variable is missing.
 - Listens on the configured Unix domain socket and supports multiple fuzzer sessions in sequence, with exactly one `Initialize` message per session.
 
-Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. The result of each lane run goes to `lanes/<target>.txt` under [`../reports/<gp-version>/`](../reports/), with the session id and the seed. A run passes only when it has no error and reaches the `max_steps` of its config. A run that stops early gives no result. For a failed run, the trace and the report are also published under `traces/` and `reports/<target>/`. See [`../reports/README.md`](../reports/README.md) for the layout and team registry.
+Each lane is run against the submitted image using the corresponding `fuzzer_configs/*.toml`. The result of each lane run goes to `lanes/<target>.txt` under [`../reports/<gp-version>/`](../reports/), with the session id and the seed. A run passes only when it has no error and reaches the `max_steps` of its config. A run that stops early gives no result. For a failed run, the trace and the report are also published under `traces/` and `reports/<target>/`. See [`../reports/README.md`](../reports/README.md) for the layout. The targets are in [`../registry/targets.json`](../registry/targets.json).
 
 The known test vectors lane requires no submission beyond the implementor's self-assessment.
 

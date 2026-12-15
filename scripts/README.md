@@ -33,21 +33,9 @@ targets. It provides the following capabilities:
 - **Target Management**: Downloads JAM implementations from GitHub releases or Docker images
 - **Execution**: Runs all targets in Docker containers. A target with a Docker image runs in that
   image. A repo target (a release file from GitHub) runs in a `debian:stable-slim` container.
-- **Configuration**: Targets are defined in `targets.json`. It is also the team registry for
-  other tools, such as dashboards. An entry has these fields:
-  - Runtime fields: `repo`, `image`, `file`, `cmd`, `args` and `env`. An image entry needs only
-    `image`.
-  - `gp_version` (required): the Gray Paper version that the target implements.
-  - `language` (required): the implementation language, in lowercase, for example `rust` or
-    `ts`.
-  - `variant_of` (optional): the target name of the main target of the same team, for a second
-    target such as an interpreter build.
-  - `formerly` (optional): the old names of the target. Old reports, summaries and benchmarks
-    keep the old name.
-  - `homepage` (optional): the URL of the project.
-  - `removed` (optional): `true` for a target that has published results but does not run
-    anymore. Such an entry has no runtime fields, and its `gp_version` is the last version with
-    results. `target.py` and the webapp ignore it.
+- **Configuration**: Targets are defined in
+  [`registry/targets.json`](../registry/targets.json). See
+  [registry/README.md](../registry/README.md) for the fields and the rules.
 
 Key commands:
 ```
@@ -147,7 +135,8 @@ The `justfile` has these recipes. Run them from `scripts/`:
 | `just replay [target] [spec]` | Trace mode with `--parallel` and `--publish` |
 | `just conformance [target] [config]` | One conformance lane with `--config`, `--parallel` and `--publish` |
 
-The default target is `all`. The default spec is `fuzz`. The default config is
+The default target is `all`. Without a spec, the scripts use the spec of the GP version. The
+default config is
 `../criteria/fuzzer_configs/l0_fuzz.toml`.
 
 ## Fuzzing and Conformance Tests
@@ -195,7 +184,7 @@ while others provide optional configuration.
 - `JAM_FUZZ_SESSIONS_DIR` - Directory where session artifacts are stored. Defaults to `./sessions`
   in the current working directory.
 - `JAM_FUZZ_TARGETS_FILE` - Path to the targets configuration JSON file. Defaults to
-  `targets.json` in the directory of `target.py`. Override this to use a custom targets
+  `registry/targets.json` in the repository. Override this to use a custom targets
   configuration. `target.py --targets-file` also sets it.
 
 ### Target Execution Configuration
@@ -243,23 +232,25 @@ The version is resolved in this order:
 1. The `--gp-version` flag, when given.
 2. The output of `polkajam-fuzz --version`, for example
    `polkajam-fuzz 0.2.0-dcea8a264b4f (GP 0.8.1)`. The value in parentheses is used.
-3. `DEFAULT_GP_VERSION` in the script, when the detection fails.
+3. The version with `"status": "current"` in
+   [`registry/gp-versions.json`](../registry/gp-versions.json), when the detection fails.
 
 The version has these effects:
-- **Target filter**: each entry in `targets.json` has a `gp_version` field. Only targets whose
-  field equals the resolved version are available. Any other target is skipped with the warning
-  `'<target>' is not available for the selected GP version and will be skipped`. Use
-  `--list-targets` to print the available targets, or `./target.py list` to print all targets
-  grouped by version.
+- **Target filter**: each entry in `registry/targets.json` has a `gp_version` field. Only
+  targets whose field equals the resolved version are available. Any other target is skipped
+  with the warning `'<target>' is not available for the selected GP version and will be
+  skipped`. Use `--list-targets` to print the available targets, or `./target.py list` to print
+  all targets grouped by version.
 - **Report directory**: traces are read from, and published to,
   `<jam-conformance>/reports/<gp_version>/{traces,reports,summaries}`. The `--base-dir`
   flag overrides the parent directory.
 - **Trace decoding**: the script decodes `.bin` traces and reports with jam-types-py. The
   installed jam-types-py release must match the GP version, for example `v0.8.1` for GP 0.8.1.
   With a different release the `.json` files are wrong or the decoding fails.
+- **Default spec**: without `--spec` and `--config`, the script uses the `spec` of the version
+  in `registry/gp-versions.json`, for example `tiny` for GP 0.8.0.
 
-The tooling accepted for each GP version is listed in the
-[conformance matrix](../criteria/conformance-matrix.md#versions).
+The tooling of each GP version is in [`registry/gp-versions.json`](../registry/gp-versions.json).
 
 ### New Gray Paper Version Checklist
 
@@ -268,23 +259,25 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
 1. Build or download a `polkajam-fuzz` for the version. `polkajam-fuzz --version` must print
    `(GP X.Y.Z)`. Point `POLKAJAM_FUZZ_BIN` to it.
 2. Install the jam-types-py release for the version.
-3. In `targets.json`, set `"gp_version": "X.Y.Z"` for each target that has migrated. Leave the
-   other targets on their current version.
-4. Update `DEFAULT_GP_VERSION` in `fuzz-workflow.py`.
+3. In `registry/targets.json`, set `"gp_version": "X.Y.Z"` for each target that has migrated.
+   Leave the other targets on their current version.
+4. In `registry/gp-versions.json`, add an entry for `X.Y.Z` with `"status": "current"`, its
+   spec and its tooling. Set the previous version to `archived`.
 5. Run the workflow in local mode with `--report-publish`. The first publish creates
    `reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
-6. Add the team list for the version to `reports/README.md` and the tooling row to
-   `criteria/conformance-matrix.md`.
+6. In the results table of `reports/README.md`, add a row for the version. After step 7, change
+   the row of the previous version to "in the archive".
 7. Archive the previous version: `./archive.sh compress ../reports/<previous>`. See
    [archive.sh](#archivesh).
 
 ## Spec
 
-`fuzz-workflow.py` and `generate-report.py` use the `fuzz` spec by default (see
-[Protocol Parameters](../protocol/README.md#protocol-parameters)). With `--config`, the spec
-comes from the config file. A trace folder does not record its spec, but its report does:
-`jam_spec` in `reports/<target>/<trace>/report.json`. Replay or decode a `tiny` trace with
-`--spec tiny`. All traces published before the current `fuzz` spec are `tiny` traces.
+`fuzz-workflow.py` uses the spec of the GP version by default: the `spec` field of
+[`registry/gp-versions.json`](../registry/gp-versions.json). From GP 0.8.1 this is `fuzz` (see
+[Protocol Parameters](../protocol/README.md#protocol-parameters)). Earlier versions use `tiny`.
+With `--config`, the spec comes from the config file. `generate-report.py` uses `fuzz` by
+default. A trace folder does not record its spec, but its report does: `jam_spec` in
+`reports/<target>/<trace>/report.json`. Decode a `tiny` trace with `--spec tiny`.
 
 ## Fuzzer Config Files
 

@@ -21,7 +21,8 @@ target disagree, either one can be wrong. Use the GP to find which one.
 | Path | Content |
 |---|---|
 | `protocol/` | Fuzzer protocol spec (`README.md`, `fuzz-v1.asn`), `minifuzz/` self-test tool, `examples/<gp>/` message sessions |
-| `scripts/` | Workflow scripts, `targets.json` (the target list and the team registry), `justfile` recipes |
+| `registry/` | Reference data: `targets.json` (the targets and their team metadata), `gp-versions.json` (the GP versions and their tooling) |
+| `scripts/` | Workflow scripts, `justfile` recipes |
 | `reports/<gp>/traces/<trace>/` | Published traces |
 | `reports/<gp>/reports/<target>/<trace>/` | `report.bin` and `report.json` of a trace that the target fails |
 | `reports/<gp>/summaries/` | `<target>.txt` (one result for each trace) and `summary-table.md` |
@@ -80,7 +81,8 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 
 - `--report-publish` (alias `--publish`) copies the traces and reports to `reports/<gp>/`. Without
   it, the results stay in `sessions/<id>/`. `--base-dir` sets a different directory.
-- `--spec` is `tiny`, `fuzz` or `full`. The default is `fuzz`.
+- `--spec` is `tiny`, `fuzz` or `full`. The default is the `spec` of the GP version in
+  `registry/gp-versions.json`.
 - With `--config`, the TOML file sets the spec, the steps, the mutations and the other lane
   fields. The script ignores the command-line flags for these fields, except `--seed`.
 - A session id is the Unix time, or `<Unix time>_<4 digits>` when more than one target runs.
@@ -92,8 +94,9 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
   `./report/`.
 - A trace folder has step files `NNNNNNNN.bin` and `NNNNNNNN.json`, and can have `genesis.bin`.
 - A trace folder does not record its spec. Its report does: `jam_spec` in `report.json`. The traces
-  from before the `fuzz` spec are `tiny` traces. Replay them with `--spec tiny`. A replay with the
-  wrong spec fails at `Initialize`.
+  from before the `fuzz` spec are `tiny` traces. `fuzz-workflow.py` takes the spec of the GP
+  version, so give `--spec` only to override it. A replay with the wrong spec fails at
+  `Initialize`.
 - A local run (not a trace replay) passes only with no `error` and `stats.steps` equal to
   `config.max_steps`. A run that stops early has no `error` too, but it is not a pass.
 - A report folder exists only for a trace that the target fails. `fuzz-workflow.py` does not
@@ -107,10 +110,10 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
   an archive before you use it. Compress it again with `archive.sh compress`. The archive is
   deterministic, so an unchanged folder gives no git change.
 - The fuzzer makes the sessions in `protocol/examples/`. Do not edit them by hand.
-- To add a target or move it to a new GP version, edit `scripts/targets.json`. An image entry has
-  `image`, `gp_version` and `language`. A run uses only the targets with its GP version.
-- When you rename a target, add the old name to `formerly`. When you remove a target that has
-  published results, keep its entry: delete the runtime fields and set `"removed": true`.
+- To add, move, rename or remove a target, edit `registry/targets.json`. Follow the rules in
+  `registry/README.md`. A run uses only the targets with its GP version.
+- Each fact of `registry/` is in one place only. Do not copy a target list, a language or the
+  tooling of a GP version into a README. Link to the registry file.
 - For a new GP version, follow the checklist in `scripts/README.md`.
 
 ## Triage of a mismatch
@@ -153,6 +156,6 @@ The repository has no test suite and no CI. Check a change yourself:
 
 ## Git
 
-Start the commit subject with the area, for example `scripts: ...`, `targets.json: ...` or
+Start the commit subject with the area, for example `scripts: ...`, `registry: ...` or
 `protocol: ...`. A campaign uses the GP version, for example `[0.8.1] Campaign`. A cross run of
 the traces uses `cross: <gp>`.

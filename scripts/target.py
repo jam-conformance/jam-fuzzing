@@ -60,7 +60,8 @@ class Config:
             docker_cpu_set=os.environ.get("JAM_FUZZ_DOCKER_CPU_SET", cpu_default),
             targets_dir=os.environ.get("JAM_FUZZ_TARGETS_DIR", f"{cls.CURRENT_DIR}/targets"),
             targets_file=args.targets_file or os.environ.get(
-                "JAM_FUZZ_TARGETS_FILE", f"{cls.SCRIPT_DIR}/targets.json"
+                "JAM_FUZZ_TARGETS_FILE",
+                os.path.normpath(f"{cls.SCRIPT_DIR}/../registry/targets.json"),
             ),
             spec=spec,
             log_level=os.environ.get("JAM_FUZZ_LOG_LEVEL", "info"),
@@ -135,7 +136,7 @@ Examples:
   %(prog)s info boka                  # Show info for boka target
 
 Environment variables (all overridable via CLI flags listed above):
-  JAM_FUZZ_TARGETS_FILE    Path to targets JSON file (default: <script>/targets.json)
+  JAM_FUZZ_TARGETS_FILE    Path to targets JSON file (default: <repo>/registry/targets.json)
   JAM_FUZZ_TARGETS_DIR     Where downloaded targets are stored (default: ./targets)
   JAM_FUZZ_DATA_PATH       Host data directory (default: /tmp/jam_fuzz)
   JAM_FUZZ_DOCKER_CPU_SET  CPU set for Docker containers (default: all cores)

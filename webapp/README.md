@@ -52,8 +52,9 @@ variables override config file values, which override hard-coded defaults.
 
 `polkajam_fuzz_bin` and `scripts_dir` are required -- the app will refuse
 to start if either is missing (empty or unset in both config and environment).
-`scripts_dir` must point to the directory containing `fuzz-workflow.py` and
-`targets.json`.
+`scripts_dir` must point to the `scripts/` directory of the repository, which
+contains `fuzz-workflow.py`. The app reads the targets from `registry/targets.json`
+next to it, or from `JAM_FUZZ_TARGETS_FILE` when it is set.
 
 The app resolves a relative path from the app directory, not from the current
 directory.
@@ -129,7 +130,7 @@ when a session is selected.
 
 The top panel contains all parameters for launching a fuzzing session:
 
-- **Target** -- dropdown populated from `scripts/targets.json`, sorted
+- **Target** -- dropdown populated from `registry/targets.json`, sorted
   alphabetically. The list shows only the targets with the GP version of the
   fuzzer. An `-- all --` option launches one session per target in parallel.
 - **Max Steps** -- number of fuzzing steps before the session ends.
@@ -273,7 +274,8 @@ The server prints the cause. The possible causes are:
 - `POLKAJAM_FUZZ_BIN` is not set, is not a file, or is not executable. Set
   `polkajam_fuzz_bin` or `POLKAJAM_FUZZ_BIN`.
 - `scripts_dir` is not set. Set `scripts_dir` or `JAM_FUZZ_SCRIPTS_DIR`.
-- `targets.json` or `fuzz-workflow.py` is not in `scripts_dir`.
+- `fuzz-workflow.py` is not in `scripts_dir`, or `registry/targets.json` is not
+  next to it (and `JAM_FUZZ_TARGETS_FILE` is not set).
 
 **Session fails immediately**
 Check the workflow log. Common causes:
