@@ -159,7 +159,7 @@
   },
   "vinwolf": {
     "image": "ghcr.io/bloppan/vinwolf-target:latest",
-    "gp_version": "0.8.0",
+    "gp_version": "0.8.1",
     "language": "rust"
   }
 }
