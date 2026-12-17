@@ -132,8 +132,9 @@ The `justfile` has these recipes. Run them from `scripts/`:
 |--------|---------|
 | `just download [target]` | Download the targets (`--skip-run --skip-report --parallel`) |
 | `just explore [target] [spec]` | Local mode with mutations, `--parallel` and `--publish` |
-| `just replay [target] [spec]` | Trace mode with `--parallel` and `--publish` |
+| `just replay [target] [spec] [replayer]` | Trace mode with `--parallel` and `--publish`. The replayer is `polkajam-fuzz` (default) or `jam-replay` |
 | `just conformance [target] [config]` | One conformance lane with `--config`, `--parallel` and `--publish` |
+| `just bench <target> <traces> <gp>` | Benchmark of one target with `jam-replay`, one run for each category folder of `<traces>`. See [benchmarks/README.md](../benchmarks/README.md#make-the-reports) |
 
 The default target is `all`. Without a spec, the scripts use the spec of the GP version. The
 default config is
@@ -175,6 +176,8 @@ while others provide optional configuration.
 
 - `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. If it is not set, the script uses
   `polkajam-fuzz` from `PATH`.
+- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay`. If it is not
+  set, the script builds and runs [replay/](../replay/README.md) with cargo.
 
 ### Directory Configuration
 
@@ -267,12 +270,14 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
    Leave the other targets on their current version.
 4. In `registry/gp-versions.json`, add an entry for `X.Y.Z` with `"status": "current"`, its
    spec and its tooling. Set the previous version to `archived`.
+   The tooling includes the jam-test-vectors tag (`test_vectors`).
 5. Run the workflow in local mode with `--report-publish`. The first publish creates
    `reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
 6. In the results table of `reports/README.md`, add a row for the version. After step 7, change
    the row of the previous version to "in the archive".
 7. Archive the previous version: `./archive.sh compress ../reports/<previous>`. See
    [archive.sh](#archivesh).
+8. Move `jam-replay` to the version. See [replay/README.md](../replay/README.md#gp-version).
 
 ## Spec
 
@@ -585,6 +590,11 @@ equal, to a report generated for the same target/trace combination in local mode
 The parameters that affect block production (profiles, mutations, service settings) are ignored in
 trace mode since blocks are read from existing traces rather than generated. However, several
 parameters are available to control trace execution and filtering:
+
+#### Replayer
+- `--replayer <polkajam-fuzz|jam-replay>` - The program that replays the traces (default:
+  `polkajam-fuzz`). `jam-replay` does not need `polkajam-fuzz`, and it does not accept `--config`.
+  See [replay/README.md](../replay/README.md#with-fuzz-workflowpy).
 
 #### Trace Selection
 - `--first-trace <id>` - Only process traces equal to or later than this trace ID

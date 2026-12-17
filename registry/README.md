@@ -50,6 +50,7 @@ has these fields:
 | `conformance` | `true` when the conformance programme accepts the version |
 | `fuzzer` | The `polkajam-fuzz` release of the version, or `null` when it is not known |
 | `jam_types_py` | The [jam-types-py](https://github.com/jam-conformance/jam-types-py) tag of the version, or `null` when there is none |
+| `test_vectors` | The [jam-test-vectors](https://github.com/jam-conformance/jam-test-vectors) tag of the version. The benchmarks use its traces |
 
 `fuzz-workflow.py` uses this file:
 

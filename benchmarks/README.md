@@ -120,6 +120,53 @@ Performance reports are stored as JSON files with the following structure:
 
 Example report structure can be seen in [0.7.2/polkajam/storage.json](0.7.2/polkajam/storage.json).
 
+## Make the Reports
+
+[jam-replay](../replay/README.md) makes the reports. It replays one trace against one target and
+measures the time of each `ImportBlock`. A benchmark file is the `target` field of its report.
+
+Get the traces from the jam-test-vectors tag of the GP version: `test_vectors` in
+[registry/gp-versions.json](../registry/gp-versions.json). Each folder of `traces/` is one
+category:
+
+```sh
+git clone --depth 1 --branch <tag> https://github.com/jam-conformance/jam-test-vectors
+```
+
+The `bench` recipe of `scripts/justfile` replays each category folder for one Docker target. It
+starts the target with `target.py run` for each category. Remove the folders of the categories
+that you do not want. From `scripts/`:
+
+```sh
+just bench <target> <jam-test-vectors>/traces 0.8.1
+```
+
+The recipe writes `<gp>/<target>/<category>.json` for each category that the target passes. It
+keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
+
+To replay one category against a target that already listens on a Unix socket:
+
+```sh
+cargo build --release --manifest-path ../replay/Cargo.toml
+../replay/target/release/jam-replay -d jam-test-vectors/traces/storage --spec tiny \
+    --target-sock /tmp/jam_fuzz/fuzz.sock -o report --bench-out 0.8.1/<target>/storage.json
+```
+
+The recipe uses the default time values of `jam-replay`: no step period and no link overhead.
+
+- The replay sends each block directly after the previous answer. In a pause, the core of the
+  target can go into a deep sleep state, and the wake-up time adds to the import time. A pause
+  also lets the target do deferred work, for example a database commit, outside the measured time.
+- The import time is the full round trip of `ImportBlock`. `jam-replay` itself needs about 10 µs
+  of it.
+
+`polkajam-fuzz` uses `--step-period 1000` and `--link-overhead 500` by default. The reports of
+earlier GP versions come from the fuzzer. Do not compare them directly with the reports of the
+recipe.
+
+Run `jam-replay` on cores that are not in the CPU set of the target, for example with
+`taskset -c 0-15`.
+
 ## Summary Tables and Visualization
 
 The reports of one GP version are in `<gp>/<team>/<category>.json`.
