@@ -80,8 +80,8 @@ In trace mode, `--replayer jam-replay` replaces `polkajam-fuzz`. From `scripts/`
 - Without `--gp-version`, the script takes the GP version from `jam-replay --version`. When
   `--gp-version` gives a different version, the script stops before it starts a target.
 - `--config` is a `polkajam-fuzz` file. The script refuses it with `--replayer jam-replay`.
-- The exit status gives the summary symbol: 0 is 🟢, 1 is 🔴, 2 is 💀 and 3 is ⚪. Thus a wrong
-  `--spec` gives ⚪, not 💀. The log of the trace shows the load error.
+- The exit status gives the summary symbol: 0 is 🟢, 1 is 🔴, 2 is 💀 and 3 is 👽. Thus a wrong
+  `--spec` gives 👽, not 💀. The replayer log of the trace shows the load error.
 - A target that closes the connection at `Initialize` gives 💀. With `polkajam-fuzz`, a trace
   with `genesis.bin` gives ⚪ in this case.
 

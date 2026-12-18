@@ -119,7 +119,7 @@ The `justfile` has the recipes `download`, `explore`, `replay`, `conformance` an
 - After a change in `summaries/<target>.txt`, run `generate-summary-table.py`. Do not edit
   `summary-table.md` by hand.
 - The summary symbols are: 🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report,
-  ⚪ no result.
+  ⚪ no result, 👽 `jam-replay` did not replay the trace (for example, a wrong spec).
 - Keep disputed traces, also after all teams pass them.
 - The fuzzer makes the sessions in `protocol/examples/`. Do not edit them by hand.
 - To add, move, rename or remove a target, edit `registry/targets.json`. Follow the rules in

@@ -122,7 +122,7 @@ failures and one column for each target.
 ```
 
 Run it after each change in a `<target>.txt` file. Do not edit `summary-table.md` by hand. In the
-table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target.
+table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target. 👽 stays 👽.
 
 ### justfile
 
@@ -567,9 +567,11 @@ Running the Fuzzer in trace mode also creates a `<session_directory>` with path
 - Fuzzer and target logs in `<session_directory>/logs`, one pair for each trace
   (`fuzzer_<target>_<trace>.log`, `target_<target>_<trace>.log`).
 - `<session_directory>/<target>.txt`: the summary, one line for each trace. The symbols are
-  🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, and ⚪ no result. ⚪
-  marks an invalid trace directory or an error of the workflow script. The console output gives
-  the cause. With `--delete-bad-traces`, an invalid trace is deleted and gets no line.
+  🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, ⚪ no result, and 👽 no
+  replay. ⚪ marks an invalid trace directory or an error of the workflow script. The console
+  output gives the cause. 👽 marks a trace that `jam-replay` did not replay: an argument is wrong,
+  or the trace does not load. The replayer log gives the cause. With `--delete-bad-traces`, an
+  invalid trace is deleted and gets no line.
 - `<session_directory>/failed_traces_reports/<target>/<trace_id>/`: for each trace that the
   target fails, the binary (`report.bin`) and textual (`report.json`) report.
 
@@ -594,7 +596,9 @@ parameters are available to control trace execution and filtering:
 #### Replayer
 - `--replayer <polkajam-fuzz|jam-replay>` - The program that replays the traces (default:
   `polkajam-fuzz`). `jam-replay` does not need `polkajam-fuzz`, and it does not accept `--config`.
-  See [replay/README.md](../replay/README.md#with-fuzz-workflowpy).
+  It reads only the traces of its own GP version: the script stops when `--gp-version` is
+  different. A trace that `jam-replay` cannot load gives 👽. See
+  [replay/README.md](../replay/README.md#with-fuzz-workflowpy).
 
 #### Trace Selection
 - `--first-trace <id>` - Only process traces equal to or later than this trace ID
