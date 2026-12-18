@@ -58,9 +58,15 @@ of the GP version in [registry/gp-versions.json](../registry/gp-versions.json).
 | `--check` | | Load and check the trace, then stop. The program does not connect to a target |
 | `-v`, `--verbose` | | Print the import time of each step |
 
-The exit status is 0 for a pass, 1 for a report with an error, and 2 for a run without a report.
-A run has no report when the trace does not load, or when the connection, the handshake or
-`Initialize` fails.
+| Exit status | Result |
+|---|---|
+| 0 | The target passes the trace |
+| 1 | The report has an error |
+| 2 | No report: the connection, the handshake or `Initialize` fails |
+| 3 | No replay: an argument is wrong, or the trace does not load. The run tells nothing about the target |
+
+A trace does not load when its files are not complete, or when its spec or GP version is not the
+spec or GP version of the run.
 
 ## With fuzz-workflow.py
 
@@ -71,9 +77,11 @@ In trace mode, `--replayer jam-replay` replaces `polkajam-fuzz`. From `scripts/`
 ```
 
 - The script builds the program with cargo, unless `JAM_REPLAY_BIN` gives the path of a binary.
-- Without `--gp-version`, the script takes the GP version from `jam-replay --version`.
+- Without `--gp-version`, the script takes the GP version from `jam-replay --version`. When
+  `--gp-version` gives a different version, the script stops before it starts a target.
 - `--config` is a `polkajam-fuzz` file. The script refuses it with `--replayer jam-replay`.
-- The exit status gives the summary symbol: 0 is 🟢, 1 is 🔴, and 2 is 💀.
+- The exit status gives the summary symbol: 0 is 🟢, 1 is 🔴, 2 is 💀 and 3 is ⚪. Thus a wrong
+  `--spec` gives ⚪, not 💀. The log of the trace shows the load error.
 - A target that closes the connection at `Initialize` gives 💀. With `polkajam-fuzz`, a trace
   with `genesis.bin` gives ⚪ in this case.
 
@@ -110,9 +118,11 @@ bytes of the trace as they are.
 For a new GP version:
 
 1. Change the `gp_version` macro.
-2. When the block format changes, update [src/block.rs](src/block.rs).
-3. Run `jam-replay --check` on each category of the new jam-test-vectors traces and on the
-   published traces of the version.
+2. Copy the codec vectors of the new jam-test-vectors tag into `tests/data/`. See
+   [tests/data/README.md](tests/data/README.md).
+3. When the block format changes, update [src/block.rs](src/block.rs).
+4. Run `cargo test`. Then run `jam-replay --check` on each category of the new jam-test-vectors
+   traces and on the published traces of the version.
 
 A trace of an archived GP version needs `polkajam-fuzz`.
 
@@ -125,5 +135,9 @@ cargo test --release
 cargo clippy --release --all-targets
 ```
 
-The tests replay a small synthetic trace against a mock target, one test for each outcome of the
-report.
+The tests:
+
+- Decode the codec blocks of jam-test-vectors. Each list of a block has at least one item in one
+  of these blocks, and the tests check where the header stops.
+- Replay a small synthetic trace against a mock target, one test for each outcome of the report.
+- Run the binary and check each exit status.

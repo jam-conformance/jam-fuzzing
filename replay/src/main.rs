@@ -3,7 +3,7 @@ use jam_replay::{
     block::{JamSpec, GP_VERSION},
     replay::{self, Options},
     report::Report,
-    trace::{self, Expect},
+    trace::{self, Expect, Trace},
     Error,
 };
 use std::{path::PathBuf, process::ExitCode, time::Duration};
@@ -11,8 +11,11 @@ use std::{path::PathBuf, process::ExitCode, time::Duration};
 /// Replays a JAM trace against a fuzzer protocol target. Writes the same report as polkajam-fuzz
 /// in trace mode.
 ///
-/// Exit status: 0 when the target passes the trace, 1 when the report has an error, 2 when the
-/// run makes no report.
+/// Exit status:
+///   0  the target passes the trace
+///   1  the report has an error
+///   2  no report: the connection, the handshake or Initialize fails
+///   3  no replay: an argument is wrong, or the trace does not load
 #[derive(Parser)]
 #[command(
     version = concat!(env!("CARGO_PKG_VERSION"), " (GP ", jam_replay::gp_version!(), ")"),
@@ -70,18 +73,46 @@ struct Cli {
     verbose: bool,
 }
 
+/// The report has an error.
+const EXIT_FAIL: u8 = 1;
+/// The run makes no report.
+const EXIT_NO_REPORT: u8 = 2;
+/// The replay does not start. The run says nothing about the target.
+const EXIT_NO_REPLAY: u8 = 3;
+
 fn main() -> ExitCode {
-    match run(Cli::parse()) {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(e) => {
+            let _ = e.print();
+            // --help and --version are not errors.
+            return if e.use_stderr() {
+                ExitCode::from(EXIT_NO_REPLAY)
+            } else {
+                ExitCode::SUCCESS
+            };
+        }
+    };
+    let trace = match trace::load(&cli.trace_dir, cli.spec) {
+        Ok(trace) => trace,
+        Err(e) => {
+            eprintln!(
+                "Error: the trace does not load with spec {} and GP {GP_VERSION}: {e}",
+                cli.spec.name()
+            );
+            return ExitCode::from(EXIT_NO_REPLAY);
+        }
+    };
+    match run(cli, trace) {
         Ok(code) => code,
         Err(e) => {
             eprintln!("Error: {e}");
-            ExitCode::from(2)
+            ExitCode::from(EXIT_NO_REPORT)
         }
     }
 }
 
-fn run(cli: Cli) -> Result<ExitCode, Error> {
-    let trace = trace::load(&cli.trace_dir, cli.spec)?;
+fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
     for warning in &trace.warnings {
         eprintln!("Warning: {warning}");
     }
@@ -126,7 +157,7 @@ fn run(cli: Cli) -> Result<ExitCode, Error> {
     print_report(&report);
 
     if report.error.is_some() {
-        return Ok(ExitCode::from(1));
+        return Ok(ExitCode::from(EXIT_FAIL));
     }
     if let (Some(path), Some(target)) = (&cli.bench_out, &report.target) {
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
