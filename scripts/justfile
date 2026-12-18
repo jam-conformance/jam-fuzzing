@@ -26,16 +26,25 @@ bench target traces gp:
     out="sessions/bench-{{target}}"
     mkdir -p "$out"
     cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
+    shopt -s nullglob
+    dirs=("{{traces}}"/*/)
+    if [ "${#dirs[@]}" -eq 0 ]; then
+        echo "Error: no category folder in {{traces}}" >&2
+        exit 2
+    fi
     status=0
-    for dir in "{{traces}}"/*/; do
+    for dir in "${dirs[@]}"; do
         category=$(basename "$dir")
+        bench="../benchmarks/{{gp}}/{{target}}/$category.json"
+        # A category that fails must not keep the file of an earlier run.
+        rm -f "$bench"
         data=$(mktemp -d /tmp/jam_bench.XXXXXX)
         JAM_FUZZ_DATA_PATH="$data" ./target.py --spec tiny run "{{target}}" \
             --container-name "bench-{{target}}-$category" > "$out/$category.log" 2>&1 &
         pid=$!
         cargo run --release --quiet --manifest-path ../replay/Cargo.toml -- \
             -d "$dir" --spec tiny --target-sock "$data/fuzz.sock" -o "$out/$category" \
-            --bench-out "../benchmarks/{{gp}}/{{target}}/$category.json" || status=1
+            --bench-out "$bench" || status=1
         kill "$pid"
         wait "$pid"
         rm -rf "$data" 2>/dev/null

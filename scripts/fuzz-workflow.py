@@ -400,7 +400,7 @@ def parse_command_line_args():
         "--gp-version",
         type=str,
         default=None,
-        help=f"Gray Paper version to use (default: auto-detect from polkajam-fuzz or jam-replay, fallback to {DEFAULT_GP_VERSION})",
+        help=f"Gray Paper version to use (default: auto-detect from polkajam-fuzz, fallback to {DEFAULT_GP_VERSION}; with --replayer jam-replay, the version of jam-replay, with no fallback)",
     )
 
     args = parser.parse_args()
@@ -452,6 +452,8 @@ def polkajam_fuzz_bin():
 # The jam-replay crate of this repository.
 JAM_REPLAY_MANIFEST = os.path.join(JAM_FUZZING_DIR, "replay", "Cargo.toml")
 
+# The exit status of jam-replay when the report has an error.
+JAM_REPLAY_FAIL = 1
 # The exit status of jam-replay when the replay does not start: an argument is wrong, or the
 # trace does not load (for example, a trace of another GP version or spec).
 JAM_REPLAY_NO_REPLAY = 3
@@ -465,17 +467,31 @@ def jam_replay_cmd():
     """The command that runs jam-replay: JAM_REPLAY_BIN, or `cargo run` on replay/."""
     bin_path = os.environ.get("JAM_REPLAY_BIN")
     if bin_path:
+        # As POLKAJAM_FUZZ_BIN: a name without a separator is resolved via PATH.
+        if os.sep not in bin_path:
+            resolved = shutil.which(bin_path)
+            if resolved is None:
+                print(f"Error: JAM_REPLAY_BIN '{bin_path}' not found in PATH.")
+                exit(1)
+            return [resolved]
         if not (os.path.isfile(bin_path) and os.access(bin_path, os.X_OK)):
             print(f"Error: JAM_REPLAY_BIN '{bin_path}' is not an executable file.")
             exit(1)
         return [bin_path]
+    if shutil.which("cargo") is None:
+        print("Error: cargo not found. Install Rust, or set JAM_REPLAY_BIN to a jam-replay binary.")
+        exit(1)
     return ["cargo", "run", "--release", "--quiet", "--manifest-path", JAM_REPLAY_MANIFEST, "--"]
 
 
 def build_jam_replay():
     """Build jam-replay before the first trace, unless JAM_REPLAY_BIN is set."""
     if os.environ.get("JAM_REPLAY_BIN"):
+        jam_replay_cmd()  # Check the binary.
         return
+    if shutil.which("cargo") is None:
+        print("Error: cargo not found. Install Rust, or set JAM_REPLAY_BIN to a jam-replay binary.")
+        exit(1)
     print("Building jam-replay")
     cmd = ["cargo", "build", "--release", "--quiet", "--manifest-path", JAM_REPLAY_MANIFEST]
     if subprocess.run(cmd, check=False).returncode != 0:
@@ -613,9 +629,12 @@ def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
     shutil.copytree(trace_dir, input_trace_dir)
 
     if args.replayer == "jam-replay":
-        # jam-replay writes report.bin in the trace folder of the session. Its exit status is 0
-        # for a pass, 1 for a report with an error, 2 for a run without a report and 3 when the
-        # replay does not start.
+        # The exit status of jam-replay is 0 for a pass, 1 for a report with an error, 2 for a
+        # run without a report and 3 when the replay does not start. It writes its report to an
+        # empty folder. Only a report with an error goes to the trace folder, where the failure
+        # handling below looks for report.bin.
+        report_dir = os.path.join(SESSION_DIR, "replay", original_session_id)
+        shutil.rmtree(report_dir, ignore_errors=True)
         cmd = jam_replay_cmd() + [
             "--trace-dir",
             input_trace_dir,
@@ -624,11 +643,17 @@ def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
             "--target-sock",
             SESSION_TARGET_SOCK,
             "--report-dir",
-            input_trace_dir,
+            report_dir,
         ]
         result = run_logged(cmd, log_file)
         if result.returncode == JAM_REPLAY_NO_REPLAY:
             raise TraceNotReplayed(f"jam-replay did not replay the trace. Check {log_file}.")
+        # A report.bin of the source folder is not a result of this run.
+        stale_report = os.path.join(input_trace_dir, "report.bin")
+        if os.path.exists(stale_report):
+            os.remove(stale_report)
+        if result.returncode == JAM_REPLAY_FAIL:
+            shutil.copy(os.path.join(report_dir, "report.bin"), input_trace_dir)
     else:
         result = run_polkajam_fuzz_trace_mode(args, input_trace_dir, log_file)
 
@@ -1229,11 +1254,11 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
                     os.remove(target_log_file)
                     os.remove(fuzzer_log_file)
             except TraceNotReplayed as e:
+                # The trace counts for --trace-count: the replay was tried.
                 clean_up(target_process, target_pid)
                 dump_logs(fuzzer_log_file)
                 print(f"* No replay of trace {trace}: {e}")
                 target_results.append(f"👽 {trace}")
-                continue
             except Exception as e:
                 print(
                     f"Cleaning up after error in trace mode while running {target}: {e}"

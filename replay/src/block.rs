@@ -14,6 +14,8 @@ const ED25519_SIGNATURE: usize = 64;
 const BANDERSNATCH_PUBLIC: usize = 32;
 const BANDERSNATCH_VRF_SIGNATURE: usize = 96;
 const BANDERSNATCH_RING_VRF_SIGNATURE: usize = 784;
+/// The number of items in the authorizer queue of a core (Q).
+const AUTH_QUEUE_SIZE: usize = 80;
 
 /// The chain spec. It sets the length of some sequences of the block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
@@ -41,14 +43,6 @@ impl JamSpec {
         }
     }
 
-    pub fn validators_count(self) -> usize {
-        match self {
-            JamSpec::Tiny => 6,
-            JamSpec::Fuzz => 51,
-            JamSpec::Full => 1023,
-        }
-    }
-
     pub fn epoch_length(self) -> usize {
         match self {
             JamSpec::Tiny => 12,
@@ -57,12 +51,23 @@ impl JamSpec {
         }
     }
 
+    /// The number of cores (C).
     pub fn core_count(self) -> usize {
-        self.validators_count() / 3
+        match self {
+            JamSpec::Tiny => 2,
+            JamSpec::Fuzz => 17,
+            JamSpec::Full => 341,
+        }
     }
 
     pub fn avail_bitfield_bytes(self) -> usize {
         self.core_count().div_ceil(8)
+    }
+
+    /// The size of the authorizer queue in the state: one queue of hashes for each core. The
+    /// queue has a fixed size, so the state shows the spec.
+    pub fn authorizer_queue_bytes(self) -> usize {
+        self.core_count() * AUTH_QUEUE_SIZE * HASH
     }
 }
 

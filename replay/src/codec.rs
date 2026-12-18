@@ -116,19 +116,29 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// Reads a natural number in the variable-length encoding of the Gray Paper.
+    /// Reads a natural number in the variable-length encoding of the Gray Paper. As jam-codec,
+    /// refuses an encoding that is longer than necessary.
     pub fn natural(&mut self) -> Result<u64> {
+        let start = self.pos;
         let first = self.u8()?;
         let len = first.leading_ones() as usize;
-        if len == 8 {
-            return self.u64();
+        let value = if len == 8 {
+            self.u64()?
+        } else {
+            let mut value = 0u64;
+            for (i, byte) in self.take(len)?.iter().enumerate() {
+                value |= u64::from(*byte) << (8 * i);
+            }
+            let high = u64::from(first) & ((1u64 << (7 - len)) - 1);
+            value | (high << (8 * len))
+        };
+        if natural_extra_bytes(value) != len {
+            return Err(DecodeError {
+                offset: start,
+                reason: "non-canonical natural number",
+            });
         }
-        let mut value = 0u64;
-        for (i, byte) in self.take(len)?.iter().enumerate() {
-            value |= u64::from(*byte) << (8 * i);
-        }
-        let high = u64::from(first) & ((1u64 << (7 - len)) - 1);
-        Ok(value | (high << (8 * len)))
+        Ok(value)
     }
 
     /// Reads a length prefix. Each item of the sequence takes at least `min_item_len` bytes.
@@ -151,10 +161,19 @@ impl<'a> Reader<'a> {
         self.take(len)
     }
 
-    /// Reads a string with a length prefix. Invalid UTF-8 is replaced.
+    /// Reads a UTF-8 string with a length prefix.
     pub fn string(&mut self) -> Result<String> {
-        Ok(String::from_utf8_lossy(self.bytes()?).into_owned())
+        let start = self.pos;
+        String::from_utf8(self.bytes()?.to_vec()).map_err(|_| DecodeError {
+            offset: start,
+            reason: "invalid UTF-8",
+        })
     }
+}
+
+/// The number of bytes after the first byte in the encoding of a natural number.
+fn natural_extra_bytes(value: u64) -> usize {
+    (0..8).find(|&l| value < 1 << (7 * (l + 1))).unwrap_or(8)
 }
 
 /// Writes values to a byte vector.
@@ -198,16 +217,15 @@ impl Writer {
 
     /// Writes a natural number in the variable-length encoding of the Gray Paper.
     pub fn natural(&mut self, value: u64) {
-        for len in 0..8u32 {
-            if value < 1u64 << (7 * (len + 1)) {
-                let prefix = (0xff00u16 >> len) as u8;
-                self.u8(prefix | (value >> (8 * len)) as u8);
-                self.raw(&value.to_le_bytes()[..len as usize]);
-                return;
-            }
+        let len = natural_extra_bytes(value);
+        if len == 8 {
+            self.u8(0xff);
+            self.u64(value);
+            return;
         }
-        self.u8(0xff);
-        self.u64(value);
+        let prefix = (0xff00u16 >> len) as u8;
+        self.u8(prefix | (value >> (8 * len)) as u8);
+        self.raw(&value.to_le_bytes()[..len]);
     }
 
     /// Writes a byte sequence with a length prefix.
@@ -273,6 +291,25 @@ mod tests {
             assert_eq!(r.natural().unwrap(), value, "value {value}");
             assert!(r.is_empty(), "value {value}");
         }
+    }
+
+    #[test]
+    fn natural_non_canonical() {
+        // 3 needs no extra byte, 100 needs none, 1 << 14 needs two.
+        for data in [&[0x80, 0x03][..], &[0x80, 0x64], &[0xe0, 0x00, 0x40, 0x00]] {
+            assert!(Reader::new(data).natural().is_err(), "{data:02x?}");
+        }
+        // The 9-byte form is only for values of 2^56 or more.
+        assert!(Reader::new(&[0xff, 1, 0, 0, 0, 0, 0, 0, 0])
+            .natural()
+            .is_err());
+    }
+
+    #[test]
+    fn string_must_be_utf8() {
+        assert_eq!(Reader::new(&[0x02, b'o', b'k']).string().unwrap(), "ok");
+        let err = Reader::new(&[0x02, 0xff, 0xfe]).string().unwrap_err();
+        assert_eq!(err.reason, "invalid UTF-8");
     }
 
     #[test]

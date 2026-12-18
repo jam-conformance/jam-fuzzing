@@ -20,7 +20,9 @@ The following components are required to run the conformance test suite:
 - **[jam-fuzzing](https://github.com/jam-conformance/jam-fuzzing)**: Repository containing the
   conformance testing infrastructure (scripts, reports, traces)
 - **[polkajam-fuzz](https://github.com/paritytech/polkajam)**: Fuzzer based on the PolkaJam
-  implementation
+  implementation. Trace mode with `--replayer jam-replay` does not need it
+- **Stable Rust**: For [jam-replay](../replay/README.md) (`--replayer jam-replay` without
+  `JAM_REPLAY_BIN`, and `just bench`)
 - **Docker**: All targets run in Docker containers
 
 ## Scripts Overview
@@ -122,7 +124,8 @@ failures and one column for each target.
 ```
 
 Run it after each change in a `<target>.txt` file. Do not edit `summary-table.md` by hand. In the
-table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target. 👽 stays 👽.
+table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target. 👽 stays 👽, and the
+"failures" column does not count it.
 
 ### justfile
 
@@ -176,8 +179,9 @@ while others provide optional configuration.
 
 - `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. If it is not set, the script uses
   `polkajam-fuzz` from `PATH`.
-- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay`. If it is not
-  set, the script builds and runs [replay/](../replay/README.md) with cargo.
+- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay`. A name without a
+  path is resolved via `PATH`. If it is not set, the script builds and runs
+  [replay/](../replay/README.md) with cargo.
 
 ### Directory Configuration
 
@@ -240,6 +244,10 @@ The version is resolved in this order:
    gives no GP version.
 
 Without `--gp-version`, the script stops when it does not find the `polkajam-fuzz` binary.
+
+With `--replayer jam-replay`, the script does not use `polkajam-fuzz`. The version is the version
+of `jam-replay --version`, and there is no fallback. When `--gp-version` gives a different version,
+the script stops: `jam-replay` reads only the traces of its own GP version.
 
 The version has these effects:
 - **Target filter**: each entry in `registry/targets.json` has a `gp_version` field. Only
@@ -570,8 +578,8 @@ Running the Fuzzer in trace mode also creates a `<session_directory>` with path
   🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, ⚪ no result, and 👽 no
   replay. ⚪ marks an invalid trace directory or an error of the workflow script. The console
   output gives the cause. 👽 marks a trace that `jam-replay` did not replay: an argument is wrong,
-  or the trace does not load. The replayer log gives the cause. With `--delete-bad-traces`, an
-  invalid trace is deleted and gets no line.
+  or the trace does not load. The replayer log gives the cause. A 👽 trace counts for
+  `--trace-count`. With `--delete-bad-traces`, an invalid trace is deleted and gets no line.
 - `<session_directory>/failed_traces_reports/<target>/<trace_id>/`: for each trace that the
   target fails, the binary (`report.bin`) and textual (`report.json`) report.
 

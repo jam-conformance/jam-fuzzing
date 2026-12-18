@@ -1,255 +1,17 @@
 //! Replays of a small synthetic trace against a mock target, one test for each outcome.
 
+mod common;
+
+use common::*;
 use jam_replay::{
     block::JamSpec,
-    codec::{Reader, Writer},
-    protocol::{feature, frame, tag},
+    codec::Reader,
+    protocol::{feature, tag},
     replay::{run, Options},
-    report::{ImportDiff, Report, ReportError},
-    trace::{blake2b_256, load, Hash},
+    report::{ImportDiff, ReportError},
+    trace::{blake2b_256, load},
 };
-use std::{
-    io::{Read, Write},
-    os::unix::net::UnixListener,
-    path::{Path, PathBuf},
-    thread::JoinHandle,
-    time::Duration,
-};
-
-const GENESIS_ROOT: Hash = [0x10; 32];
-const ROOT_1: Hash = [0x11; 32];
-const ROOT_3: Hash = [0x13; 32];
-
-fn header(parent: Hash, slot: u32) -> Vec<u8> {
-    let mut w = Writer::new();
-    w.raw(&parent);
-    w.raw(&[0; 32]); // parent_state_root
-    w.raw(&[0; 32]); // extrinsic_hash
-    w.u32(slot);
-    w.u8(0); // no epoch_mark
-    w.u8(0); // no tickets_mark
-    w.raw(&[0; 2]); // author_index
-    w.raw(&[0; 96]); // entropy_source
-    w.natural(0); // offenders_mark
-    w.raw(&[0; 96]); // seal
-    w.into_inner()
-}
-
-/// An empty extrinsic: tickets, preimages, guarantees, assurances, verdicts, culprits, faults.
-const EMPTY_EXTRINSIC: &[u8] = &[0; 7];
-
-/// The extrinsic of the tiny codec block of jam-test-vectors, with items in each list.
-fn codec_extrinsic() -> &'static [u8] {
-    let block: &'static [u8] = include_bytes!("data/codec/tiny/block.bin");
-    let header = include_bytes!("data/codec/tiny/header_0.bin");
-    &block[header.len()..]
-}
-
-fn state(root: Hash, keyvals: &[([u8; 31], &[u8])]) -> Vec<u8> {
-    let mut w = Writer::new();
-    w.raw(&root);
-    w.natural(keyvals.len() as u64);
-    for (key, value) in keyvals {
-        w.raw(key);
-        w.bytes(value);
-    }
-    w.into_inner()
-}
-
-const KEY_A: [u8; 31] = [0xaa; 31];
-const KEY_B: [u8; 31] = [0xbb; 31];
-
-/// A test folder with a trace of three steps:
-/// 1. imports, root ROOT_1 (the block has the extrinsic of the codec block);
-/// 2. fails: the pre-state root and the post-state root are equal;
-/// 3. imports on block 1, root ROOT_3.
-struct Fixture {
-    dir: PathBuf,
-    headers: Vec<Vec<u8>>,
-    /// The blocks of the steps.
-    blocks: Vec<Vec<u8>>,
-}
-
-impl Fixture {
-    fn new(name: &str, with_genesis: bool) -> Self {
-        let dir = std::env::temp_dir().join(format!("jam-replay-{}-{name}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        let trace = dir.join("trace");
-        std::fs::create_dir_all(&trace).unwrap();
-
-        let genesis = header([0; 32], 0);
-        let h1 = header(blake2b_256(&genesis), 1);
-        let h2 = header(blake2b_256(&h1), 2);
-        let h3 = header(blake2b_256(&h1), 3);
-        let kv0: &[([u8; 31], &[u8])] = &[(KEY_A, b"a0")];
-        let kv1: &[([u8; 31], &[u8])] = &[(KEY_A, b"a1")];
-        let kv3: &[([u8; 31], &[u8])] = &[(KEY_A, b"a3"), (KEY_B, b"b3")];
-        if with_genesis {
-            std::fs::write(
-                trace.join("genesis.bin"),
-                [genesis.clone(), state(GENESIS_ROOT, kv0)].concat(),
-            )
-            .unwrap();
-        }
-        let blocks = vec![
-            [&h1[..], codec_extrinsic()].concat(),
-            [&h2[..], EMPTY_EXTRINSIC].concat(),
-            [&h3[..], EMPTY_EXTRINSIC].concat(),
-        ];
-        let steps = [
-            (state(GENESIS_ROOT, kv0), state(ROOT_1, kv1)),
-            (state(ROOT_1, kv1), state(ROOT_1, kv1)),
-            (state(ROOT_1, kv1), state(ROOT_3, kv3)),
-        ];
-        for (i, ((pre, post), block)) in steps.iter().zip(&blocks).enumerate() {
-            let data = [&pre[..], block, post].concat();
-            std::fs::write(trace.join(format!("{:08}.bin", i + 1)), data).unwrap();
-        }
-        std::fs::write(trace.join("00000001.json"), "{}").unwrap();
-        Self {
-            dir,
-            headers: vec![genesis, h1, h2, h3],
-            blocks,
-        }
-    }
-
-    fn trace_dir(&self) -> PathBuf {
-        self.dir.join("trace")
-    }
-
-    fn sock(&self) -> PathBuf {
-        self.dir.join("target.sock")
-    }
-
-    fn options(&self) -> Options {
-        Options {
-            target_sock: self.sock(),
-            spec: JamSpec::Tiny,
-            timeout: Duration::from_secs(1),
-            connect_timeout: Duration::from_secs(5),
-            link_overhead: Duration::ZERO,
-            step_period: Duration::ZERO,
-            max_steps: None,
-            verbose: false,
-        }
-    }
-}
-
-impl Drop for Fixture {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
-    }
-}
-
-/// The answer of the mock target to an `ImportBlock`.
-#[derive(Clone)]
-enum Answer {
-    Root(Hash),
-    Error(&'static str),
-    /// A message of the wrong kind.
-    PeerInfo,
-    /// Close the connection.
-    Close,
-    /// Do not answer.
-    Hang,
-}
-
-struct Mock {
-    features: u32,
-    init_root: Hash,
-    imports: Vec<Answer>,
-    /// The answer to `GetState`: key-values with their length prefix.
-    state: Vec<u8>,
-}
-
-impl Mock {
-    fn new(imports: Vec<Answer>) -> Self {
-        let mut state = Writer::new();
-        state.natural(2);
-        state.raw(&KEY_A);
-        state.bytes(b"a3");
-        state.raw(&KEY_B);
-        state.bytes(b"bad");
-        Self {
-            features: feature::ANCESTRY | feature::FORK,
-            init_root: GENESIS_ROOT,
-            imports,
-            state: state.into_inner(),
-        }
-    }
-}
-
-fn peer_info(features: u32) -> Vec<u8> {
-    let mut w = Writer::new();
-    w.u8(1);
-    w.u32(features);
-    w.raw(&[0, 8, 1, 1, 2, 3]);
-    w.string("mock");
-    frame(tag::PEER_INFO, &[&w.into_inner()])
-}
-
-/// Starts the mock target. The thread gives the messages that it received: tag and payload.
-fn spawn(sock: &Path, mock: Mock) -> JoinHandle<Vec<(u8, Vec<u8>)>> {
-    let listener = UnixListener::bind(sock).unwrap();
-    std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        let mut received = Vec::new();
-        let mut imports = mock.imports.into_iter();
-        loop {
-            let mut prefix = [0u8; 4];
-            if stream.read_exact(&mut prefix).is_err() {
-                return received;
-            }
-            let mut msg = vec![0u8; u32::from_le_bytes(prefix) as usize];
-            stream.read_exact(&mut msg).unwrap();
-            received.push((msg[0], msg[1..].to_vec()));
-            let answer = match msg[0] {
-                tag::PEER_INFO => peer_info(mock.features),
-                tag::INITIALIZE => frame(tag::STATE_ROOT, &[&mock.init_root]),
-                tag::GET_STATE => frame(tag::STATE, &[&mock.state]),
-                tag::IMPORT_BLOCK => match imports.next().expect("an answer for each import") {
-                    Answer::Root(root) => frame(tag::STATE_ROOT, &[&root]),
-                    Answer::Error(text) => {
-                        let mut w = Writer::new();
-                        w.string(text);
-                        frame(tag::ERROR, &[&w.into_inner()])
-                    }
-                    Answer::PeerInfo => peer_info(mock.features),
-                    Answer::Close => return received,
-                    Answer::Hang => {
-                        std::thread::sleep(Duration::from_secs(3));
-                        return received;
-                    }
-                },
-                other => panic!("unexpected tag {other}"),
-            };
-            stream.write_all(&answer).unwrap();
-        }
-    })
-}
-
-fn replay(fixture: &Fixture, mock: Mock, opts: Options) -> (Report, Vec<(u8, Vec<u8>)>) {
-    let trace = load(&fixture.trace_dir(), JamSpec::Tiny).unwrap();
-    assert!(trace.warnings.is_empty(), "{:?}", trace.warnings);
-    let handle = spawn(&fixture.sock(), mock);
-    // `run` closes the connection at its end, and the mock thread then ends.
-    let report = run(&trace, &opts).unwrap();
-    (report, handle.join().unwrap())
-}
-
-fn tags(received: &[(u8, Vec<u8>)]) -> Vec<u8> {
-    received.iter().map(|(tag, _)| *tag).collect()
-}
-
-fn steps(report: &Report) -> (u64, u64, u64, u64) {
-    let target = &report.target.as_ref().unwrap().stats;
-    (
-        report.stats.steps,
-        report.stats.imported,
-        target.steps,
-        target.imported,
-    )
-}
+use std::time::Duration;
 
 #[test]
 fn pass() {
@@ -266,7 +28,8 @@ fn pass() {
     let target = report.target.as_ref().unwrap();
     assert_eq!(target.info.app_name, "mock");
     assert!(target.stats.import_max_step >= 1);
-    assert_eq!(report.config.max_steps, 3);
+    // As polkajam-fuzz without a limit.
+    assert_eq!(report.config.max_steps, u32::MAX);
     assert_eq!(report.stats.import_mean, 0.0);
 
     // Initialize: the genesis header, the genesis key-values and an empty ancestry.
@@ -284,7 +47,7 @@ fn pass() {
     let json: serde_json::Value = serde_json::from_str(&report.to_json()).unwrap();
     assert_eq!(json["error"], serde_json::Value::Null);
     assert_eq!(json["target"]["stats"]["imported"], 2);
-    assert_eq!(json["config"]["max_steps"], 3);
+    assert_eq!(json["config"]["max_steps"], u32::MAX);
 }
 
 #[test]
@@ -344,11 +107,9 @@ fn connection_closed() {
     let fixture = Fixture::new("close", true);
     let mock = Mock::new(vec![Answer::Root(ROOT_1), Answer::Close]);
     let (report, _) = replay(&fixture, mock, fixture.options());
-    let Some(ReportError::Communication(text)) = &report.error else {
-        panic!("not a communication error: {:?}", report.error);
-    };
-    assert!(text.starts_with("IO error: "), "{text}");
-    assert!(text.ends_with(" (potential target crash)"), "{text}");
+    // The text of polkajam-fuzz, from tokio.
+    let text = "IO error: early eof (potential target crash)".to_string();
+    assert_eq!(report.error, Some(ReportError::Communication(text)));
     // The target statistics do not count the step without an answer.
     assert_eq!(steps(&report), (2, 1, 1, 1));
 }
@@ -363,6 +124,27 @@ fn timeout() {
 }
 
 #[test]
+fn slow_answer() {
+    // The timeout limits the read of the whole payload, not each read: 33 bytes at 50 ms are
+    // more than the timeout of 1 s.
+    let fixture = Fixture::new("slow", true);
+    let slow = Answer::Drip(Box::new(Answer::Root(ROOT_1)), Duration::from_millis(50));
+    let (report, _) = replay(&fixture, Mock::new(vec![slow]), fixture.options());
+    let text = "Timeout waiting for peer (potential target crash)".to_string();
+    assert_eq!(report.error, Some(ReportError::Communication(text)));
+
+    // 37 bytes at 5 ms come in time.
+    let fixture = Fixture::new("slow-ok", true);
+    let answers = vec![
+        Answer::Drip(Box::new(Answer::Root(ROOT_1)), Duration::from_millis(5)),
+        Answer::Error("bad block"),
+        Answer::Root(ROOT_3),
+    ];
+    let (report, _) = replay(&fixture, Mock::new(answers), fixture.options());
+    assert_eq!(report.error, None);
+}
+
+#[test]
 fn unexpected_message() {
     let fixture = Fixture::new("unexpected", true);
     let mock = Mock::new(vec![Answer::PeerInfo]);
@@ -370,6 +152,86 @@ fn unexpected_message() {
     let text = "Unexpected response".to_string();
     assert_eq!(report.error, Some(ReportError::Communication(text)));
     assert_eq!(steps(&report), (1, 1, 0, 0));
+
+    // A message that only the fuzzer sends.
+    let fixture = Fixture::new("unexpected-get-state", true);
+    let get_state = [&[tag::GET_STATE][..], &[0; 32]].concat();
+    let mock = Mock::new(vec![Answer::Raw(get_state)]);
+    let (report, _) = replay(&fixture, mock, fixture.options());
+    let text = "Unexpected response".to_string();
+    assert_eq!(report.error, Some(ReportError::Communication(text)));
+}
+
+/// Replays the fixture with an answer to step 2, where the trace expects an import failure.
+/// Gives the report error.
+fn answer_to_failure_step(name: &str, answer: Answer) -> Option<ReportError> {
+    let fixture = Fixture::new(name, true);
+    let mock = Mock::new(vec![Answer::Root(ROOT_1), answer, Answer::Root(ROOT_3)]);
+    let (report, _) = replay(&fixture, mock, fixture.options());
+    report.error
+}
+
+#[test]
+fn malformed_messages() {
+    // As polkajam-fuzz: a message that does not decode ends the replay, also where an `Error`
+    // is the right answer.
+    let failure = Some(ReportError::Communication(
+        "IO error: Failed to decode message (potential target crash)".into(),
+    ));
+    let cases = [
+        // An error text that is not UTF-8.
+        ("utf8", vec![tag::ERROR, 0x02, 0xff, 0xfe]),
+        // A length prefix that is longer than necessary: 0x80 0x03 for 3.
+        ("canonical", vec![tag::ERROR, 0x80, 0x03, b'b', b'a', b'd']),
+        // An unknown tag.
+        ("tag", vec![6]),
+        // A state root that is too short.
+        ("short", vec![tag::STATE_ROOT, 0x11]),
+    ];
+    for (name, msg) in cases {
+        assert_eq!(
+            answer_to_failure_step(name, Answer::Raw(msg)),
+            failure,
+            "{name}"
+        );
+    }
+    // The same error text, well formed, passes.
+    let ok = [&[tag::ERROR, 0x03][..], b"bad"].concat();
+    assert_eq!(answer_to_failure_step("well-formed", Answer::Raw(ok)), None);
+}
+
+#[test]
+fn state_diff_without_target_state() {
+    // The target closes the connection at GetState: the report has only the roots.
+    let fixture = Fixture::new("no-state", true);
+    let wrong = [0xee; 32];
+    let mock = Mock {
+        state: None,
+        ..Mock::new(vec![Answer::Root(wrong)])
+    };
+    let (report, received) = replay(&fixture, mock, fixture.options());
+    assert_eq!(tags(&received), [0, 1, 3, 4]);
+    let Some(ReportError::StateDiff(diff)) = &report.error else {
+        panic!("not a state diff: {:?}", report.error);
+    };
+    assert_eq!((diff.roots.exp, diff.roots.got), (ROOT_1, wrong));
+    assert!(diff.keyvals.is_empty());
+}
+
+#[test]
+fn local_fatal() {
+    // The step file changes after the load, so the replay cannot read the expected state.
+    let fixture = Fixture::new("fatal", true);
+    let trace = load(&fixture.trace_dir(), JamSpec::Tiny).unwrap();
+    let step = fixture.trace_dir().join("00000001.bin");
+    std::fs::write(&step, [0xff; 8]).unwrap();
+    let handle = spawn(&fixture.sock(), Mock::new(vec![Answer::Root([0xee; 32])]));
+    let report = run(&trace, &fixture.options()).unwrap();
+    assert_eq!(tags(&handle.join().unwrap()), [0, 1, 3]);
+    let Some(ReportError::LocalFatal(text)) = &report.error else {
+        panic!("not a local fatal error: {:?}", report.error);
+    };
+    assert!(text.contains("00000001.bin"), "{text}");
 }
 
 #[test]
@@ -442,7 +304,7 @@ fn report_encoding() {
     let mut r = Reader::new(&data);
     assert_eq!(r.string().unwrap(), ""); // seed
     assert_eq!(r.u8().unwrap(), 0); // jam_spec tiny
-    assert_eq!(r.u32().unwrap(), 3); // max_steps
+    assert_eq!(r.u32().unwrap(), u32::MAX); // max_steps
     r.skip(2).unwrap(); // safrole, disputes
     assert_eq!((r.u8().unwrap(), r.u8().unwrap()), (255, 255)); // profile, fuzzy_profile
     assert_eq!(r.u32().unwrap(), 5); // max_work_items

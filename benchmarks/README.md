@@ -89,11 +89,17 @@ Performance testing is currently run on the public jam-test-vectors traces to
 allow easy reproduction and optimization. We plan to provide test traces that
 target more aggressively the PVM in future testing cycles.
 
-Current categories:
+Current categories (see the jam-test-vectors
+[traces README](https://github.com/jam-conformance/jam-test-vectors/blob/master/traces/README.md)):
 - `fallback`: No work reports. No safrole.
 - `safrole`: No work reports. Safrole enabled.
 - `storage`: At most 6 storage-related work items per report. No Safrole.
 - `storage_light`: like `storage` but with at most 1 work item per report.
+- `preimages`: At most 6 preimage-related work items per report. No Safrole.
+- `preimages_light`: like `preimages` but with at most 1 work item per report.
+- `fuzzy`: The fuzzy service with a random profile. At most 6 work items per report. No Safrole.
+- `fuzzy_light`: The fuzzy service with an empty profile. At most 1 work item per report. No
+  Safrole.
 
 ## Report Structure
 
@@ -144,11 +150,12 @@ just bench <target> <jam-test-vectors>/traces 0.8.1
 The recipe writes `<gp>/<target>/<category>.json` for each category that the target passes. It
 keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
 
-To replay one category against a target that already listens on a Unix socket:
+To replay one category against a target that already listens on a Unix socket, from
+`benchmarks/`:
 
 ```sh
 cargo build --release --manifest-path ../replay/Cargo.toml
-../replay/target/release/jam-replay -d jam-test-vectors/traces/storage --spec tiny \
+../replay/target/release/jam-replay -d <jam-test-vectors>/traces/storage --spec tiny \
     --target-sock /tmp/jam_fuzz/fuzz.sock -o report --bench-out 0.8.1/<target>/storage.json
 ```
 

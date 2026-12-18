@@ -108,7 +108,12 @@ def main():
     num_targets = len(target_names)
     test_failures = {}
     for tid in test_ids:
-        failed = sum(1 for name in target_names if targets[name].get(tid) != "\U0001f7e2")
+        # 👽: jam-replay did not replay the trace. The cell tells nothing about the target.
+        failed = sum(
+            1
+            for name in target_names
+            if targets[name].get(tid) not in ("\U0001f7e2", "\U0001f47d")
+        )
         test_failures[tid] = str(failed)
 
     stats_width = max(len("failures"), max(len(v) for v in test_failures.values()))

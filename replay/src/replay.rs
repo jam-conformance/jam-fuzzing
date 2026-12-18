@@ -21,7 +21,8 @@ use std::{
 pub struct Options {
     pub target_sock: PathBuf,
     pub spec: JamSpec,
-    /// The limit of each read and write.
+    /// The limit of each write, and of each read of a part of an answer (the length prefix,
+    /// then the payload).
     pub timeout: Duration,
     /// The time to wait for the socket of the target.
     pub connect_timeout: Duration,
@@ -51,7 +52,11 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
     handshake(&local_info, &target_info)?;
 
     let steps = &trace.steps[..opts.max_steps.unwrap_or(usize::MAX).min(trace.steps.len())];
-    let config = ReportConfig::new(opts.spec, steps.len() as u32);
+    // As polkajam-fuzz: the limit of the run, u32::MAX without a limit.
+    let max_steps = opts
+        .max_steps
+        .map_or(u32::MAX, |n| n.try_into().unwrap_or(u32::MAX));
+    let config = ReportConfig::new(opts.spec, max_steps);
 
     let init = &trace.init;
     match conn.request(&init.frame) {

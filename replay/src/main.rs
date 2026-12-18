@@ -6,7 +6,11 @@ use jam_replay::{
     trace::{self, Expect, Trace},
     Error,
 };
-use std::{path::PathBuf, process::ExitCode, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    process::ExitCode,
+    time::Duration,
+};
 
 /// Replays a JAM trace against a fuzzer protocol target. Writes the same report as polkajam-fuzz
 /// in trace mode.
@@ -44,12 +48,13 @@ struct Cli {
     #[arg(long, value_name = "FILE")]
     bench_out: Option<PathBuf>,
 
-    /// Timeout of a target answer, in seconds
-    #[arg(long, default_value_t = 30)]
+    /// Timeout of the read of each part of a target answer (the length prefix, then the payload),
+    /// in seconds, as polkajam-fuzz
+    #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u64).range(1..))]
     timeout: u64,
 
     /// Time to wait for the target socket, in seconds
-    #[arg(long, default_value_t = 60)]
+    #[arg(long, default_value_t = 60, value_parser = clap::value_parser!(u64).range(1..))]
     connect_timeout: u64,
 
     /// Time to subtract from each import time, in microseconds (polkajam-fuzz uses 500)
@@ -96,10 +101,7 @@ fn main() -> ExitCode {
     let trace = match trace::load(&cli.trace_dir, cli.spec) {
         Ok(trace) => trace,
         Err(e) => {
-            eprintln!(
-                "Error: the trace does not load with spec {} and GP {GP_VERSION}: {e}",
-                cli.spec.name()
-            );
+            eprintln!("Error: the trace does not load: {e}");
             return ExitCode::from(EXIT_NO_REPLAY);
         }
     };
@@ -144,22 +146,9 @@ fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
     };
     let report = replay::run(&trace, &opts)?;
 
-    std::fs::create_dir_all(&cli.report_dir)
-        .map_err(|e| format!("Unable to create {}: {e}", cli.report_dir.display()))?;
-    for (name, data) in [
-        ("report.bin", report.encode()),
-        ("report.json", report.to_json().into()),
-    ] {
-        let path = cli.report_dir.join(name);
-        std::fs::write(&path, data)
-            .map_err(|e| format!("Unable to write {}: {e}", path.display()))?;
-    }
-    print_report(&report);
-
-    if report.error.is_some() {
-        return Ok(ExitCode::from(EXIT_FAIL));
-    }
-    if let (Some(path), Some(target)) = (&cli.bench_out, &report.target) {
+    // Write the benchmark file first: after a report file exists, the exit status must come from
+    // the report.
+    if let (None, Some(path), Some(target)) = (&report.error, &cli.bench_out, &report.target) {
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
             std::fs::create_dir_all(dir)
                 .map_err(|e| format!("Unable to create {}: {e}", dir.display()))?;
@@ -168,7 +157,32 @@ fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
             .map_err(|e| format!("Unable to write {}: {e}", path.display()))?;
         println!("Benchmark: {}", path.display());
     }
+    write_report(&report, &cli.report_dir)?;
+    print_report(&report);
+
+    if report.error.is_some() {
+        return Ok(ExitCode::from(EXIT_FAIL));
+    }
     Ok(ExitCode::SUCCESS)
+}
+
+/// Writes report.bin and report.json. When a write fails, removes both files: the run then has
+/// no report.
+fn write_report(report: &Report, dir: &Path) -> Result<(), Error> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("Unable to create {}: {e}", dir.display()))?;
+    let files = [
+        (dir.join("report.bin"), report.encode()),
+        (dir.join("report.json"), report.to_json().into_bytes()),
+    ];
+    for (path, data) in &files {
+        if let Err(e) = std::fs::write(path, data) {
+            for (path, _) in &files {
+                let _ = std::fs::remove_file(path);
+            }
+            return Err(format!("Unable to write {}: {e}", path.display()).into());
+        }
+    }
+    Ok(())
 }
 
 fn print_report(report: &Report) {

@@ -50,8 +50,8 @@ of the GP version in [registry/gp-versions.json](../registry/gp-versions.json).
 | `--target-sock` | `/tmp/jam_fuzz/fuzz.sock` | The Unix socket of the target |
 | `-o`, `--report-dir` | `.` | The folder for `report.bin` and `report.json` |
 | `--bench-out <file>` | | Also write the target info and statistics (a benchmark file) to this file, when the target passes the trace |
-| `--timeout` | 30 | The timeout of a target answer, in seconds |
-| `--connect-timeout` | 60 | The time to wait for the socket of the target, in seconds |
+| `--timeout` | 30 | The timeout of each part of a target answer (the length prefix, then the payload), and of each write, in seconds. 1 or more |
+| `--connect-timeout` | 60 | The time to wait for the socket of the target, in seconds. 1 or more |
 | `--link-overhead` | 0 | The time to subtract from each import time, in microseconds. `polkajam-fuzz` uses 500 |
 | `--step-period` | 0 | The minimum time between the start of two steps, in milliseconds. `polkajam-fuzz` uses 1000 |
 | `--max-steps` | all steps | Replay only this number of steps |
@@ -65,8 +65,9 @@ of the GP version in [registry/gp-versions.json](../registry/gp-versions.json).
 | 2 | No report: the connection, the handshake or `Initialize` fails |
 | 3 | No replay: an argument is wrong, or the trace does not load. The run tells nothing about the target |
 
-A trace does not load when its files are not complete, or when its spec or GP version is not the
-spec or GP version of the run.
+A trace does not load when a file does not decode to its last byte, for example a file that is not
+complete. A block of another GP version usually does not decode. The program also checks the spec:
+the authorizer queue in the initial state has a fixed size for each spec.
 
 ## With fuzz-workflow.py
 
@@ -76,12 +77,17 @@ In trace mode, `--replayer jam-replay` replaces `polkajam-fuzz`. From `scripts/`
 ./fuzz-workflow.py -t all --source trace --replayer jam-replay --skip-get --parallel
 ```
 
-- The script builds the program with cargo, unless `JAM_REPLAY_BIN` gives the path of a binary.
+- The script builds the program with cargo, unless `JAM_REPLAY_BIN` gives a binary (a path, or a
+  name in `PATH`).
 - Without `--gp-version`, the script takes the GP version from `jam-replay --version`. When
   `--gp-version` gives a different version, the script stops before it starts a target.
 - `--config` is a `polkajam-fuzz` file. The script refuses it with `--replayer jam-replay`.
 - The exit status gives the summary symbol: 0 is 🟢, 1 is 🔴, 2 is 💀 and 3 is 👽. Thus a wrong
   `--spec` gives 👽, not 💀. The replayer log of the trace shows the load error.
+- The program writes its report to `sessions/<id>/replay/<trace>/`. The script uses the report
+  only for exit status 1.
+- The script gives no step period and no link overhead, thus the steps follow each other with no
+  pause. `polkajam-fuzz` waits 1000 ms between two steps.
 - A target that closes the connection at `Initialize` gives 💀. With `polkajam-fuzz`, a trace
   with `genesis.bin` gives ⚪ in this case.
 
@@ -91,11 +97,17 @@ In trace mode, `--replayer jam-replay` replaces `polkajam-fuzz`. From `scripts/`
   ancestry. The handshake is strict: the target must announce each feature of the program.
 - The trace gives the expected result of each step. When the pre-state root and the post-state
   root are equal, the import must fail. Else the target must give the post-state root.
+- A step without states (only a block, or two null roots) has no expected result. The program
+  accepts each answer of the target for such a step, and gives a warning at load.
 - When the state root of the target is different, the program gets the target state with
   `GetState`. The report then has the state difference. Without the target state, the report has
   only the two roots.
 - `polkajam-fuzz` compares the target with its own import of the block. `jam-replay` compares the
-  target with the trace. For a valid trace, the two give the same result.
+  target with the trace. For a valid trace with states in each step, the two give the same
+  result.
+- The decode of the target messages is as strict as in `polkajam-fuzz`. A message that does not
+  decode stops the replay with the `communication` error of `polkajam-fuzz`. Examples: a string
+  that is not UTF-8, a length prefix that is longer than necessary, or an unknown tag.
 - When the trace expects an import failure and the target imports the block, the `exp` of
   `import_result_diff` is `error`. `polkajam-fuzz` writes the text of its own import error, but
   the trace does not keep this text.
@@ -106,8 +118,9 @@ In trace mode, `--replayer jam-replay` replaces `polkajam-fuzz`. From `scripts/`
 - The statistics use the same computation as `polkajam-fuzz`.
 - The `stats` field of the report is the trace side. It counts the steps and the imports that the
   trace expects. Its import times are 0, because the program imports no block.
-- The `config` field has the source `trace`, no seed and no mutations. The other fields have the
-  default values of `polkajam-fuzz`. Its `version` is `jam-replay <version>`.
+- The `config` field has the source `trace`, no seed and no mutations. `max_steps` is the value of
+  `--max-steps`, else 4294967295, as in `polkajam-fuzz`. The other fields have the default values
+  of `polkajam-fuzz`. Its `version` is `jam-replay <version>`.
 
 ## GP Version
 
@@ -131,13 +144,14 @@ A trace of an archived GP version needs `polkajam-fuzz`.
 From `replay/`:
 
 ```sh
-cargo test --release
-cargo clippy --release --all-targets
+cargo test
+cargo clippy --all-targets
 ```
 
 The tests:
 
 - Decode the codec blocks of jam-test-vectors. Each list of a block has at least one item in one
   of these blocks, and the tests check where the header stops.
-- Replay a small synthetic trace against a mock target, one test for each outcome of the report.
-- Run the binary and check each exit status.
+- Replay a small synthetic trace against a mock target, one test for each outcome of the report
+  and for each kind of malformed answer.
+- Run the binary against the mock target and check each exit status.

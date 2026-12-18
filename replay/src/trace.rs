@@ -6,7 +6,7 @@
 
 use crate::{
     block::{read_block, read_header, JamSpec},
-    codec::{Reader, Writer},
+    codec::{DecodeError, Reader, Writer},
     protocol::{frame, tag},
     Error,
 };
@@ -157,11 +157,48 @@ fn read_file(path: &Path) -> Result<Vec<u8>, Error> {
     std::fs::read(path).map_err(|e| format!("Unable to read {}: {e}", path.display()).into())
 }
 
-/// Whether `name` names a step file: 8 digits, then `.bin`.
+/// Whether `name` names a step file: 8 digits, then `.bin`. The same rule as polkajam-fuzz.
 fn is_step_file(name: &str) -> bool {
-    name.len() == 12
-        && name.ends_with(".bin")
+    name.ends_with(".bin")
+        && name.len() >= 12
         && name.as_bytes()[..8].iter().all(u8::is_ascii_digit)
+}
+
+/// A load error of a file that does not decode.
+fn decode_error(path: &Path, e: DecodeError) -> Error {
+    format!(
+        "{}: {e}. The cause can be a trace of another spec or GP version",
+        path.display()
+    )
+    .into()
+}
+
+/// The state key of the authorizer queue.
+const AUTH_QUEUE_KEY: [u8; 31] = {
+    let mut key = [0; 31];
+    key[0] = 2;
+    key
+};
+
+/// Checks the spec with the size of the authorizer queue in the initial state. Only the tickets
+/// mark and the assurances of a block show the spec, and many traces have neither.
+fn check_spec(init: &Init, spec: JamSpec) -> Result<(), Error> {
+    let state = keyvals(init.keyvals()).map_err(|e| decode_error(&init.path, e))?;
+    if let Some((_, value)) = state.iter().find(|(key, _)| *key == AUTH_QUEUE_KEY) {
+        let expected = spec.authorizer_queue_bytes();
+        if value.len() != expected {
+            return Err(format!(
+                "{}: the authorizer queue has {} bytes, but spec {} has {expected}. The trace is \
+                 not a {} trace",
+                init.path.display(),
+                value.len(),
+                spec.name(),
+                spec.name()
+            )
+            .into());
+        }
+    }
+    Ok(())
 }
 
 fn initialize_frame(header: &[u8], keyvals: &[u8]) -> (Vec<u8>, Range<usize>) {
@@ -205,7 +242,7 @@ pub fn load(dir: &Path, spec: JamSpec) -> Result<Trace, Error> {
             }
             Ok((header, state))
         };
-        let (header, state) = decode().map_err(|e| format!("{}: {e}", genesis_path.display()))?;
+        let (header, state) = decode().map_err(|e| decode_error(&genesis_path, e))?;
         let (frame, keyvals) = initialize_frame(header, state.keyvals);
         init = Some(Init {
             path: genesis_path,
@@ -219,7 +256,7 @@ pub fn load(dir: &Path, spec: JamSpec) -> Result<Trace, Error> {
     for name in names {
         let path = dir.join(&name);
         let data = read_file(&path)?;
-        let step = decode_step(&data, spec).map_err(|e| format!("{}: {e}", path.display()))?;
+        let step = decode_step(&data, spec).map_err(|e| decode_error(&path, e))?;
         let header_hash = blake2b_256(step.block.header);
         if init.is_none() {
             // No genesis: start from the post-state of the first step, as polkajam-fuzz does.
@@ -260,6 +297,15 @@ pub fn load(dir: &Path, spec: JamSpec) -> Result<Trace, Error> {
     }
 
     let init = init.ok_or_else(|| format!("{}: no genesis.bin and no step file", dir.display()))?;
+    check_spec(&init, spec)?;
+
+    let unchecked = steps.iter().filter(|s| s.expect == Expect::Unknown).count();
+    if unchecked > 0 {
+        warnings.push(format!(
+            "steps without state roots: {unchecked}. For these steps, jam-replay accepts each \
+             answer of the target, but polkajam-fuzz compares it with its own import"
+        ));
+    }
 
     // A block must build on the initial block or on an earlier block of the trace. When it does
     // not, the spec is probably wrong.
@@ -288,6 +334,7 @@ mod tests {
     #[test]
     fn step_file_names() {
         assert!(is_step_file("00000001.bin"));
+        assert!(is_step_file("123456789.bin"));
         assert!(!is_step_file("genesis.bin"));
         assert!(!is_step_file("report.bin"));
         assert!(!is_step_file("00000001.json"));

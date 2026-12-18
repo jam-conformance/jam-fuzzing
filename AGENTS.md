@@ -51,9 +51,12 @@ a `README.md` with the full details. Read it before you change that directory.
   `polkajam-fuzz` from `PATH`. `polkajam-fuzz --version` prints the GP version, for example
   `(GP 0.8.1)`. The scripts use this version, unless `--gp-version` gives a different one. When
   `--version` gives no GP version, they use the `current` version of `registry/gp-versions.json`.
-  Without `--gp-version`, the scripts stop when they do not find the binary.
+  Without `--gp-version`, the scripts stop when they do not find the binary. Trace mode with
+  `--replayer jam-replay` does not need `polkajam-fuzz`: the GP version is the version of
+  `jam-replay --version`.
 - Docker, for the target images.
-- Stable Rust, for `replay/` only.
+- Stable Rust, for `replay/` only: `--replayer jam-replay` without `JAM_REPLAY_BIN`, and
+  `just bench`.
 - For the webapp only: `pip install -r webapp/requirements.txt`, or `webapp/install.sh`.
 
 Run the scripts from `scripts/`. `fuzz-workflow.py` writes `targets/` and `sessions/` in the current
@@ -110,8 +113,8 @@ The `justfile` has the recipes `download`, `explore`, `replay`, `conformance` an
 - A trace folder has step files `NNNNNNNN.bin` and `NNNNNNNN.json`, and can have `genesis.bin`.
 - A trace folder does not record its spec. Its report does: `jam_spec` in `report.json`. The traces
   from before the `fuzz` spec are `tiny` traces. `fuzz-workflow.py` takes the spec of the GP
-  version, so give `--spec` only to override it. A replay with the wrong spec fails at
-  `Initialize`.
+  version, so give `--spec` only to override it. With `polkajam-fuzz`, a replay with the wrong
+  spec fails at `Initialize`. `jam-replay` finds the wrong spec at load and exits with 3 (👽).
 - A local run (not a trace replay) passes only with no `error` and `stats.steps` equal to
   `config.max_steps`. A run that stops early has no `error` too, but it is not a pass.
 - A report folder exists only for a trace that the target fails. `fuzz-workflow.py` does not

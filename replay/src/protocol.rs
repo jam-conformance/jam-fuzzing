@@ -174,7 +174,10 @@ impl Message {
                 Message::State(r.since(start).to_vec())
             }
             tag::ERROR => Message::Error(r.string()?),
-            other => Message::Other(other),
+            // Messages that only the fuzzer sends. As polkajam-fuzz, an unknown tag is a decode
+            // failure.
+            other @ (tag::INITIALIZE | tag::IMPORT_BLOCK | tag::GET_STATE) => Message::Other(other),
+            _ => return Err(r.error("unknown message tag")),
         })
     }
 }
@@ -222,36 +225,74 @@ impl CommError {
 /// The connection to the target.
 pub struct Connection {
     stream: UnixStream,
+    timeout: Duration,
     buf: Vec<u8>,
 }
 
 impl Connection {
     /// Connects to the socket. Tries again until `connect_timeout` ends, because the target can
-    /// still be starting. `timeout` limits each read and write.
+    /// still be starting. `timeout` limits the read of the length prefix and the read of the
+    /// payload of each answer, and each write.
     pub fn connect(
         path: &Path,
         connect_timeout: Duration,
         timeout: Duration,
     ) -> Result<Self, CommError> {
-        let deadline = Instant::now() + connect_timeout;
+        // Without a representable deadline, try until the connection is made.
+        let deadline = Instant::now().checked_add(connect_timeout);
         let stream = loop {
             match UnixStream::connect(path) {
                 Ok(stream) => break stream,
-                Err(e) if Instant::now() >= deadline => return Err(CommError::Io(e)),
+                Err(e) if deadline.is_some_and(|d| Instant::now() >= d) => {
+                    return Err(CommError::Io(e))
+                }
                 Err(_) => std::thread::sleep(Duration::from_millis(100)),
             }
         };
-        stream.set_read_timeout(Some(timeout))?;
         stream.set_write_timeout(Some(timeout))?;
         Ok(Self {
             stream,
+            timeout,
             buf: Vec::new(),
         })
     }
 
+    /// Fills `buf` before the timeout ends, as `timeout(read_exact)` of polkajam-fuzz. A read
+    /// timeout of the socket limits only one read, so each read gets the time that remains.
+    fn read_exact(
+        stream: &mut UnixStream,
+        mut buf: &mut [u8],
+        timeout: Duration,
+    ) -> Result<(), CommError> {
+        let deadline = Instant::now().checked_add(timeout);
+        while !buf.is_empty() {
+            let remaining = match deadline {
+                Some(deadline) => deadline.saturating_duration_since(Instant::now()),
+                None => timeout,
+            };
+            if remaining.is_zero() {
+                return Err(CommError::Timeout);
+            }
+            stream.set_read_timeout(Some(remaining))?;
+            match stream.read(buf) {
+                // The text of tokio, which polkajam-fuzz uses.
+                Ok(0) => {
+                    return Err(CommError::Io(io::Error::new(
+                        io::ErrorKind::UnexpectedEof,
+                        "early eof",
+                    )))
+                }
+                Ok(n) => buf = &mut buf[n..],
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+        Ok(())
+    }
+
     fn recv(&mut self) -> Result<(), CommError> {
         let mut prefix = [0u8; 4];
-        self.stream.read_exact(&mut prefix)?;
+        Self::read_exact(&mut self.stream, &mut prefix, self.timeout)?;
         let len = u32::from_le_bytes(prefix);
         if len > MAX_MESSAGE_SIZE {
             return Err(CommError::Io(io::Error::new(
@@ -260,8 +301,7 @@ impl Connection {
             )));
         }
         self.buf.resize(len as usize, 0);
-        self.stream.read_exact(&mut self.buf)?;
-        Ok(())
+        Self::read_exact(&mut self.stream, &mut self.buf, self.timeout)
     }
 
     fn decode(&self) -> Result<Message, CommError> {
