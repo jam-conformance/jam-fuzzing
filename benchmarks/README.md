@@ -150,6 +150,11 @@ just bench <target> <jam-test-vectors>/traces 0.8.1
 The recipe writes `<gp>/<target>/<category>.json` for each category that the target passes. It
 keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
 
+- The recipe stops before the first category when `<gp>` is not the GP version of `jam-replay`.
+- When the target fails a category, the recipe deletes the file of an earlier run.
+- When `jam-replay` does not replay a category (exit status 3), the file of an earlier run does
+  not change.
+
 To replay one category against a target that already listens on a Unix socket, from
 `benchmarks/`:
 

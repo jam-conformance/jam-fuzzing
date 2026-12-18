@@ -23,9 +23,16 @@ bench target traces gp:
     # Writes ../benchmarks/<gp>/<target>/<category>.json for each passed category.
     # The reports and the target logs go to sessions/bench-<target>/.
     set -uo pipefail
+    replay=(cargo run --release --quiet --manifest-path ../replay/Cargo.toml --)
+    cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
+    # jam-replay reads only the traces of its own GP version.
+    version=$("${replay[@]}" --version) || exit 2
+    if [[ "$version" != *"(GP {{gp}})"* ]]; then
+        echo "Error: GP {{gp}} is not the GP version of $version" >&2
+        exit 2
+    fi
     out="sessions/bench-{{target}}"
     mkdir -p "$out"
-    cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
     shopt -s nullglob
     dirs=("{{traces}}"/*/)
     if [ "${#dirs[@]}" -eq 0 ]; then
@@ -36,17 +43,33 @@ bench target traces gp:
     for dir in "${dirs[@]}"; do
         category=$(basename "$dir")
         bench="../benchmarks/{{gp}}/{{target}}/$category.json"
-        # A category that fails must not keep the file of an earlier run.
-        rm -f "$bench"
+        new="$out/$category.json"
+        rm -f "$new"
         data=$(mktemp -d /tmp/jam_bench.XXXXXX)
         JAM_FUZZ_DATA_PATH="$data" ./target.py --spec tiny run "{{target}}" \
             --container-name "bench-{{target}}-$category" > "$out/$category.log" 2>&1 &
         pid=$!
-        cargo run --release --quiet --manifest-path ../replay/Cargo.toml -- \
-            -d "$dir" --spec tiny --target-sock "$data/fuzz.sock" -o "$out/$category" \
-            --bench-out "$bench" || status=1
+        "${replay[@]}" -d "$dir" --spec tiny --target-sock "$data/fuzz.sock" -o "$out/$category" \
+            --bench-out "$new"
+        code=$?
         kill "$pid"
         wait "$pid"
         rm -rf "$data" 2>/dev/null
+        case "$code" in
+            0)
+                mkdir -p "$(dirname "$bench")"
+                mv "$new" "$bench"
+                ;;
+            3)
+                # The category was not replayed: the run tells nothing about the target.
+                echo "Warning: $category was not replayed. $bench does not change." >&2
+                status=1
+                ;;
+            *)
+                # The target fails the category: an earlier file is not valid now.
+                rm -f "$bench"
+                status=1
+                ;;
+        esac
     done
     exit "$status"
