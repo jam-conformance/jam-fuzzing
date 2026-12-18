@@ -405,7 +405,8 @@ def parse_command_line_args():
 
     args = parser.parse_args()
     if args.replayer == "jam-replay":
-        if args.source != "trace":
+        # --list-targets replays nothing: it only needs the GP version of jam-replay.
+        if args.source != "trace" and not args.list_targets:
             print("Error: --replayer jam-replay works only with --source trace")
             exit(1)
         if args.config:

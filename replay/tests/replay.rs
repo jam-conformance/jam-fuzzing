@@ -219,19 +219,19 @@ fn state_diff_without_target_state() {
 }
 
 #[test]
-fn local_fatal() {
-    // The step file changes after the load, so the replay cannot read the expected state.
-    let fixture = Fixture::new("fatal", true);
+fn unreadable_expected_state() {
+    // The step file changes after the load, so the replay cannot read the expected state. The
+    // report keeps the fault that it knows: the two roots.
+    let fixture = Fixture::new("unreadable", true);
     let trace = load(&fixture.trace_dir(), JamSpec::Tiny).unwrap();
     let step = fixture.trace_dir().join("00000001.bin");
     std::fs::write(&step, [0xff; 8]).unwrap();
-    let handle = spawn(&fixture.sock(), Mock::new(vec![Answer::Root([0xee; 32])]));
+    let wrong = [0xee; 32];
+    let handle = spawn(&fixture.sock(), Mock::new(vec![Answer::Root(wrong)]));
     let report = run(&trace, &fixture.options()).unwrap();
+    // No GetState: the replay has no expected state to compare.
     assert_eq!(tags(&handle.join().unwrap()), [0, 1, 3]);
-    let Some(ReportError::LocalFatal(text)) = &report.error else {
-        panic!("not a local fatal error: {:?}", report.error);
-    };
-    assert!(text.contains("00000001.bin"), "{text}");
+    assert_eq!(report.error, Some(ReportError::root_diff(ROOT_1, wrong)));
 }
 
 #[test]

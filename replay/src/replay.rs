@@ -20,8 +20,8 @@ use std::{
 pub struct Options {
     pub target_sock: PathBuf,
     pub spec: JamSpec,
-    /// The limit of each write, and of each read of a part of an answer (the length prefix,
-    /// then the payload).
+    /// The limit of each read of a part of an answer (the length prefix, then the payload). A
+    /// write fails only when the target reads no data for this time.
     pub timeout: Duration,
     /// The time to wait for the socket of the target.
     pub connect_timeout: Duration,
@@ -111,7 +111,7 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
                 let duration = elapsed.saturating_sub(opts.link_overhead);
                 target.update(Some(duration));
                 if opts.verbose {
-                    println!(
+                    outln!(
                         "{step_name}: imported in {:.3} ms",
                         duration.as_secs_f64() * 1e3
                     );
@@ -122,7 +122,11 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
                             Ok(keyvals) => {
                                 state_diff(&mut conn, &step.header_hash, exp, &keyvals, root)
                             }
-                            Err(e) => ReportError::LocalFatal(e.to_string()),
+                            // The roots already show the fault of the target.
+                            Err(e) => {
+                                errln!("Warning: {e}. The report has only the state roots");
+                                ReportError::root_diff(exp, root)
+                            }
                         });
                     }
                     Expect::Failure => {
@@ -137,7 +141,7 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
             Ok((Message::Error(text), _)) => {
                 target.update(None);
                 if opts.verbose {
-                    println!("{step_name}: rejected: {text}");
+                    outln!("{step_name}: rejected: {text}");
                 }
                 if let Expect::Root(_) = step.expect {
                     error = Some(ReportError::ImportResultDiff(ImportDiff {
@@ -176,9 +180,10 @@ fn handshake(local: &PeerInfo, target: &PeerInfo) -> Result<(), Error> {
         .into());
     }
     if target.jam_version != local.jam_version {
-        eprintln!(
+        errln!(
             "Warning: JAM version mismatch: local {}, target {}",
-            local.jam_version, target.jam_version
+            local.jam_version,
+            target.jam_version
         );
     }
     let missing = local.fuzz_features & !target.fuzz_features;
@@ -208,7 +213,7 @@ fn state_diff(
                 .unwrap_or_else(|_| ReportError::root_diff(exp_root, got_root))
         }
         Ok(_) | Err(_) => {
-            eprintln!("Warning: unable to get the target state");
+            errln!("Warning: unable to get the target state");
             ReportError::root_diff(exp_root, got_root)
         }
     }

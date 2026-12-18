@@ -141,9 +141,11 @@ git clone --depth 1 --branch <tag> https://github.com/jam-conformance/jam-test-v
 
 The `bench` recipe of `scripts/justfile` replays each category folder for one Docker target. It
 starts the target with `target.py run` for each category. Remove the folders of the categories
-that you do not want. From `scripts/`:
+that you do not want. Download the target first: `target.py run` does not download it. From
+`scripts/`:
 
 ```sh
+./target.py get <target>
 just bench <target> <jam-test-vectors>/traces 0.8.1
 ```
 
@@ -161,7 +163,8 @@ To replay one category against a target that already listens on a Unix socket, f
 ```sh
 cargo build --release --manifest-path ../replay/Cargo.toml
 ../replay/target/release/jam-replay -d <jam-test-vectors>/traces/storage --spec tiny \
-    --target-sock /tmp/jam_fuzz/fuzz.sock -o report --bench-out 0.8.1/<target>/storage.json
+    --target-sock /tmp/jam_fuzz/fuzz.sock -o ../scripts/sessions/bench-<target>/storage \
+    --bench-out 0.8.1/<target>/storage.json
 ```
 
 The recipe uses the default time values of `jam-replay`: no step period and no link overhead.

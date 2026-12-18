@@ -1,6 +1,7 @@
 use clap::Parser;
 use jam_replay::{
     block::{JamSpec, GP_VERSION},
+    errln, outln,
     replay::{self, Options},
     report::Report,
     trace::{self, Expect, Trace},
@@ -17,7 +18,8 @@ use std::{
 /// Exit status:
 ///   0  the target passes the trace
 ///   1  the report has an error
-///   2  no report: the connection, the handshake or Initialize fails
+///   2  no report: the connection, the handshake or Initialize fails, or a report file cannot be
+///      written
 ///   3  no replay: an argument is wrong, or the trace does not load
 #[derive(Parser)]
 #[command(
@@ -100,14 +102,14 @@ fn main() -> ExitCode {
     let trace = match trace::load(&cli.trace_dir, cli.spec) {
         Ok(trace) => trace,
         Err(e) => {
-            eprintln!("Error: the trace does not load: {e}");
+            errln!("Error: the trace does not load: {e}");
             return ExitCode::from(EXIT_NO_REPLAY);
         }
     };
     match run(cli, trace) {
         Ok(code) => code,
         Err(e) => {
-            eprintln!("Error: {e}");
+            errln!("Error: {e}");
             ExitCode::from(EXIT_NO_REPORT)
         }
     }
@@ -115,14 +117,14 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
     for warning in &trace.warnings {
-        eprintln!("Warning: {warning}");
+        errln!("Warning: {warning}");
     }
     let failures = trace
         .steps
         .iter()
         .filter(|s| s.expect == Expect::Failure)
         .count();
-    println!(
+    outln!(
         "Trace {}: start {}, {} steps ({failures} with an import failure), spec {}, GP {GP_VERSION}",
         cli.trace_dir.display(),
         trace.init.path.file_name().unwrap_or_default().to_string_lossy(),
@@ -131,6 +133,17 @@ fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
     );
     if cli.check {
         return Ok(ExitCode::SUCCESS);
+    }
+    // A folder for the output that cannot exist is a wrong argument: find it before the replay.
+    let bench_dir = cli.bench_out.as_deref().and_then(Path::parent);
+    for dir in std::iter::once(cli.report_dir.as_path()).chain(bench_dir) {
+        if dir.as_os_str().is_empty() {
+            continue;
+        }
+        if let Err(e) = std::fs::create_dir_all(dir) {
+            errln!("Error: unable to create {}: {e}", dir.display());
+            return Ok(ExitCode::from(EXIT_NO_REPLAY));
+        }
     }
 
     let opts = Options {
@@ -154,7 +167,7 @@ fn run(cli: Cli, trace: Trace) -> Result<ExitCode, Error> {
         }
         std::fs::write(path, target.to_json())
             .map_err(|e| format!("Unable to write {}: {e}", path.display()))?;
-        println!("Benchmark: {}", path.display());
+        outln!("Benchmark: {}", path.display());
     }
     write_report(&report, &cli.report_dir)?;
     print_report(&report);
@@ -186,11 +199,11 @@ fn write_report(report: &Report, dir: &Path) -> Result<(), Error> {
 
 fn print_report(report: &Report) {
     if let Some(target) = &report.target {
-        println!("\nTarget: {}", target.info);
-        println!("\n{}", target.stats);
+        outln!("\nTarget: {}", target.info);
+        outln!("\n{}", target.stats);
     }
     match &report.error {
-        None => println!("\nResult: pass"),
+        None => outln!("\nResult: pass"),
         Some(error) => {
             let json = serde_json::to_string_pretty(error).unwrap_or_default();
             let mut lines: Vec<&str> = json.lines().collect();
@@ -199,7 +212,7 @@ fn print_report(report: &Report) {
                 lines.truncate(20);
                 lines.push("...");
             }
-            println!("\nResult: fail ({})\n{}", error.kind(), lines.join("\n"));
+            outln!("\nResult: fail ({})\n{}", error.kind(), lines.join("\n"));
         }
     }
 }

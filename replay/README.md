@@ -50,7 +50,7 @@ of the GP version in [registry/gp-versions.json](../registry/gp-versions.json).
 | `--target-sock` | `/tmp/jam_fuzz/fuzz.sock` | The Unix socket of the target |
 | `-o`, `--report-dir` | `.` | The folder for `report.bin` and `report.json` |
 | `--bench-out <file>` | | Also write the target info and statistics (a benchmark file) to this file, when the target passes the trace |
-| `--timeout` | 30 | The timeout of each part of a target answer (the length prefix, then the payload), and of each write, in seconds. 1 or more |
+| `--timeout` | 30 | The timeout of each part of a target answer (the length prefix, then the payload), in seconds. A write fails only when the target reads no data for this time. 1 or more |
 | `--connect-timeout` | 60 | The time to wait for the socket of the target, in seconds. 1 or more |
 | `--link-overhead` | 0 | The time to subtract from each import time, in microseconds |
 | `--step-period` | 0 | The minimum time between the start of two steps, in milliseconds |
@@ -62,8 +62,8 @@ of the GP version in [registry/gp-versions.json](../registry/gp-versions.json).
 |---|---|
 | 0 | The target passes the trace |
 | 1 | The report has an error |
-| 2 | No report: the connection, the handshake or `Initialize` fails |
-| 3 | No replay: an argument is wrong, or the trace does not load. The run tells nothing about the target |
+| 2 | No report: the connection, the handshake or `Initialize` fails, or a report file cannot be written |
+| 3 | No replay: an argument is wrong, the trace does not load, or the report folder cannot be created. The run tells nothing about the target |
 
 A trace does not load when a file does not decode to its last byte, for example a file that is not
 complete. A block of another GP version usually does not decode. The program also checks the spec:
@@ -100,8 +100,8 @@ In trace mode, `--replayer jam-replay` makes the script replay the traces with `
 - A step without states (only a block, or two null roots) has no expected result. The program
   accepts each answer of the target for such a step, and gives a warning at load.
 - When the state root of the target is different, the program gets the target state with
-  `GetState`. The report then has the state difference. Without the target state, the report has
-  only the two roots.
+  `GetState`. The report then has the state difference. Without the target state, or when the
+  step file cannot be read again, the report has only the two roots.
 - The program does not import the blocks. The trace is the only reference for the answers of the
   target.
 - The decode of the target messages is strict. A message that does not decode stops the replay

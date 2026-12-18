@@ -4,8 +4,10 @@ mod common;
 
 use common::*;
 use std::{
+    os::unix::net::UnixStream,
     path::{Path, PathBuf},
     process::{Command, Output},
+    thread::JoinHandle,
 };
 
 const HEADER_1: &[u8] = include_bytes!("data/codec/tiny/header_1.bin");
@@ -62,6 +64,13 @@ impl Drop for TempTrace {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+/// Waits for the end of the mock target. When the binary stops before it connects, the mock
+/// still waits for a connection: this connection ends the wait.
+fn join(handle: JoinHandle<Vec<(u8, Vec<u8>)>>, sock: &Path) {
+    let _ = UnixStream::connect(sock);
+    handle.join().unwrap();
 }
 
 fn run(args: &[&str], trace: Option<&Path>) -> Output {
@@ -153,6 +162,60 @@ fn step_without_states_gives_a_warning() {
 }
 
 #[test]
+fn output_folder_that_cannot_exist_gives_no_replay() {
+    // A file in the place of a folder. The check comes before the connection: no target here.
+    let trace = TempTrace::valid("output");
+    let file = trace.0.join("00000001.bin");
+    let sub = file.join("sub");
+    let sock = trace.0.join("none.sock");
+    let base = ["--spec", "tiny", "--target-sock", sock.to_str().unwrap()];
+    let report = [&base[..], &["-o", sub.to_str().unwrap()]].concat();
+    assert_eq!(status(&report, Some(&trace.0)), 3);
+    let bench = sub.join("storage.json");
+    let bench = [&base[..], &["--bench-out", bench.to_str().unwrap()]].concat();
+    assert_eq!(status(&bench, Some(&trace.0)), 3);
+}
+
+#[test]
+fn closed_stdout_does_not_stop_the_replay() {
+    let fixture = Fixture::new("cli-stdout", true);
+    let sock = fixture.sock();
+    let report = fixture.dir.join("report");
+    let handle = spawn(
+        &sock,
+        Mock::new(vec![
+            Answer::Root(ROOT_1),
+            Answer::Error("bad block"),
+            Answer::Root(ROOT_3),
+        ]),
+    );
+    // A pipe without a reader: each write to stdout fails.
+    let (reader, writer) = std::io::pipe().unwrap();
+    drop(reader);
+    let code = Command::new(env!("CARGO_BIN_EXE_jam-replay"))
+        .args([
+            "-d",
+            fixture.trace_dir().to_str().unwrap(),
+            "--spec",
+            "tiny",
+            "-v",
+        ])
+        .args([
+            "--target-sock",
+            sock.to_str().unwrap(),
+            "-o",
+            report.to_str().unwrap(),
+        ])
+        .stdout(writer)
+        .status()
+        .unwrap()
+        .code();
+    assert_eq!(code, Some(0));
+    join(handle, &sock);
+    assert!(report.join("report.json").exists());
+}
+
+#[test]
 fn no_target_gives_no_report() {
     let trace = TempTrace::valid("target");
     let sock = trace.0.join("none.sock");
@@ -190,7 +253,7 @@ fn replay_binary(name: &str, answers: Vec<Answer>) -> (i32, bool, bool) {
         bench.to_str().unwrap(),
     ];
     let code = status(&args, Some(&fixture.trace_dir()));
-    handle.join().unwrap();
+    join(handle, &sock);
     let reports = report.join("report.bin").exists() && report.join("report.json").exists();
     (code, reports, bench.exists())
 }

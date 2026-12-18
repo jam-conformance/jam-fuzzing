@@ -9,6 +9,25 @@ macro_rules! gp_version {
     };
 }
 
+/// Prints a line to stdout, as `println!`. A closed stdout does not stop the replay: the line is
+/// lost, and the exit status still comes from the result.
+#[macro_export]
+macro_rules! outln {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stdout(), $($arg)*);
+    }};
+}
+
+/// Prints a line to stderr, as `eprintln!`, but a closed stderr does not stop the replay.
+#[macro_export]
+macro_rules! errln {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stderr(), $($arg)*);
+    }};
+}
+
 pub mod block;
 pub mod codec;
 pub mod protocol;
