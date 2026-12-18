@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 7,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 0
+    },
+    "app_name": "pbnj-fuzzer-target"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 36,
+    "import_min": 21.042064,
+    "import_max": 74.61285199999999,
+    "import_mean": 34.12052236000001,
+    "import_p50": 33.82,
+    "import_p75": 36.065,
+    "import_p90": 39.35,
+    "import_p99": 73.818,
+    "import_std_dev": 12.487741096966202
+  }
+}

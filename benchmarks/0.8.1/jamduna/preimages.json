@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 2,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 4,
+      "patch": 2
+    },
+    "app_name": "jamduna-target"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 57,
+    "import_min": 2.0236009999999998,
+    "import_max": 113.714778,
+    "import_mean": 62.450208870000004,
+    "import_p50": 102.939,
+    "import_p75": 106.444,
+    "import_p90": 108.131,
+    "import_p99": 112.305,
+    "import_std_dev": 50.874711012557306
+  }
+}

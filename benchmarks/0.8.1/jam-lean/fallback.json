@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 2,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 0
+    },
+    "app_name": "jam-lean"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 48,
+    "import_min": 32.198682999999996,
+    "import_max": 368.045876,
+    "import_mean": 59.16142320000001,
+    "import_p50": 35.603,
+    "import_p75": 35.994,
+    "import_p90": 36.595,
+    "import_p99": 359.582,
+    "import_std_dev": 84.71317571107153
+  }
+}
