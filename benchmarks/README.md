@@ -149,6 +149,9 @@ that you do not want. Download the target first: `target.py run` does not downlo
 just bench <target> <jam-test-vectors>/traces 0.8.1
 ```
 
+The recipe builds `jam-replay` from `replay/` with cargo. To use a binary, set `JAM_REPLAY_BIN` to
+its path, or to a name in `PATH`.
+
 The recipe writes `<gp>/<target>/<category>.json` for each category that the target passes. It
 keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
 

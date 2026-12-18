@@ -21,8 +21,8 @@ The following components are required to run the conformance test suite:
   conformance testing infrastructure (scripts, reports, traces)
 - **[polkajam-fuzz](https://github.com/paritytech/polkajam)**: Fuzzer based on the PolkaJam
   implementation. Trace mode with `--replayer jam-replay` does not need it
-- **Stable Rust**: For [jam-replay](../replay/README.md) (`--replayer jam-replay` without
-  `JAM_REPLAY_BIN`, and `just bench`)
+- **Stable Rust**: For [jam-replay](../replay/README.md) (`--replayer jam-replay` and
+  `just bench`, without `JAM_REPLAY_BIN`)
 - **Docker**: All targets run in Docker containers
 
 ## Scripts Overview
@@ -179,9 +179,9 @@ while others provide optional configuration.
 
 - `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. If it is not set, the script uses
   `polkajam-fuzz` from `PATH`.
-- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay`. A name without a
-  path is resolved via `PATH`. If it is not set, the script builds and runs
-  [replay/](../replay/README.md) with cargo.
+- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay` and
+  `just bench`. A name without a path is resolved via `PATH`. If it is not set, the script and the
+  recipe build and run [replay/](../replay/README.md) with cargo.
 
 ### Directory Configuration
 

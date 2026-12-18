@@ -55,8 +55,8 @@ a `README.md` with the full details. Read it before you change that directory.
   `--replayer jam-replay` does not need `polkajam-fuzz`: the GP version is the version of
   `jam-replay --version`.
 - Docker, for the target images.
-- Stable Rust, for `replay/` only: `--replayer jam-replay` without `JAM_REPLAY_BIN`, and
-  `just bench`.
+- Stable Rust, for `replay/` only: `--replayer jam-replay` and `just bench`, without
+  `JAM_REPLAY_BIN`.
 - For the webapp only: `pip install -r webapp/requirements.txt`, or `webapp/install.sh`.
 
 Run the scripts from `scripts/`. `fuzz-workflow.py` writes `targets/` and `sessions/` in the current

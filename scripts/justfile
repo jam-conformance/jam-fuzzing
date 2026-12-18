@@ -22,9 +22,14 @@ bench target traces gp:
     #!/usr/bin/env bash
     # Writes ../benchmarks/<gp>/<target>/<category>.json for each passed category.
     # The reports and the target logs go to sessions/bench-<target>/.
+    # JAM_REPLAY_BIN (a path, or a name in PATH) replaces the cargo build of ../replay.
     set -uo pipefail
-    replay=(cargo run --release --quiet --manifest-path ../replay/Cargo.toml --)
-    cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
+    if [ -n "${JAM_REPLAY_BIN:-}" ]; then
+        replay=("$JAM_REPLAY_BIN")
+    else
+        replay=(cargo run --release --quiet --manifest-path ../replay/Cargo.toml --)
+        cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
+    fi
     # jam-replay reads only the traces of its own GP version.
     version=$("${replay[@]}" --version) || exit 2
     if [[ "$version" != *"(GP {{gp}})"* ]]; then
