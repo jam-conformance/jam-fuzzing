@@ -35,9 +35,14 @@ fn header(parent: Hash, slot: u32) -> Vec<u8> {
     w.into_inner()
 }
 
-fn block(header: &[u8]) -> Vec<u8> {
-    // Empty extrinsic: tickets, preimages, guarantees, assurances, verdicts, culprits, faults.
-    [header, &[0u8; 7][..]].concat()
+/// An empty extrinsic: tickets, preimages, guarantees, assurances, verdicts, culprits, faults.
+const EMPTY_EXTRINSIC: &[u8] = &[0; 7];
+
+/// The extrinsic of the tiny codec block of jam-test-vectors, with items in each list.
+fn codec_extrinsic() -> &'static [u8] {
+    let block: &'static [u8] = include_bytes!("data/codec/tiny/block.bin");
+    let header = include_bytes!("data/codec/tiny/header_0.bin");
+    &block[header.len()..]
 }
 
 fn state(root: Hash, keyvals: &[([u8; 31], &[u8])]) -> Vec<u8> {
@@ -55,12 +60,14 @@ const KEY_A: [u8; 31] = [0xaa; 31];
 const KEY_B: [u8; 31] = [0xbb; 31];
 
 /// A test folder with a trace of three steps:
-/// 1. imports, root ROOT_1;
+/// 1. imports, root ROOT_1 (the block has the extrinsic of the codec block);
 /// 2. fails: the pre-state root and the post-state root are equal;
 /// 3. imports on block 1, root ROOT_3.
 struct Fixture {
     dir: PathBuf,
     headers: Vec<Vec<u8>>,
+    /// The blocks of the steps.
+    blocks: Vec<Vec<u8>>,
 }
 
 impl Fixture {
@@ -84,19 +91,25 @@ impl Fixture {
             )
             .unwrap();
         }
-        let steps = [
-            (state(GENESIS_ROOT, kv0), &h1, state(ROOT_1, kv1)),
-            (state(ROOT_1, kv1), &h2, state(ROOT_1, kv1)),
-            (state(ROOT_1, kv1), &h3, state(ROOT_3, kv3)),
+        let blocks = vec![
+            [&h1[..], codec_extrinsic()].concat(),
+            [&h2[..], EMPTY_EXTRINSIC].concat(),
+            [&h3[..], EMPTY_EXTRINSIC].concat(),
         ];
-        for (i, (pre, header, post)) in steps.iter().enumerate() {
-            let data = [pre.clone(), block(header), post.clone()].concat();
+        let steps = [
+            (state(GENESIS_ROOT, kv0), state(ROOT_1, kv1)),
+            (state(ROOT_1, kv1), state(ROOT_1, kv1)),
+            (state(ROOT_1, kv1), state(ROOT_3, kv3)),
+        ];
+        for (i, ((pre, post), block)) in steps.iter().zip(&blocks).enumerate() {
+            let data = [&pre[..], block, post].concat();
             std::fs::write(trace.join(format!("{:08}.bin", i + 1)), data).unwrap();
         }
         std::fs::write(trace.join("00000001.json"), "{}").unwrap();
         Self {
             dir,
             headers: vec![genesis, h1, h2, h3],
+            blocks,
         }
     }
 
@@ -263,7 +276,9 @@ fn pass() {
         [&fixture.headers[0][..], genesis_kv, &[0]].concat()
     );
     // ImportBlock: the block bytes of the trace.
-    assert_eq!(received[2].1, block(&fixture.headers[1]));
+    for (i, block) in fixture.blocks.iter().enumerate() {
+        assert_eq!(received[2 + i].1, *block, "block {}", i + 1);
+    }
 
     // The JSON has the same values as the report.
     let json: serde_json::Value = serde_json::from_str(&report.to_json()).unwrap();
