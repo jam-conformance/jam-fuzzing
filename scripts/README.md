@@ -95,6 +95,20 @@ The archive is deterministic. A decompress and a compress with no change give th
 because their names are timestamps. They change only the last part, so git stores at most one
 part again. Decompress a version folder before you replay its traces in trace mode.
 
+### bench-env.sh
+
+`bench-env.sh` writes the environment of the benchmark machine to a markdown file. The file has
+the CPU, the frequency settings, the kernel, the memory, Docker and the digests of the target
+images. Run it on the benchmark machine after `just bench`, before you download a target again:
+
+```
+./bench-env.sh [output]
+```
+
+The default output is `bench-env.md` in the current directory. Fill in the last section of the
+file by hand: the date of the run, the CPUs of the run, the tuning, and the other work on the
+machine.
+
 ### generate-report.py
 
 `generate-report.py` decodes the last steps of a trace folder again, without a fuzzer run. It is

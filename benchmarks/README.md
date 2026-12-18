@@ -159,6 +159,10 @@ keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
 - When `jam-replay` does not replay a category (exit status 3), the file of an earlier run does
   not change.
 
+After the runs, record the environment of the machine with
+[`scripts/bench-env.sh`](../scripts/README.md#bench-envsh). Run it before you download a target
+again, because the file records the digests of the measured images.
+
 To replay one category against a target that already listens on a Unix socket, from
 `benchmarks/`:
 
