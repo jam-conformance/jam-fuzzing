@@ -14,6 +14,7 @@ While this may assist implementations in achieving protocol compliance, **THIS I
 - [registry](./registry) - Targets, team metadata and GP versions
 - [reports](./reports) - Fuzzer reports
 - [benchmarks](./benchmarks) - Fuzzer performance reports
+- [replay](./replay) - `jam-replay`, a trace replayer that writes the fuzzer reports
 - [scripts](./scripts) - Conformance testing scripts and tools
 - [criteria](./criteria) - Conformance lanes and their fuzzer configs
 - [webapp](./webapp) - Web UI to run fuzzing sessions

@@ -30,10 +30,11 @@ target disagree, either one can be wrong. Use the GP to find which one.
 | `reports/<gp>.tar.zst/` | Archive of an old GP version, in parts |
 | `criteria/` | Conformance lanes (`conformance-matrix.md`) and their fuzzer configs (`fuzzer_configs/`) |
 | `benchmarks/` | Performance data of the targets for the conformance dashboard |
+| `replay/` | `jam-replay`: it replays a trace against a target and writes the `polkajam-fuzz` report |
 | `webapp/` | Web UI that starts `fuzz-workflow.py` sessions |
 
-`protocol/`, `registry/`, `scripts/`, `reports/`, `benchmarks/` and `webapp/` each have a
-`README.md` with the full details. Read it before you change that directory.
+`protocol/`, `registry/`, `scripts/`, `reports/`, `benchmarks/`, `replay/` and `webapp/` each have
+a `README.md` with the full details. Read it before you change that directory.
 
 ## Setup
 
@@ -50,8 +51,12 @@ target disagree, either one can be wrong. Use the GP to find which one.
   `polkajam-fuzz` from `PATH`. `polkajam-fuzz --version` prints the GP version, for example
   `(GP 0.8.1)`. The scripts use this version, unless `--gp-version` gives a different one. When
   `--version` gives no GP version, they use the `current` version of `registry/gp-versions.json`.
-  Without `--gp-version`, the scripts stop when they do not find the binary.
+  Without `--gp-version`, the scripts stop when they do not find the binary. Trace mode with
+  `--replayer jam-replay` does not need `polkajam-fuzz`: the GP version is the version of
+  `jam-replay --version`.
 - Docker, for the target images.
+- Stable Rust, for `replay/` only: `--replayer jam-replay` without `JAM_REPLAY_BIN`, and
+  `just bench`.
 - For the webapp only: `pip install -r webapp/requirements.txt`, or `webapp/install.sh`.
 
 Run the scripts from `scripts/`. `fuzz-workflow.py` writes `targets/` and `sessions/` in the current
@@ -74,6 +79,7 @@ From `scripts/`:
 
 # Trace mode: replay all published traces of the GP version.
 ./fuzz-workflow.py -t all --source trace --skip-get --report-publish --parallel
+./fuzz-workflow.py -t all --source trace --replayer jam-replay --skip-get --parallel  # no polkajam-fuzz
 
 ./generate-report.py <traces-dir> --spec <spec>            # decode again (spec of the trace)
 ./generate-summary-table.py ../reports/0.8.1/summaries     # write summary-table.md
@@ -86,7 +92,7 @@ From `protocol/`, the self-test of a target against the example sessions:
 python minifuzz/minifuzz.py --spec fuzz -d examples/0.8.1/forks --target-sock /tmp/jam_target.sock
 ```
 
-The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`.
+The `justfile` has the recipes `download`, `explore`, `replay`, `conformance` and `bench`.
 
 - `--report-publish` (alias `--publish`) copies the results to `reports/<gp>/`. A local run
   publishes its trace and report only when the target fails. A `--config` run also adds a line to
@@ -107,8 +113,8 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 - A trace folder has step files `NNNNNNNN.bin` and `NNNNNNNN.json`, and can have `genesis.bin`.
 - A trace folder does not record its spec. Its report does: `jam_spec` in `report.json`. The traces
   from before the `fuzz` spec are `tiny` traces. `fuzz-workflow.py` takes the spec of the GP
-  version, so give `--spec` only to override it. A replay with the wrong spec fails at
-  `Initialize`.
+  version, so give `--spec` only to override it. With `polkajam-fuzz`, a replay with the wrong
+  spec fails at `Initialize`. `jam-replay` finds the wrong spec at load and exits with 3 (👽).
 - A local run (not a trace replay) passes only with no `error` and `stats.steps` equal to
   `config.max_steps`. A run that stops early has no `error` too, but it is not a pass.
 - A report folder exists only for a trace that the target fails. `fuzz-workflow.py` does not
@@ -116,7 +122,7 @@ The `justfile` has the recipes `download`, `explore`, `replay` and `conformance`
 - After a change in `summaries/<target>.txt`, run `generate-summary-table.py`. Do not edit
   `summary-table.md` by hand.
 - The summary symbols are: 🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report,
-  ⚪ no result.
+  ⚪ no result, 👽 `jam-replay` did not replay the trace (for example, a wrong spec).
 - Keep disputed traces, also after all teams pass them.
 - The fuzzer makes the sessions in `protocol/examples/`. Do not edit them by hand.
 - To add, move, rename or remove a target, edit `registry/targets.json`. Follow the rules in
@@ -181,7 +187,8 @@ scripts/archive.sh compress reports/0.8.0       # writes the parts, deletes repo
   - `error.local_fatal`: the fuzzer run failed. This is not a fault of the target.
   - `mutant_of` and `mutations`: the block is a mutant of a valid block, and these are its
     changes.
-  - `config.seed` and `config.jam_spec`: use them to repeat the run.
+  - `config.seed` and `config.jam_spec`: use them to repeat the run. A `jam-replay` report has
+    no seed (`config.version` is `jam-replay <version>`). Replay the trace again to repeat it.
   - `target.info.fuzz_features`: the features that the target announces.
 
 ## Writing rules
@@ -208,6 +215,8 @@ jam-types-py also for `--list-targets`. `target.py` needs only the Python standa
   for GP 0.8.0 and earlier).
 - Registry change: `python3 -m json.tool` on the changed file, then `./target.py list`. Each entry
   must follow `registry/README.md`.
+- `replay/` change: `cargo test` and `cargo clippy --all-targets` in `replay/`. Then
+  `jam-replay --check` on each category of the jam-test-vectors traces and on `reports/<gp>/traces`.
 - Documentation change: make sure that each relative link and anchor resolves.
 - When you cannot do a check, for example the short run without the fuzzer, say so in the PR. Do
   not call an unchecked change tested.

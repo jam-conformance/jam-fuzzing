@@ -80,7 +80,7 @@ def gp_version_spec(gp_version):
         return "fuzz"
     return value
 
-# GP_VERSION will be determined from POLKAJAM_FUZZ_BIN --version or command line
+# GP_VERSION will be determined from the --version of the fuzzer (or jam-replay), or command line
 GP_VERSION = DEFAULT_GP_VERSION
 
 CURRENT_DIR = os.getcwd()
@@ -275,6 +275,14 @@ def parse_command_line_args():
     )
 
     parser.add_argument(
+        "--replayer",
+        default="polkajam-fuzz",
+        choices=["polkajam-fuzz", "jam-replay"],
+        help="Program that replays the traces in trace mode (default=polkajam-fuzz). jam-replay "
+        "is the program in replay/ of this repository. It uses JAM_REPLAY_BIN when set.",
+    )
+
+    parser.add_argument(
         "--omit-log-tail",
         action="store_true",
         help="Don't print the last lines of the fuzzer log at the end",
@@ -392,10 +400,18 @@ def parse_command_line_args():
         "--gp-version",
         type=str,
         default=None,
-        help=f"Gray Paper version to use (default: auto-detect from polkajam-fuzz, fallback to {DEFAULT_GP_VERSION})",
+        help=f"Gray Paper version to use (default: auto-detect from polkajam-fuzz, fallback to {DEFAULT_GP_VERSION}; with --replayer jam-replay, the version of jam-replay, with no fallback)",
     )
 
     args = parser.parse_args()
+    if args.replayer == "jam-replay":
+        # --list-targets replays nothing: it only needs the GP version of jam-replay.
+        if args.source != "trace" and not args.list_targets:
+            print("Error: --replayer jam-replay works only with --source trace")
+            exit(1)
+        if args.config:
+            print("Error: --config is a polkajam-fuzz file; jam-replay does not read it")
+            exit(1)
     if not args.seed:
         args.seed = format(random.randint(0, 2**64 - 1), 'x')
     if args.config:
@@ -434,14 +450,69 @@ def polkajam_fuzz_bin():
     return bin_path
 
 
-def get_gp_version_from_fuzzer():
-    """Get GP version from polkajam-fuzz --version output.
+# The jam-replay crate of this repository.
+JAM_REPLAY_MANIFEST = os.path.join(JAM_FUZZING_DIR, "replay", "Cargo.toml")
+
+# The exit status of jam-replay when the report has an error.
+JAM_REPLAY_FAIL = 1
+# The exit status of jam-replay when the replay does not start: an argument is wrong, or the
+# trace does not load (for example, a trace of another GP version or spec).
+JAM_REPLAY_NO_REPLAY = 3
+
+
+class TraceNotReplayed(Exception):
+    """jam-replay did not replay the trace. The run says nothing about the target."""
+
+
+def jam_replay_cmd():
+    """The command that runs jam-replay: JAM_REPLAY_BIN, or `cargo run` on replay/."""
+    bin_path = os.environ.get("JAM_REPLAY_BIN")
+    if bin_path:
+        # As POLKAJAM_FUZZ_BIN: a name without a separator is resolved via PATH.
+        if os.sep not in bin_path:
+            resolved = shutil.which(bin_path)
+            if resolved is None:
+                print(f"Error: JAM_REPLAY_BIN '{bin_path}' not found in PATH.")
+                exit(1)
+            return [resolved]
+        if not (os.path.isfile(bin_path) and os.access(bin_path, os.X_OK)):
+            print(f"Error: JAM_REPLAY_BIN '{bin_path}' is not an executable file.")
+            exit(1)
+        return [bin_path]
+    if shutil.which("cargo") is None:
+        print("Error: cargo not found. Install Rust, or set JAM_REPLAY_BIN to a jam-replay binary.")
+        exit(1)
+    return ["cargo", "run", "--release", "--quiet", "--manifest-path", JAM_REPLAY_MANIFEST, "--"]
+
+
+def build_jam_replay():
+    """Build jam-replay before the first trace, unless JAM_REPLAY_BIN is set."""
+    if os.environ.get("JAM_REPLAY_BIN"):
+        jam_replay_cmd()  # Check the binary.
+        return
+    if shutil.which("cargo") is None:
+        print("Error: cargo not found. Install Rust, or set JAM_REPLAY_BIN to a jam-replay binary.")
+        exit(1)
+    print("Building jam-replay")
+    cmd = ["cargo", "build", "--release", "--quiet", "--manifest-path", JAM_REPLAY_MANIFEST]
+    if subprocess.run(cmd, check=False).returncode != 0:
+        print("Error: Unable to build jam-replay")
+        exit(1)
+
+
+def replayer_cmd(replayer):
+    """The command of the program that replays traces."""
+    return jam_replay_cmd() if replayer == "jam-replay" else [polkajam_fuzz_bin()]
+
+
+def replayer_gp_version(replayer):
+    """Get GP version from the --version output of polkajam-fuzz or jam-replay.
     Expected format: 'polkajam-fuzz 0.1.26 (GP 0.7.1)'
-    Returns the GP version or DEFAULT_GP_VERSION if parsing fails."""
+    Returns the GP version, or None if parsing fails."""
     try:
-        print("Getting GP version from polkajam-fuzz")
+        print(f"Getting GP version from {replayer}")
         result = subprocess.run(
-            [polkajam_fuzz_bin(), "--version"],
+            replayer_cmd(replayer) + ["--version"],
             text=True,
             capture_output=True,
             check=False,
@@ -451,19 +522,30 @@ def get_gp_version_from_fuzzer():
             match = re.search(r'\(GP\s+([\d.]+)\)', result.stdout)
             if match:
                 gp_version = match.group(1)
-                print(f"Detected GP version from polkajam-fuzz: {gp_version}")
+                print(f"Detected GP version from {replayer}: {gp_version}")
                 return gp_version
-        print("Warning: Could not parse GP version from polkajam-fuzz --version output")
+        print(f"Warning: Could not parse GP version from {replayer} --version output")
     except Exception as e:
-        print(f"Warning: Failed to get GP version from polkajam-fuzz: {e}")
+        print(f"Warning: Failed to get GP version from {replayer}: {e}")
+    return None
 
-    print(f"Using default GP version: {DEFAULT_GP_VERSION}")
-    return DEFAULT_GP_VERSION
+
+def get_gp_version_from_fuzzer():
+    """Get GP version from polkajam-fuzz --version.
+    Returns the GP version or DEFAULT_GP_VERSION if parsing fails."""
+    gp_version = replayer_gp_version("polkajam-fuzz")
+    if gp_version is None:
+        print(f"Using default GP version: {DEFAULT_GP_VERSION}")
+        return DEFAULT_GP_VERSION
+    return gp_version
 
 
 def fuzzer_run(args, log_file):
-    cmd = [polkajam_fuzz_bin()] + args
+    return run_logged([polkajam_fuzz_bin()] + args, log_file)
 
+
+def run_logged(cmd, log_file):
+    """Run a fuzzer or replayer command, with its output in log_file."""
     print(f"Running command: {' '.join(cmd)}")
     print(f"Fuzzer output will be written to: {log_file}")
 
@@ -538,7 +620,7 @@ def run_fuzzer_local_mode(args, log_file):
 
 def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
     """
-    Run `cargo polkajam-fuzz` with 'trace' source.
+    Replay one trace against the target, with polkajam-fuzz ('trace' source) or jam-replay.
     """
     # Grab the original trace session id
     original_session_id = os.path.basename(trace_dir)
@@ -547,6 +629,59 @@ def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
     input_trace_dir = os.path.join(SESSION_DIR, "trace", original_session_id)
     shutil.copytree(trace_dir, input_trace_dir)
 
+    if args.replayer == "jam-replay":
+        # The exit status of jam-replay is 0 for a pass, 1 for a report with an error, 2 for a
+        # run without a report and 3 when the replay does not start. It writes its report to an
+        # empty folder. Only a report with an error goes to the trace folder, where the failure
+        # handling below looks for report.bin.
+        report_dir = os.path.join(SESSION_DIR, "replay", original_session_id)
+        shutil.rmtree(report_dir, ignore_errors=True)
+        cmd = jam_replay_cmd() + [
+            "--trace-dir",
+            input_trace_dir,
+            "--spec",
+            args.spec,
+            "--target-sock",
+            SESSION_TARGET_SOCK,
+            "--report-dir",
+            report_dir,
+        ]
+        result = run_logged(cmd, log_file)
+        if result.returncode == JAM_REPLAY_NO_REPLAY:
+            raise TraceNotReplayed(f"jam-replay did not replay the trace. Check {log_file}.")
+        # A report.bin of the source folder is not a result of this run.
+        stale_report = os.path.join(input_trace_dir, "report.bin")
+        if os.path.exists(stale_report):
+            os.remove(stale_report)
+        if result.returncode == JAM_REPLAY_FAIL:
+            shutil.copy(os.path.join(report_dir, "report.bin"), input_trace_dir)
+    else:
+        result = run_polkajam_fuzz_trace_mode(args, input_trace_dir, log_file)
+
+    report_missing = False
+    if result.returncode == 0:
+        print("Fuzzer completed successfully.")
+    else:
+        print(f"Fuzzer completed with error code: {result.returncode}")
+        failed_trace_dir = os.path.join(
+            SESSION_FAILED_TRACES_DIR, target, original_session_id
+        )
+        shutil.copytree(input_trace_dir, failed_trace_dir)
+
+        # Remove all files except report.bin from this directory
+        for f in os.listdir(failed_trace_dir):
+            if f != "report.bin":
+                os.remove(os.path.join(failed_trace_dir, f))
+
+        # Processing report.bin if it exists
+        report_missing = not process_report_file(failed_trace_dir, failed_trace_dir)
+
+    print(f"Check {log_file} for detailed output.")
+    return [result, report_missing]
+
+
+def run_polkajam_fuzz_trace_mode(args, input_trace_dir, log_file):
+    """Replay the trace in input_trace_dir with polkajam-fuzz. Its output replaces the folder."""
     fuzzer_args = [
         "--seed",
         args.seed,
@@ -584,27 +719,7 @@ def run_fuzzer_trace_mode(args, target, trace_dir, log_file):
     # Rename output trace dir using input trace dir name
     shutil.rmtree(input_trace_dir)
     shutil.move(output_trace_dir, input_trace_dir)
-
-    report_missing = False
-    if result.returncode == 0:
-        print("Fuzzer completed successfully.")
-    else:
-        print(f"Fuzzer completed with error code: {result.returncode}")
-        failed_trace_dir = os.path.join(
-            SESSION_FAILED_TRACES_DIR, target, original_session_id
-        )
-        shutil.copytree(input_trace_dir, failed_trace_dir)
-
-        # Remove all files except report.bin from this directory
-        for f in os.listdir(failed_trace_dir):
-            if f != "report.bin":
-                os.remove(os.path.join(failed_trace_dir, f))
-
-        # Processing report.bin if it exists
-        report_missing = not process_report_file(failed_trace_dir, failed_trace_dir)
-
-    print(f"Check {log_file} for detailed output.")
-    return [result, report_missing]
+    return result
 
 
 def wait_for_target_sock(target_process):
@@ -1139,6 +1254,12 @@ def run_trace_for_target(target, trace_dirs, source_traces_dir, args):
                 if args.discard_logs:
                     os.remove(target_log_file)
                     os.remove(fuzzer_log_file)
+            except TraceNotReplayed as e:
+                # The trace counts for --trace-count: the replay was tried.
+                clean_up(target_process, target_pid)
+                dump_logs(fuzzer_log_file)
+                print(f"* No replay of trace {trace}: {e}")
+                target_results.append(f"👽 {trace}")
             except Exception as e:
                 print(
                     f"Cleaning up after error in trace mode while running {target}: {e}"
@@ -1291,10 +1412,27 @@ def main():
     global GP_VERSION
     args = parse_command_line_args()
 
+    replay_gp_version = None
+    if args.replayer == "jam-replay":
+        build_jam_replay()
+        # jam-replay decodes the blocks of one GP version only.
+        replay_gp_version = replayer_gp_version("jam-replay")
+        if replay_gp_version is None:
+            print("Error: jam-replay --version gives no GP version")
+            exit(1)
+        if args.gp_version is not None and args.gp_version != replay_gp_version:
+            print(
+                f"Error: jam-replay reads only the traces of GP {replay_gp_version}, "
+                f"not GP {args.gp_version}. Use --replayer polkajam-fuzz for GP {args.gp_version}."
+            )
+            exit(1)
+
     # Determine GP version: use command line if provided, otherwise detect from fuzzer
     if args.gp_version is not None:
         # User explicitly specified a version
         GP_VERSION = args.gp_version
+    elif replay_gp_version is not None:
+        GP_VERSION = replay_gp_version
     else:
         # Try to detect GP version from polkajam-fuzz
         GP_VERSION = get_gp_version_from_fuzzer()

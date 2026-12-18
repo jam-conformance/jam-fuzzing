@@ -5,34 +5,29 @@ import json
 from pathlib import Path
 from typing import Dict, Any, Tuple
 
-# Implementation language mapping based on official JAM clients list
-# Source: https://graypaper.com/clients/
-IMPLEMENTATION_LANGUAGES = {
-    'boka': 'Swift',
-    'fastroll': 'Rust',
-    'gossamer': 'Go',
-    'jamduna': 'Go',
-    'jampy': 'Python',
-    'tsjam': 'TS',
-    'jamixir': 'Elixir',
-    'jamzig': 'Zig',
-    'jamzilla': 'Go',
-    'jamzilla-int': 'Go',
-    'javajam': 'Java',
-    'polkajam': 'Rust',
-    'polkajam-int': 'Rust',
-    'pyjamaz': 'Python',
-    'spacejam': 'Rust',
-    'strawberry': 'Go',
-    'turbojam': 'C++',
-    'vinwolf': 'Rust',
-    'tessera': 'Python',
-    'typeberry': 'TS',
-    'new-jamneration': 'Go',
-    'jamforge': 'Scala',
-    'graymatter': 'Elixir',
-    'pbnjam': 'TS',
-}
+# The target registry: the language of each target is there, and only there.
+REGISTRY = Path(__file__).resolve().parent.parent / "registry" / "targets.json"
+
+# Display names of the registry languages that are not the capitalized name.
+LANGUAGE_NAMES = {'ts': 'TS', 'c++': 'C++', 'ocaml': 'OCaml'}
+
+
+def load_languages() -> Dict[str, str]:
+    """Return the display language of each target in registry/targets.json."""
+    try:
+        targets = json.loads(REGISTRY.read_text())
+    except (OSError, ValueError) as e:
+        print(f"Warning: cannot read {REGISTRY}: {e}")
+        return {}
+    languages = {}
+    for name, target in targets.items():
+        lang = target.get('language', '')
+        languages[name] = LANGUAGE_NAMES.get(lang, lang.capitalize()) or 'Unknown'
+    return languages
+
+
+IMPLEMENTATION_LANGUAGES = load_languages()
+
 
 def load_json_reports(base_path: str = ".") -> Dict[str, Dict[str, Any]]:
     """Load all performance JSON reports from the directory structure."""

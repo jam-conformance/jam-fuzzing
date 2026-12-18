@@ -11,8 +11,65 @@ explore target="all" spec="":
     ./fuzz-workflow.py --targets "{{target}}" {{ if spec != "" { "--spec " + spec } else { "" } }} --skip-get --parallel --source local --max-mutations 5 --mutation-ratio 0.1 --publish
 
 # Execute a trace workflow with a few targets and publish the corresponding reports
-replay target="all" spec="":
-    ./fuzz-workflow.py --targets "{{target}}" {{ if spec != "" { "--spec " + spec } else { "" } }} --skip-get --publish --parallel --source trace --max-mutations 0 --mutation-ratio 0
+replay target="all" spec="" replayer="polkajam-fuzz":
+    ./fuzz-workflow.py --targets "{{target}}" {{ if spec != "" { "--spec " + spec } else { "" } }} --skip-get --publish --parallel --source trace --replayer "{{replayer}}" --max-mutations 0 --mutation-ratio 0
 
 conformance target="all" config="../criteria/fuzzer_configs/l0_fuzz.toml":
     ./fuzz-workflow.py --targets "{{target}}" --config "{{config}}" --skip-get --parallel --publish
+
+# Benchmark a target on each category folder of a traces folder (jam-test-vectors, tiny spec)
+bench target traces gp:
+    #!/usr/bin/env bash
+    # Writes ../benchmarks/<gp>/<target>/<category>.json for each passed category.
+    # The reports and the target logs go to sessions/bench-<target>/.
+    set -uo pipefail
+    replay=(cargo run --release --quiet --manifest-path ../replay/Cargo.toml --)
+    cargo build --release --quiet --manifest-path ../replay/Cargo.toml || exit 2
+    # jam-replay reads only the traces of its own GP version.
+    version=$("${replay[@]}" --version) || exit 2
+    if [[ "$version" != *"(GP {{gp}})"* ]]; then
+        echo "Error: GP {{gp}} is not the GP version of $version" >&2
+        exit 2
+    fi
+    out="sessions/bench-{{target}}"
+    mkdir -p "$out"
+    shopt -s nullglob
+    dirs=("{{traces}}"/*/)
+    if [ "${#dirs[@]}" -eq 0 ]; then
+        echo "Error: no category folder in {{traces}}" >&2
+        exit 2
+    fi
+    status=0
+    for dir in "${dirs[@]}"; do
+        category=$(basename "$dir")
+        bench="../benchmarks/{{gp}}/{{target}}/$category.json"
+        new="$out/$category.json"
+        rm -f "$new"
+        data=$(mktemp -d /tmp/jam_bench.XXXXXX)
+        JAM_FUZZ_DATA_PATH="$data" ./target.py --spec tiny run "{{target}}" \
+            --container-name "bench-{{target}}-$category" > "$out/$category.log" 2>&1 &
+        pid=$!
+        "${replay[@]}" -d "$dir" --spec tiny --target-sock "$data/fuzz.sock" -o "$out/$category" \
+            --bench-out "$new"
+        code=$?
+        kill "$pid"
+        wait "$pid"
+        rm -rf "$data" 2>/dev/null
+        case "$code" in
+            0)
+                mkdir -p "$(dirname "$bench")"
+                mv "$new" "$bench"
+                ;;
+            3)
+                # The category was not replayed: the run tells nothing about the target.
+                echo "Warning: $category was not replayed. $bench does not change." >&2
+                status=1
+                ;;
+            *)
+                # The target fails the category: an earlier file is not valid now.
+                rm -f "$bench"
+                status=1
+                ;;
+        esac
+    done
+    exit "$status"

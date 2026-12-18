@@ -20,7 +20,9 @@ The following components are required to run the conformance test suite:
 - **[jam-fuzzing](https://github.com/jam-conformance/jam-fuzzing)**: Repository containing the
   conformance testing infrastructure (scripts, reports, traces)
 - **[polkajam-fuzz](https://github.com/paritytech/polkajam)**: Fuzzer based on the PolkaJam
-  implementation
+  implementation. Trace mode with `--replayer jam-replay` does not need it
+- **Stable Rust**: For [jam-replay](../replay/README.md) (`--replayer jam-replay` without
+  `JAM_REPLAY_BIN`, and `just bench`)
 - **Docker**: All targets run in Docker containers
 
 ## Scripts Overview
@@ -122,7 +124,8 @@ failures and one column for each target.
 ```
 
 Run it after each change in a `<target>.txt` file. Do not edit `summary-table.md` by hand. In the
-table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target.
+table, 💀 becomes 🔴, and ⚪ marks a trace with no result for the target. 👽 stays 👽, and the
+"failures" column does not count it.
 
 ### justfile
 
@@ -132,8 +135,9 @@ The `justfile` has these recipes. Run them from `scripts/`:
 |--------|---------|
 | `just download [target]` | Download the targets (`--skip-run --skip-report --parallel`) |
 | `just explore [target] [spec]` | Local mode with mutations, `--parallel` and `--publish` |
-| `just replay [target] [spec]` | Trace mode with `--parallel` and `--publish` |
+| `just replay [target] [spec] [replayer]` | Trace mode with `--parallel` and `--publish`. The replayer is `polkajam-fuzz` (default) or `jam-replay` |
 | `just conformance [target] [config]` | One conformance lane with `--config`, `--parallel` and `--publish` |
+| `just bench <target> <traces> <gp>` | Benchmark of one target with `jam-replay`, one run for each category folder of `<traces>`. See [benchmarks/README.md](../benchmarks/README.md#make-the-reports) |
 
 The default target is `all`. Without a spec, the scripts use the spec of the GP version. The
 default config is
@@ -175,6 +179,9 @@ while others provide optional configuration.
 
 - `POLKAJAM_FUZZ_BIN` - Path to the `polkajam-fuzz` binary. If it is not set, the script uses
   `polkajam-fuzz` from `PATH`.
+- `JAM_REPLAY_BIN` - Path to the `jam-replay` binary, for `--replayer jam-replay`. A name without a
+  path is resolved via `PATH`. If it is not set, the script builds and runs
+  [replay/](../replay/README.md) with cargo.
 
 ### Directory Configuration
 
@@ -238,6 +245,10 @@ The version is resolved in this order:
 
 Without `--gp-version`, the script stops when it does not find the `polkajam-fuzz` binary.
 
+With `--replayer jam-replay`, the script does not use `polkajam-fuzz`. The version is the version
+of `jam-replay --version`, and there is no fallback. When `--gp-version` gives a different version,
+the script stops: `jam-replay` reads only the traces of its own GP version.
+
 The version has these effects:
 - **Target filter**: each entry in `registry/targets.json` has a `gp_version` field. Only
   targets whose field equals the resolved version are available. Any other target is skipped
@@ -267,12 +278,14 @@ Steps to move the workflow to a new GP version `X.Y.Z`:
    Leave the other targets on their current version.
 4. In `registry/gp-versions.json`, add an entry for `X.Y.Z` with `"status": "current"`, its
    spec and its tooling. Set the previous version to `archived`.
+   The tooling includes the jam-test-vectors tag (`test_vectors`).
 5. Run the workflow in local mode with `--report-publish`. The first publish creates
    `reports/X.Y.Z/`. Trace mode needs traces already present in that directory.
 6. In the results table of `reports/README.md`, add a row for the version. After step 7, change
    the row of the previous version to "in the archive".
 7. Archive the previous version: `./archive.sh compress ../reports/<previous>`. See
    [archive.sh](#archivesh).
+8. Move `jam-replay` to the version. See [replay/README.md](../replay/README.md#gp-version).
 
 ## Spec
 
@@ -562,9 +575,11 @@ Running the Fuzzer in trace mode also creates a `<session_directory>` with path
 - Fuzzer and target logs in `<session_directory>/logs`, one pair for each trace
   (`fuzzer_<target>_<trace>.log`, `target_<target>_<trace>.log`).
 - `<session_directory>/<target>.txt`: the summary, one line for each trace. The symbols are
-  🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, and ⚪ no result. ⚪
-  marks an invalid trace directory or an error of the workflow script. The console output gives
-  the cause. With `--delete-bad-traces`, an invalid trace is deleted and gets no line.
+  🟢 pass, 🔴 fail, 💀 the target or the fuzzer stopped with no report, ⚪ no result, and 👽 no
+  replay. ⚪ marks an invalid trace directory or an error of the workflow script. The console
+  output gives the cause. 👽 marks a trace that `jam-replay` did not replay: an argument is wrong,
+  or the trace does not load. The replayer log gives the cause. A 👽 trace counts for
+  `--trace-count`. With `--delete-bad-traces`, an invalid trace is deleted and gets no line.
 - `<session_directory>/failed_traces_reports/<target>/<trace_id>/`: for each trace that the
   target fails, the binary (`report.bin`) and textual (`report.json`) report.
 
@@ -585,6 +600,13 @@ equal, to a report generated for the same target/trace combination in local mode
 The parameters that affect block production (profiles, mutations, service settings) are ignored in
 trace mode since blocks are read from existing traces rather than generated. However, several
 parameters are available to control trace execution and filtering:
+
+#### Replayer
+- `--replayer <polkajam-fuzz|jam-replay>` - The program that replays the traces (default:
+  `polkajam-fuzz`). `jam-replay` does not need `polkajam-fuzz`, and it does not accept `--config`.
+  It reads only the traces of its own GP version: the script stops when `--gp-version` is
+  different. A trace that `jam-replay` cannot load gives 👽. See
+  [replay/README.md](../replay/README.md#with-fuzz-workflowpy).
 
 #### Trace Selection
 - `--first-trace <id>` - Only process traces equal to or later than this trace ID

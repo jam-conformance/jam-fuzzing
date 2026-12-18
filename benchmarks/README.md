@@ -89,11 +89,17 @@ Performance testing is currently run on the public jam-test-vectors traces to
 allow easy reproduction and optimization. We plan to provide test traces that
 target more aggressively the PVM in future testing cycles.
 
-Current categories:
+Current categories (see the jam-test-vectors
+[traces README](https://github.com/jam-conformance/jam-test-vectors/blob/master/traces/README.md)):
 - `fallback`: No work reports. No safrole.
 - `safrole`: No work reports. Safrole enabled.
 - `storage`: At most 6 storage-related work items per report. No Safrole.
 - `storage_light`: like `storage` but with at most 1 work item per report.
+- `preimages`: At most 6 preimage-related work items per report. No Safrole.
+- `preimages_light`: like `preimages` but with at most 1 work item per report.
+- `fuzzy`: The fuzzy service with a random profile. At most 6 work items per report. No Safrole.
+- `fuzzy_light`: The fuzzy service with an empty profile. At most 1 work item per report. No
+  Safrole.
 
 ## Report Structure
 
@@ -119,6 +125,62 @@ Performance reports are stored as JSON files with the following structure:
   - `import_std_dev`: Standard deviation of import times
 
 Example report structure can be seen in [0.7.2/polkajam/storage.json](0.7.2/polkajam/storage.json).
+
+## Make the Reports
+
+[jam-replay](../replay/README.md) makes the reports. It replays one trace against one target and
+measures the time of each `ImportBlock`. A benchmark file is the `target` field of its report.
+
+Get the traces from the jam-test-vectors tag of the GP version: `test_vectors` in
+[registry/gp-versions.json](../registry/gp-versions.json). Each folder of `traces/` is one
+category:
+
+```sh
+git clone --depth 1 --branch <tag> https://github.com/jam-conformance/jam-test-vectors
+```
+
+The `bench` recipe of `scripts/justfile` replays each category folder for one Docker target. It
+starts the target with `target.py run` for each category. Remove the folders of the categories
+that you do not want. Download the target first: `target.py run` does not download it. From
+`scripts/`:
+
+```sh
+./target.py get <target>
+just bench <target> <jam-test-vectors>/traces 0.8.1
+```
+
+The recipe writes `<gp>/<target>/<category>.json` for each category that the target passes. It
+keeps the reports and the target logs in `scripts/sessions/bench-<target>/`.
+
+- The recipe stops before the first category when `<gp>` is not the GP version of `jam-replay`.
+- When the target fails a category, the recipe deletes the file of an earlier run.
+- When `jam-replay` does not replay a category (exit status 3), the file of an earlier run does
+  not change.
+
+To replay one category against a target that already listens on a Unix socket, from
+`benchmarks/`:
+
+```sh
+cargo build --release --manifest-path ../replay/Cargo.toml
+../replay/target/release/jam-replay -d <jam-test-vectors>/traces/storage --spec tiny \
+    --target-sock /tmp/jam_fuzz/fuzz.sock -o ../scripts/sessions/bench-<target>/storage \
+    --bench-out 0.8.1/<target>/storage.json
+```
+
+The recipe uses the default time values of `jam-replay`: no step period and no link overhead.
+
+- The replay sends each block directly after the previous answer. In a pause, the core of the
+  target can go into a deep sleep state, and the wake-up time adds to the import time. A pause
+  also lets the target do deferred work, for example a database commit, outside the measured time.
+- The import time is the full round trip of `ImportBlock`. `jam-replay` itself needs about 10 µs
+  of it.
+
+`polkajam-fuzz` uses `--step-period 1000` and `--link-overhead 500` by default. The reports of
+earlier GP versions come from the fuzzer. Do not compare them directly with the reports of the
+recipe.
+
+Run `jam-replay` on cores that are not in the CPU set of the target, for example with
+`taskset -c 0-15`.
 
 ## Summary Tables and Visualization
 
