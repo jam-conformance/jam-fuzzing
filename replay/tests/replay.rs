@@ -28,7 +28,7 @@ fn pass() {
     let target = report.target.as_ref().unwrap();
     assert_eq!(target.info.app_name, "mock");
     assert!(target.stats.import_max_step >= 1);
-    // As polkajam-fuzz without a limit.
+    // No limit: u32::MAX.
     assert_eq!(report.config.max_steps, u32::MAX);
     assert_eq!(report.stats.import_mean, 0.0);
 
@@ -107,7 +107,7 @@ fn connection_closed() {
     let fixture = Fixture::new("close", true);
     let mock = Mock::new(vec![Answer::Root(ROOT_1), Answer::Close]);
     let (report, _) = replay(&fixture, mock, fixture.options());
-    // The text of polkajam-fuzz, from tokio.
+    // The end-of-file text of `read_exact` in tokio.
     let text = "IO error: early eof (potential target crash)".to_string();
     assert_eq!(report.error, Some(ReportError::Communication(text)));
     // The target statistics do not count the step without an answer.
@@ -173,8 +173,8 @@ fn answer_to_failure_step(name: &str, answer: Answer) -> Option<ReportError> {
 
 #[test]
 fn malformed_messages() {
-    // As polkajam-fuzz: a message that does not decode ends the replay, also where an `Error`
-    // is the right answer.
+    // A message that does not decode ends the replay, also where an `Error` is the right
+    // answer.
     let failure = Some(ReportError::Communication(
         "IO error: Failed to decode message (potential target crash)".into(),
     ));

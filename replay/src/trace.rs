@@ -1,8 +1,8 @@
 //! Trace loading.
 //!
 //! A trace folder has the step files `NNNNNNNN.bin` and can have `genesis.bin`. A step file is a
-//! `TraceStep` (pre_state, block, post_state) or, as in polkajam-fuzz, only a block. The loader
-//! prepares the protocol messages before the replay starts, so the replay does no decoding.
+//! `TraceStep` (pre_state, block, post_state) or only a block. The loader prepares the protocol
+//! messages before the replay starts, so the replay does no decoding.
 
 use crate::{
     block::{read_block, read_header, JamSpec},
@@ -129,7 +129,7 @@ fn decode_step(data: &[u8], spec: JamSpec) -> crate::codec::Result<StepData<'_>>
         })
     })();
     full.or_else(|err| {
-        // The block-only format of polkajam-fuzz. Report the error of the full format.
+        // The block-only format. Report the error of the full format.
         let mut r = Reader::new(data);
         let block = read_block(&mut r, spec).map_err(|_| err.clone())?;
         if !r.is_empty() {
@@ -157,7 +157,8 @@ fn read_file(path: &Path) -> Result<Vec<u8>, Error> {
     std::fs::read(path).map_err(|e| format!("Unable to read {}: {e}", path.display()).into())
 }
 
-/// Whether `name` names a step file: 8 digits, then `.bin`. The same rule as polkajam-fuzz.
+/// Whether `name` names a step file: a `.bin` name of 12 or more characters that starts with 8
+/// digits.
 fn is_step_file(name: &str) -> bool {
     name.ends_with(".bin")
         && name.len() >= 12
@@ -202,7 +203,7 @@ fn check_spec(init: &Init, spec: JamSpec) -> Result<(), Error> {
 }
 
 fn initialize_frame(header: &[u8], keyvals: &[u8]) -> (Vec<u8>, Range<usize>) {
-    // The ancestry is empty, as polkajam-fuzz sends it.
+    // The ancestry is empty.
     let mut ancestry = Writer::new();
     ancestry.natural(0);
     let frame = frame(tag::INITIALIZE, &[header, keyvals, &ancestry.into_inner()]);
@@ -259,7 +260,7 @@ pub fn load(dir: &Path, spec: JamSpec) -> Result<Trace, Error> {
         let step = decode_step(&data, spec).map_err(|e| decode_error(&path, e))?;
         let header_hash = blake2b_256(step.block.header);
         if init.is_none() {
-            // No genesis: start from the post-state of the first step, as polkajam-fuzz does.
+            // No genesis: start from the post-state of the first step.
             let state = step.post_state.ok_or_else(|| {
                 format!(
                     "{}: no genesis.bin, and the first step has no state",
@@ -302,8 +303,8 @@ pub fn load(dir: &Path, spec: JamSpec) -> Result<Trace, Error> {
     let unchecked = steps.iter().filter(|s| s.expect == Expect::Unknown).count();
     if unchecked > 0 {
         warnings.push(format!(
-            "steps without state roots: {unchecked}. For these steps, jam-replay accepts each \
-             answer of the target, but polkajam-fuzz compares it with its own import"
+            "steps without state roots: {unchecked}. jam-replay does not check the answer of the \
+             target to these steps"
         ));
     }
 

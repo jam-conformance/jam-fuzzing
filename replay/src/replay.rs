@@ -1,7 +1,6 @@
 //! The replay of a trace against a target.
 //!
-//! The rules follow polkajam-fuzz in trace mode. The one difference: polkajam-fuzz compares the
-//! target with its own import of the block, and this tool compares the target with the trace.
+//! The trace gives the expected result of each step, and the tool compares the target with it.
 
 use crate::{
     block::JamSpec,
@@ -37,8 +36,7 @@ pub struct Options {
 }
 
 /// Replays the trace. Returns the report, or an error when the run cannot make a report: the
-/// connection, the handshake or `Initialize` failed. polkajam-fuzz makes no report in these cases
-/// too.
+/// connection, the handshake or `Initialize` failed.
 pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
     let mut conn = Connection::connect(&opts.target_sock, opts.connect_timeout, opts.timeout)
         .map_err(|e| format!("Unable to connect to {}: {e}", opts.target_sock.display()))?;
@@ -52,7 +50,7 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
     handshake(&local_info, &target_info)?;
 
     let steps = &trace.steps[..opts.max_steps.unwrap_or(usize::MAX).min(trace.steps.len())];
-    // As polkajam-fuzz: the limit of the run, u32::MAX without a limit.
+    // The limit of the run in the report: u32::MAX without a limit.
     let max_steps = opts
         .max_steps
         .map_or(u32::MAX, |n| n.try_into().unwrap_or(u32::MAX));
@@ -167,8 +165,8 @@ pub fn run(trace: &Trace, opts: &Options) -> Result<Report, Error> {
     Ok(Report::new(config, local, Some(target), error))
 }
 
-/// Checks the peer info of the target. As polkajam-fuzz with the strict handshake: the protocol
-/// versions must be equal, and the target must announce each feature of the tool.
+/// Checks the peer info of the target, with a strict handshake: the protocol versions must be
+/// equal, and the target must announce each feature of the tool.
 fn handshake(local: &PeerInfo, target: &PeerInfo) -> Result<(), Error> {
     if target.fuzz_version != FUZZ_VERSION {
         return Err(format!(

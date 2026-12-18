@@ -1,4 +1,4 @@
-//! Import time statistics, the same computation as `statistics.rs` of polkajam-fuzz.
+//! Import time statistics.
 //!
 //! - The mean and the standard deviation use the Welford algorithm. The standard deviation is
 //!   the sample standard deviation (n - 1).

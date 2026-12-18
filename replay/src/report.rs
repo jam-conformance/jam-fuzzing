@@ -1,4 +1,4 @@
-//! The report, with the structure and the encoding of the `FuzzerReport` of polkajam-fuzz.
+//! The fuzzer report: its structure and its encoding.
 //!
 //! `report.bin` is the encoded report. `report.json` has the field names and the value format of
 //! jam-types-py: hashes and byte sequences are hex strings with a `0x` prefix, an enum value is
@@ -31,12 +31,12 @@ fn as_hex<S: Serializer, T: AsRef<[u8]>>(value: &T, s: S) -> Result<S::Ok, S::Er
     s.serialize_str(&hex(value.as_ref()))
 }
 
-/// The `profile` and the `fuzzy_profile` of polkajam-fuzz by default.
+/// The default `profile` and `fuzzy_profile`.
 const PROFILE_FULL: Named = Named {
     index: 255,
     name: "full",
 };
-/// The `max_work_items` of polkajam-fuzz by default.
+/// The default `max_work_items`.
 const DEFAULT_MAX_WORK_ITEMS: u32 = 5;
 const SOURCE_TRACE: Named = Named {
     index: 1,
@@ -61,8 +61,8 @@ pub struct ReportConfig {
 }
 
 impl ReportConfig {
-    /// The configuration of a trace replay. The fields about block generation have the values of
-    /// polkajam-fuzz by default. There is no seed and there are no mutations.
+    /// The configuration of a trace replay. The fields about block generation have their default
+    /// values. There is no seed and there are no mutations.
     pub fn new(spec: JamSpec, max_steps: u32) -> Self {
         Self {
             seed: String::new(),

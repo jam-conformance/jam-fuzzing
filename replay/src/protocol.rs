@@ -20,7 +20,7 @@ use std::{
 /// Fuzzer protocol version.
 pub const FUZZ_VERSION: u8 = 1;
 
-/// The features that the tool announces, the same as polkajam-fuzz: `feature-fork`.
+/// The features that the tool announces: `feature-fork`.
 pub const FEATURES: u32 = feature::FORK;
 
 pub mod feature {
@@ -31,7 +31,7 @@ pub mod feature {
 /// The application name that the tool announces.
 pub const APP_NAME: &str = "jam-replay";
 
-/// The maximum size of a message, as in polkajam-fuzz.
+/// The maximum size of a message.
 const MAX_MESSAGE_SIZE: u32 = 256 * 1024 * 1024;
 
 pub mod tag {
@@ -161,7 +161,7 @@ pub enum Message {
 impl Message {
     fn decode(data: &[u8]) -> crate::codec::Result<Self> {
         let mut r = Reader::new(data);
-        // As polkajam-fuzz, ignore bytes after the message.
+        // Ignore bytes after the message.
         Ok(match r.u8()? {
             tag::PEER_INFO => Message::PeerInfo(PeerInfo::decode(&mut r)?),
             tag::STATE_ROOT => Message::StateRoot(r.array()?),
@@ -174,15 +174,14 @@ impl Message {
                 Message::State(r.since(start).to_vec())
             }
             tag::ERROR => Message::Error(r.string()?),
-            // Messages that only the fuzzer sends. As polkajam-fuzz, an unknown tag is a decode
-            // failure.
+            // Messages that only the fuzzer sends. An unknown tag is a decode failure.
             other @ (tag::INITIALIZE | tag::IMPORT_BLOCK | tag::GET_STATE) => Message::Other(other),
             _ => return Err(r.error("unknown message tag")),
         })
     }
 }
 
-/// A communication failure. The text is the same as in polkajam-fuzz.
+/// A communication failure.
 #[derive(Debug)]
 pub enum CommError {
     Io(io::Error),
@@ -213,7 +212,7 @@ impl From<io::Error> for CommError {
 }
 
 impl CommError {
-    /// The text of the `communication` error of the report, as polkajam-fuzz writes it.
+    /// The text of the `communication` error of the report.
     pub fn report_text(&self) -> String {
         match self {
             CommError::Unexpected => self.to_string(),
@@ -257,8 +256,8 @@ impl Connection {
         })
     }
 
-    /// Fills `buf` before the timeout ends, as `timeout(read_exact)` of polkajam-fuzz. A read
-    /// timeout of the socket limits only one read, so each read gets the time that remains.
+    /// Fills `buf` before the timeout ends: the timeout limits the whole buffer. A read timeout of
+    /// the socket limits only one read, so each read gets the time that remains.
     fn read_exact(
         stream: &mut UnixStream,
         mut buf: &mut [u8],
@@ -275,7 +274,7 @@ impl Connection {
             }
             stream.set_read_timeout(Some(remaining))?;
             match stream.read(buf) {
-                // The text of tokio, which polkajam-fuzz uses.
+                // The end-of-file text of `read_exact` in tokio.
                 Ok(0) => {
                     return Err(CommError::Io(io::Error::new(
                         io::ErrorKind::UnexpectedEof,

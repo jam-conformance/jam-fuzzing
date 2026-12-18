@@ -12,8 +12,7 @@ use std::{
     time::Duration,
 };
 
-/// Replays a JAM trace against a fuzzer protocol target. Writes the same report as polkajam-fuzz
-/// in trace mode.
+/// Replays a JAM trace against a fuzzer protocol target. Writes a fuzzer report.
 ///
 /// Exit status:
 ///   0  the target passes the trace
@@ -49,7 +48,7 @@ struct Cli {
     bench_out: Option<PathBuf>,
 
     /// Timeout of the read of each part of a target answer (the length prefix, then the payload),
-    /// in seconds, as polkajam-fuzz
+    /// in seconds
     #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u64).range(1..))]
     timeout: u64,
 
@@ -57,11 +56,11 @@ struct Cli {
     #[arg(long, default_value_t = 60, value_parser = clap::value_parser!(u64).range(1..))]
     connect_timeout: u64,
 
-    /// Time to subtract from each import time, in microseconds (polkajam-fuzz uses 500)
+    /// Time to subtract from each import time, in microseconds
     #[arg(long, default_value_t = 0)]
     link_overhead: u64,
 
-    /// Minimum time between the start of two steps, in milliseconds (polkajam-fuzz uses 1000)
+    /// Minimum time between the start of two steps, in milliseconds
     #[arg(long, default_value_t = 0)]
     step_period: u64,
 
