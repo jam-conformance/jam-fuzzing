@@ -140,12 +140,11 @@ git clone --depth 1 --branch <tag> https://github.com/jam-conformance/jam-test-v
 ```
 
 The `bench` recipe of `scripts/justfile` replays each category folder for one Docker target. It
-starts the target with `target.py run` for each category. Remove the folders of the categories
-that you do not want. Download the target first: `target.py run` does not download it. From
-`scripts/`:
+first downloads the latest image or release of the target with `target.py get`. Then it starts
+the target with `target.py run` for each category. Remove the folders of the categories that you
+do not want. From `scripts/`:
 
 ```sh
-./target.py get <target>
 just bench <target> <jam-test-vectors>/traces 0.8.1
 ```
 

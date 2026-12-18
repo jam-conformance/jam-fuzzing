@@ -36,6 +36,8 @@ bench target traces gp:
         echo "Error: GP {{gp}} is not the GP version of $version" >&2
         exit 2
     fi
+    # Benchmark the latest image or release. This also stops on an unknown target name.
+    ./target.py get "{{target}}" || exit 2
     out="sessions/bench-{{target}}"
     mkdir -p "$out"
     shopt -s nullglob
