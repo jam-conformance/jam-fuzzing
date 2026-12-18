@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 7,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 5,
+      "patch": 6
+    },
+    "app_name": "JavaJAM"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 1,
+    "import_min": 0.744348,
+    "import_max": 11.683159999999999,
+    "import_mean": 4.591766229999999,
+    "import_p50": 4.865,
+    "import_p75": 5.471,
+    "import_p90": 8.729,
+    "import_p99": 11.294,
+    "import_std_dev": 2.8673361557738732
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 3,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 5,
+      "patch": 0
+    },
+    "app_name": "vinwolf-target"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 6,
+    "import_min": 1.146425,
+    "import_max": 12.172986,
+    "import_mean": 4.28928322,
+    "import_p50": 3.793,
+    "import_p75": 6.833,
+    "import_p90": 8.845,
+    "import_p99": 11.509,
+    "import_std_dev": 3.1895087363285577
+  }
+}

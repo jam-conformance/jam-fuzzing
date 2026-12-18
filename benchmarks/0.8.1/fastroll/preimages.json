@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 3,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 3,
+      "patch": 2
+    },
+    "app_name": "FastRoll"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 12,
+    "import_min": 1.451653,
+    "import_max": 61.281566000000005,
+    "import_mean": 10.792586310000003,
+    "import_p50": 12.253,
+    "import_p75": 16.78,
+    "import_p90": 18.627,
+    "import_p99": 28.16,
+    "import_std_dev": 9.131566105558196
+  }
+}

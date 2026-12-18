@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 3,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 2,
+      "patch": 6
+    },
+    "app_name": "Jamixir"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 1,
+    "import_min": 2.020084,
+    "import_max": 104.440829,
+    "import_mean": 8.395981979999997,
+    "import_p50": 5.736,
+    "import_p75": 9.294,
+    "import_p90": 13.086,
+    "import_p99": 51.858,
+    "import_std_dev": 12.228971885032172
+  }
+}
