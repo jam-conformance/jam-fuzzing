@@ -56,6 +56,7 @@ run() {
     run 'grep -H . /sys/devices/system/cpu/cpufreq/boost /sys/devices/system/cpu/amd_pstate/status'
     run 'cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_driver | sort | uniq -c'
     run 'cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | sort | uniq -c'
+    run 'cat /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference | sort | uniq -c'
     run 'cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_min_freq | sort | uniq -c'
     run 'cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq | sort | uniq -c'
     run 'cat /sys/devices/system/cpu/cpu*/cpufreq/cpuinfo_max_freq | sort | uniq -c'
@@ -69,6 +70,8 @@ run() {
     run 'free -h'
     run 'swapon --show'
     run 'lsblk -d -o NAME,MODEL,ROTA,SIZE,TRAN'
+    run 'cat /proc/mdstat'
+    run 'findmnt /tmp || echo "/tmp is on the root file system"'
     run 'df -hT "$(docker info --format "{{.DockerRootDir}}" 2>/dev/null || echo /)"'
 
     section "Docker and target images"

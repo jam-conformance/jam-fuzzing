@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 6,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 4,
+      "patch": 4
+    },
+    "app_name": "PyJAMaz"
+  },
+  "stats": {
+    "steps": 200,
+    "imported": 200,
+    "import_max_step": 6,
+    "import_min": 3.643172,
+    "import_max": 1284.00939,
+    "import_mean": 26.778825724999994,
+    "import_p50": 12.675,
+    "import_p75": 17.217,
+    "import_p90": 22.956,
+    "import_p99": 78.17,
+    "import_std_dev": 118.64343823857128
+  }
+}

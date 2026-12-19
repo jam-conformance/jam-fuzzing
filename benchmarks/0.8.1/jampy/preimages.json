@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 7,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_name": "jampy"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 30,
+    "import_min": 3.5546100000000003,
+    "import_max": 1167.420322,
+    "import_mean": 252.46183019999995,
+    "import_p50": 209.101,
+    "import_p75": 424.726,
+    "import_p90": 615.821,
+    "import_p99": 1070.759,
+    "import_std_dev": 286.16954452018444
+  }
+}

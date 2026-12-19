@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 7,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 2
+    },
+    "app_name": "jam-forge"
+  },
+  "stats": {
+    "steps": 200,
+    "imported": 200,
+    "import_max_step": 23,
+    "import_min": 0.443397,
+    "import_max": 184.855455,
+    "import_mean": 2.113700115,
+    "import_p50": 0.913,
+    "import_p75": 1.264,
+    "import_p90": 1.983,
+    "import_p99": 5.059,
+    "import_std_dev": 13.015104736495609
+  }
+}

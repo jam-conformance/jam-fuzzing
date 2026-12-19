@@ -1,0 +1,30 @@
+{
+  "info": {
+    "fuzz_version": 1,
+    "fuzz_features": 2,
+    "jam_version": {
+      "major": 0,
+      "minor": 8,
+      "patch": 1
+    },
+    "app_version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 0
+    },
+    "app_name": "jam-rs-verified"
+  },
+  "stats": {
+    "steps": 100,
+    "imported": 100,
+    "import_max_step": 60,
+    "import_min": 3.361422,
+    "import_max": 67.035225,
+    "import_mean": 8.527751209999998,
+    "import_p50": 3.425,
+    "import_p75": 3.488,
+    "import_p90": 3.762,
+    "import_p99": 66.967,
+    "import_std_dev": 17.216991047470806
+  }
+}
