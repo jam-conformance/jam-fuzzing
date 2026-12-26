@@ -88,7 +88,7 @@
   },
   "lasair": {
     "image": "ghcr.io/abutlabs/lasair-fuzz-target:latest",
-    "gp_version": "0.8.0",
+    "gp_version": "0.8.1",
     "language": "ocaml"
   },
   "new-jamneration": {
