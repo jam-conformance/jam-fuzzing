@@ -103,20 +103,16 @@
     "language": "ts"
   },
   "polkajam": {
-    "repo": "none",
-    "file": "polkajam-fuzz",
-    "cmd": "polkajam-fuzz",
-    "args": "--source remote --step-period 0 --source-sock {SOCK_PATH} --pvm-interpreter-backend true --max-mutations 0 --verbosity 4",
-    "env": "RUST_LOG=info",
-    "gp_version": "0.7.2",
+    "image": "polkajam-target:latest",
+    "env": "JAM_FUZZ_BACKEND=recompiler",
+    "gp_version": "0.8.1",
     "language": "rust"
   },
   "polkajam-int": {
-    "gp_version": "0.7.2",
-    "removed": true,
-    "language": "rust",
-    "variant_of": "polkajam",
-    "formerly": ["polkajam_int"]
+    "image": "polkajam-target:latest",
+    "env": "JAM_FUZZ_BACKEND=interpreter",
+    "gp_version": "0.8.1",
+    "language": "rust"
   },
   "pyjamaz": {
     "image": "docker.io/jamdottech/pyjamaz:latest",
