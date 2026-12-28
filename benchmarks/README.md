@@ -12,52 +12,21 @@ targets to complete execution.
 
 ## Testing Environment
 
-Current performance testing is conducted on the following platform:
-- **CPU**: AMD Ryzen Threadripper 3970X 32-Core (64 threads) @ 4.55 GHz
-- **OS**: Linux
+The reports of GP 0.8.1 come from a Scaleway Elastic Metal server:
 
-Kernel parameters:
-- `amd_pstate=passive`: CPU frequency is controlled explicitly by the governor.
-- `cpufreq.default_governor=performance`: forces full-speed operation.
-- `processor.max_cstate=1`: prevents deep C-states, so CPU doesn’t sleep in ways
-  that add latency.
-- `idle=poll`: forces busy-polling instead of halting for minimal latency.
-- `isolcpus=16-31`: cores isolated from the scheduler for dedicated benchmarking.
-- `nohz_full=16-31`: full tickless mode on isolated cores; minimizes kernel timer interrupts.
-- `rcu_nocbs=16-31`: prevents RCU callbacks from running on isolated cores.
-- `irqaffinity=0-16`: pins interrupts to cores, leaving isolated cores mostly free of OS noise.
-- `tsc=reliable`: ensures the Time Stamp Counter (TSC) is monotonic and stable for
-  precise timing measurements.
-- `mitigations=off`: disables Spectre/Meltdown mitigations. Good for raw performance.
+- **CPU**: AMD Ryzen 5 PRO 3600, 6 cores and 12 threads, up to 4.2 GHz
+- **Memory**: 16 GB
+- **OS**: Debian GNU/Linux 13, Linux 6.12
 
-A dedicated systemd-boot entry, `/boot/loader/entries/benchmark.conf`, sets these
-parameters. Replace `<root options>` with the root file system options of the host:
+The server has no benchmark tuning. It uses the default kernel parameters. Frequency boost is
+on, and the `amd-pstate-epp` driver with the `powersave` governor changes the CPU frequency with
+the load. SMT and the CPU vulnerability mitigations are on. [0.8.1/bench-env.md](0.8.1/bench-env.md)
+has the full environment of the run. The reports of earlier GP versions come from a different
+machine.
 
-```text
-title Arch Linux (linux)
-linux /vmlinuz-linux
-initrd /amd-ucode.img
-initrd /initramfs-linux.img
-options <root options> amd_pstate=passive cpufreq.default_governor=performance processor.max_cstate=1 idle=poll isolcpus=16-31 nohz_full=16-31 rcu_nocbs=16-31 irqaffinity=0-16 tsc=reliable mitigations=off
-```
+`target.py run` starts each target container with these Docker parameters:
 
-After the boot, `cat /sys/devices/system/cpu/isolated` prints `16-31`.
-
-Additional tweaks, as superuser. Run them after each boot, because a reboot resets them:
-
-```sh
-# Pin CPU frequency to exactly the nominal frequency of workstation CPU
-cpupower frequency-set --min 3700MHz --max 3700MHz
-# Disable CPU boost (turbo) functionality
-echo 0 > /sys/devices/system/cpu/cpufreq/boost
-```
-
-Targets that are not already provided as a Docker image, are run in a vanilla
-debian-slim container started with parameters optimized for benchmarking
-
-Docker parameters:
-
-- `--cpuset-cpus 16-31`: Pin container to isolated CPU cores
+- `--cpuset-cpus`: the CPU set of `JAM_FUZZ_DOCKER_CPU_SET` (default: all cores)
 - `--cpu-shares 2048`: High CPU priority (default is 1024)
 - `--cpu-quota -1`: No CPU time limits (unlimited CPU usage)
 - `--memory 16g`: Set memory limit to 16GB
@@ -72,16 +41,6 @@ Docker parameters:
 - `--cap-add SYS_NICE`: Allow process priority changes
 - `--cap-add SYS_RESOURCE`: Allow resource limit modifications
 - `--cap-add IPC_LOCK`: Allow memory locking (prevents swapping)
-
-Docker process itself is run with the following priority related environment:
-
-- `chrt -f 99`: Set real-time FIFO scheduling with highest priority (99)
-- `nice -n -20`: Set highest CPU priority (-20 is highest nice value)
-- `ionice -c1 -n0`: Set real-time I/O scheduling class with highest priority (0)
-- `taskset -c 16-31`: Pin Docker process to isolated CPU cores (16-31)
-
-`scripts/target.py run --docker-elevate-priority` adds this prefix with `sudo`.
-Also set `JAM_FUZZ_DOCKER_CPU_SET=16-31`. The default CPU set of `target.py` is all cores.
 
 ## Report Categories
 
@@ -185,8 +144,12 @@ The recipe uses the default time values of `jam-replay`: no step period and no l
 earlier GP versions come from the fuzzer. Do not compare them directly with the reports of the
 recipe.
 
-Run `jam-replay` on cores that are not in the CPU set of the target, for example with
-`taskset -c 0-15`.
+Run `jam-replay` on a core that is not in the CPU set of the target. With SMT, also keep the
+second CPU of that core out of the set. On the GP 0.8.1 server, CPU n and CPU n+6 share a core:
+
+```sh
+JAM_FUZZ_DOCKER_CPU_SET=2-5,8-11 taskset -c 1 just bench <target> <jam-test-vectors>/traces 0.8.1
+```
 
 ## Summary Tables and Visualization
 

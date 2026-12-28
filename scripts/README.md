@@ -210,8 +210,8 @@ while others provide optional configuration.
 
 ### Target Execution Configuration
 
-- `JAM_FUZZ_DOCKER_CPU_SET` - CPU cores allocated to Docker containers (e.g., `16-32`). Defaults to
-  all cores. Useful for isolating fuzzing workloads on multi-core systems.
+- `JAM_FUZZ_DOCKER_CPU_SET` - CPU cores allocated to Docker containers (e.g., `2-5,8-11`).
+  Defaults to all cores. Useful for isolating fuzzing workloads on multi-core systems.
 
 There is no variable for the socket. The socket of a session is
 `/tmp/jam_fuzz/<session_id>/fuzz.sock`, so several sessions can run at the same time.
